@@ -12,6 +12,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using W3C.Domain.MatchmakingService;
 using W3ChampionsStatisticService.Hubs;
 using W3ChampionsStatisticService.NetworkDiagnostics;
@@ -114,16 +115,16 @@ public class NetworkDiagnosticsRunServiceTests
 
         var result = await _service.CreateRunAsync(Request(new RunAudience { Kind = AudienceKind.Users, BattleTags = ["Name#1234", "Other#5678"] }), "Admin#1");
 
-        Assert.AreEqual(201, result.StatusCode);
+        ClassicAssert.AreEqual(201, result.StatusCode);
         var dto = (RunDto)result.Body;
-        Assert.AreEqual(75, dto.ExpectedDurationSeconds);
-        Assert.AreEqual(2, dto.Counters.Assigned);
-        Assert.AreEqual("Admin#1", stored.CreatedBy);
-        Assert.AreEqual(Now.AddDays(14 + 365), stored.ExpiresAt);
-        Assert.IsNull(stored.WindowStart);
-        Assert.AreEqual(new[] { "core:bigboi", "baseline:cloudflare" }, stored.ResolvedEndpoints.Select(e => e.TargetKey));
+        ClassicAssert.AreEqual(75, dto.ExpectedDurationSeconds);
+        ClassicAssert.AreEqual(2, dto.Counters.Assigned);
+        ClassicAssert.AreEqual("Admin#1", stored.CreatedBy);
+        ClassicAssert.AreEqual(Now.AddDays(14 + 365), stored.ExpiresAt);
+        ClassicAssert.IsNull(stored.WindowStart);
+        ClassicAssert.AreEqual(new[] { "core:bigboi", "baseline:cloudflare" }, stored.ResolvedEndpoints.Select(e => e.TargetKey));
         Assert.That(_inserted.Select(a => a.BattleTag), Is.EquivalentTo(new[] { "Name#1234", "Other#5678" }));
-        Assert.IsTrue(_inserted.All(a => a.DeliverAfter == Now && a.DeliverBy == Now.AddDays(14) && a.RunId == stored.Id));
+        ClassicAssert.IsTrue(_inserted.All(a => a.DeliverAfter == Now && a.DeliverBy == Now.AddDays(14) && a.RunId == stored.Id));
         // P2: only the online user is pushed, through the delivery service's one push loop; the offline one waits for connect.
         _delivery.Verify(d => d.PushDueAsync(
             It.Is<IReadOnlyCollection<NetworkDiagnosticAssignment>>(xs => xs.Single().BattleTag == "Name#1234" && xs.Single().RunId == stored.Id), Now), Times.Once);
@@ -138,7 +139,7 @@ public class NetworkDiagnosticsRunServiceTests
 
         var result = await _service.CreateRunAsync(Request(new RunAudience { Kind = AudienceKind.Users, BattleTags = ["Name#1234"] }), "Admin#1");
 
-        Assert.AreEqual(201, result.StatusCode);
+        ClassicAssert.AreEqual(201, result.StatusCode);
         _delivery.VerifyNoOtherCalls();
     }
 
@@ -153,7 +154,7 @@ public class NetworkDiagnosticsRunServiceTests
 
         var result = await _service.CreateRunAsync(Request(new RunAudience { Kind = AudienceKind.Users, BattleTags = ["Name#1234"] }), "Admin#1");
 
-        Assert.AreEqual(201, result.StatusCode);
+        ClassicAssert.AreEqual(201, result.StatusCode);
         _runs.Verify(r => r.InsertAsync(It.IsAny<NetworkDiagnosticRun>()), Times.Once);
     }
 
@@ -162,8 +163,8 @@ public class NetworkDiagnosticsRunServiceTests
     {
         var result = await _service.CreateRunAsync(null, "Admin#1");
 
-        Assert.AreEqual(400, result.StatusCode);
-        Assert.AreEqual("""{"error":"body is required"}""", ErrorOf(result));
+        ClassicAssert.AreEqual(400, result.StatusCode);
+        ClassicAssert.AreEqual("""{"error":"body is required"}""", ErrorOf(result));
     }
 
     /// <summary>
@@ -195,23 +196,23 @@ public class NetworkDiagnosticsRunServiceTests
 
         var result = await ServiceWith(config).CreateRunAsync(request, "Admin#1");
 
-        Assert.AreEqual(201, result.StatusCode);
-        Assert.AreEqual(new[] { "core:nolabel", "baseline:blank", "custom:10.0.0.5:443", "custom:192.168.1.1:65535" }, stored.ResolvedEndpoints.Select(e => e.TargetKey));
-        Assert.AreEqual(new[] { "nolabel", "blank", "10.0.0.5:443", "192.168.1.1:65535" }, stored.ResolvedEndpoints.Select(e => e.Label));
+        ClassicAssert.AreEqual(201, result.StatusCode);
+        ClassicAssert.AreEqual(new[] { "core:nolabel", "baseline:blank", "custom:10.0.0.5:443", "custom:192.168.1.1:65535" }, stored.ResolvedEndpoints.Select(e => e.TargetKey));
+        ClassicAssert.AreEqual(new[] { "nolabel", "blank", "10.0.0.5:443", "192.168.1.1:65535" }, stored.ResolvedEndpoints.Select(e => e.Label));
         foreach (var e in stored.ResolvedEndpoints)
         {
-            Assert.IsFalse(string.IsNullOrWhiteSpace(e.TargetKey), "targetKey");
-            Assert.IsFalse(string.IsNullOrWhiteSpace(e.Label), $"label of {e.TargetKey}");
-            Assert.IsTrue(NetDiagIp.IsStrictIpv4(e.Ip), $"ip of {e.TargetKey}");
+            ClassicAssert.IsFalse(string.IsNullOrWhiteSpace(e.TargetKey), "targetKey");
+            ClassicAssert.IsFalse(string.IsNullOrWhiteSpace(e.Label), $"label of {e.TargetKey}");
+            ClassicAssert.IsTrue(NetDiagIp.IsStrictIpv4(e.Ip), $"ip of {e.TargetKey}");
             Assert.That(e.TcpPort, Is.InRange(1, 65535), $"tcpPort of {e.TargetKey}");
         }
         Assert.That(stored.WindowSeconds, Is.InRange(30, 300));
-        Assert.AreEqual(new[] { "IcmpMtr", "FloUdpPing" }, stored.Methods);
-        Assert.IsTrue(stored.Methods.All(NetDiagConstants.AllMethods.Contains));
-        Assert.AreEqual(new[] { 12 }, stored.Targets.FloNodeIds);
-        Assert.IsTrue(_inserted.All(a => Regex.IsMatch(a.Id, "^[0-9a-fA-F-]{1,64}$")), "measurementId format");
+        ClassicAssert.AreEqual(new[] { "IcmpMtr", "FloUdpPing" }, stored.Methods);
+        ClassicAssert.IsTrue(stored.Methods.All(NetDiagConstants.AllMethods.Contains));
+        ClassicAssert.AreEqual(new[] { 12 }, stored.Targets.FloNodeIds);
+        ClassicAssert.IsTrue(_inserted.All(a => Regex.IsMatch(a.Id, "^[0-9a-fA-F-]{1,64}$")), "measurementId format");
         // Booleans only: a failure message must never print a token.
-        Assert.IsTrue(_inserted.All(a => Regex.IsMatch(a.Token, "^[A-Za-z0-9_-]{43}$")), "token format");
+        ClassicAssert.IsTrue(_inserted.All(a => Regex.IsMatch(a.Token, "^[A-Za-z0-9_-]{43}$")), "token format");
     }
 
     [TestCase(0)]
@@ -223,7 +224,7 @@ public class NetworkDiagnosticsRunServiceTests
 
         var result = await _service.CreateRunAsync(Request(new RunAudience { Kind = AudienceKind.All }, targets), "Admin#1");
 
-        Assert.AreEqual("""{"error":"custom target port must be in 1-65535"}""", ErrorOf(result));
+        ClassicAssert.AreEqual("""{"error":"custom target port must be in 1-65535"}""", ErrorOf(result));
         _runs.Verify(r => r.InsertAsync(It.IsAny<NetworkDiagnosticRun>()), Times.Never);
     }
 
@@ -235,7 +236,7 @@ public class NetworkDiagnosticsRunServiceTests
     {
         var result = await _service.CreateRunAsync(Request(new RunAudience { Kind = AudienceKind.All }) with { WindowSeconds = window }, "Admin#1");
 
-        Assert.AreEqual(400, result.StatusCode);
+        ClassicAssert.AreEqual(400, result.StatusCode);
         _runs.Verify(r => r.InsertAsync(It.IsAny<NetworkDiagnosticRun>()), Times.Never);
     }
 
@@ -248,10 +249,10 @@ public class NetworkDiagnosticsRunServiceTests
         var result = await _service.CreateRunAsync(
             Request(new RunAudience { Kind = AudienceKind.Users, BattleTags = ["Name#1234", "Settings#1111", "Ghost#9999"] }), "Admin#1");
 
-        Assert.AreEqual(400, result.StatusCode);
-        Assert.AreEqual("""{"error":"unknown_battletags","battleTags":["Ghost#9999"]}""", ErrorOf(result));
+        ClassicAssert.AreEqual(400, result.StatusCode);
+        ClassicAssert.AreEqual("""{"error":"unknown_battletags","battleTags":["Ghost#9999"]}""", ErrorOf(result));
         _runs.Verify(r => r.InsertAsync(It.IsAny<NetworkDiagnosticRun>()), Times.Never);
-        Assert.IsEmpty(_inserted);
+        ClassicAssert.IsEmpty(_inserted);
     }
 
     [Test]
@@ -263,12 +264,12 @@ public class NetworkDiagnosticsRunServiceTests
 
         var result = await _service.CreateRunAsync(Request(new RunAudience { Kind = AudienceKind.SampleCount, Count = 2 }), "Admin#1");
 
-        Assert.AreEqual(201, result.StatusCode);
-        Assert.AreEqual(Now, stored.WindowStart);
-        Assert.AreEqual(Now.AddMinutes(30), stored.WindowEnd);
-        Assert.AreEqual(2, _inserted.Count);
-        Assert.IsTrue(_inserted.All(a => a.DeliverAfter >= Now && a.DeliverAfter <= Now.AddMinutes(30)));
-        Assert.IsTrue(_inserted.All(a => a.DeliverBy == Now.AddMinutes(30) + NetDiagConstants.FleetSubmitGrace));
+        ClassicAssert.AreEqual(201, result.StatusCode);
+        ClassicAssert.AreEqual(Now, stored.WindowStart);
+        ClassicAssert.AreEqual(Now.AddMinutes(30), stored.WindowEnd);
+        ClassicAssert.AreEqual(2, _inserted.Count);
+        ClassicAssert.IsTrue(_inserted.All(a => a.DeliverAfter >= Now && a.DeliverAfter <= Now.AddMinutes(30)));
+        ClassicAssert.IsTrue(_inserted.All(a => a.DeliverBy == Now.AddMinutes(30) + NetDiagConstants.FleetSubmitGrace));
         // Fleet slots are spread over the window: the dispatcher pushes them when they are due.
         _delivery.VerifyNoOtherCalls();
     }
@@ -278,8 +279,8 @@ public class NetworkDiagnosticsRunServiceTests
     {
         var result = await _service.CreateRunAsync(Request(new RunAudience { Kind = AudienceKind.All }), "Admin#1");
 
-        Assert.AreEqual(201, result.StatusCode);
-        Assert.AreEqual(0, ((RunDto)result.Body).Counters.Assigned);
+        ClassicAssert.AreEqual(201, result.StatusCode);
+        ClassicAssert.AreEqual(0, ((RunDto)result.Body).Counters.Assigned);
     }
 
     [Test]
@@ -287,8 +288,8 @@ public class NetworkDiagnosticsRunServiceTests
     {
         var result = await _service.CreateRunAsync(Request(new RunAudience { Kind = AudienceKind.All }) with { WindowSeconds = 10 }, "Admin#1");
 
-        Assert.AreEqual(400, result.StatusCode);
-        Assert.AreEqual("""{"error":"windowSeconds must be in 30-300"}""", ErrorOf(result));
+        ClassicAssert.AreEqual(400, result.StatusCode);
+        ClassicAssert.AreEqual("""{"error":"windowSeconds must be in 30-300"}""", ErrorOf(result));
     }
 
     [Test]
@@ -296,19 +297,19 @@ public class NetworkDiagnosticsRunServiceTests
     {
         var result = await _service.CreateRunAsync(Request(new RunAudience { Kind = AudienceKind.All }, new RunTargets { CoreServers = ["nope"] }), "Admin#1");
 
-        Assert.AreEqual("""{"error":"unknown_targets","targetKeys":["core:nope"]}""", ErrorOf(result));
+        ClassicAssert.AreEqual("""{"error":"unknown_targets","targetKeys":["core:nope"]}""", ErrorOf(result));
     }
 
     [Test]
     public async Task Create_UnknownFloNode_400_AndMatchmakingDown_502()
     {
         var unknown = await _service.CreateRunAsync(Request(new RunAudience { Kind = AudienceKind.All }, new RunTargets { FloNodeIds = [12, 99] }), "Admin#1");
-        Assert.AreEqual("""{"error":"unknown_flo_nodes","floNodeIds":[99]}""", ErrorOf(unknown));
+        ClassicAssert.AreEqual("""{"error":"unknown_flo_nodes","floNodeIds":[99]}""", ErrorOf(unknown));
 
         _floNodes.Setup(f => f.GetFloNodesAsync()).ThrowsAsync(new HttpRequestException("down"));
         var down = await _service.CreateRunAsync(Request(new RunAudience { Kind = AudienceKind.All }, new RunTargets { AllFloNodes = true }), "Admin#1");
-        Assert.AreEqual(502, down.StatusCode);
-        Assert.AreEqual("""{"error":"matchmaking_unavailable"}""", ErrorOf(down));
+        ClassicAssert.AreEqual(502, down.StatusCode);
+        ClassicAssert.AreEqual("""{"error":"matchmaking_unavailable"}""", ErrorOf(down));
         _runs.Verify(r => r.InsertAsync(It.IsAny<NetworkDiagnosticRun>()), Times.Never);
     }
 
@@ -321,9 +322,9 @@ public class NetworkDiagnosticsRunServiceTests
         var create = await _service.CreateRunAsync(Request(new RunAudience { Kind = AudienceKind.All }, new RunTargets { FloNodeIds = [12] }), "Admin#1");
         var targets = await _service.GetTargetsAsync();
 
-        Assert.AreEqual("""{"error":"matchmaking_unavailable"}""", ErrorOf(create));
-        Assert.AreEqual(502, targets.StatusCode);
-        Assert.AreEqual("""{"error":"matchmaking_unavailable"}""", ErrorOf(targets));
+        ClassicAssert.AreEqual("""{"error":"matchmaking_unavailable"}""", ErrorOf(create));
+        ClassicAssert.AreEqual(502, targets.StatusCode);
+        ClassicAssert.AreEqual("""{"error":"matchmaking_unavailable"}""", ErrorOf(targets));
     }
 
     [Test]
@@ -333,8 +334,8 @@ public class NetworkDiagnosticsRunServiceTests
 
         var result = await _service.GetTargetsAsync();
 
-        Assert.AreEqual(502, result.StatusCode);
-        Assert.AreEqual("""{"error":"matchmaking_unavailable"}""", ErrorOf(result));
+        ClassicAssert.AreEqual(502, result.StatusCode);
+        ClassicAssert.AreEqual("""{"error":"matchmaking_unavailable"}""", ErrorOf(result));
     }
 
     [Test]
@@ -342,7 +343,7 @@ public class NetworkDiagnosticsRunServiceTests
     {
         var result = await _service.CreateRunAsync(Request(new RunAudience { Kind = AudienceKind.All }), "Admin#1");
 
-        Assert.AreEqual(201, result.StatusCode);
+        ClassicAssert.AreEqual(201, result.StatusCode);
         _floNodes.Verify(f => f.GetFloNodesAsync(), Times.Never);
     }
 
@@ -357,7 +358,7 @@ public class NetworkDiagnosticsRunServiceTests
 
         var result = await _service.CreateRunAsync(Request(new RunAudience { Kind = AudienceKind.All }, targets), "Admin#1");
 
-        Assert.AreEqual(201, result.StatusCode, "150 enabled nodes + 49 custom + gateway = 200");
+        ClassicAssert.AreEqual(201, result.StatusCode, "150 enabled nodes + 49 custom + gateway = 200");
     }
 
     [Test]
@@ -373,7 +374,7 @@ public class NetworkDiagnosticsRunServiceTests
 
         var result = await _service.CreateRunAsync(Request(new RunAudience { Kind = AudienceKind.All }, targets), "Admin#1");
 
-        Assert.AreEqual("""{"error":"too many targets (max 200)"}""", ErrorOf(result));
+        ClassicAssert.AreEqual("""{"error":"too many targets (max 200)"}""", ErrorOf(result));
     }
 
     [Test]
@@ -382,10 +383,10 @@ public class NetworkDiagnosticsRunServiceTests
         var result = await _service.GetTargetsAsync();
 
         var dto = (TargetsDto)result.Body;
-        Assert.AreEqual(2, dto.FloNodes.Count);
-        Assert.IsTrue(dto.FloNodes.Single(n => n.Id == 14).IsDisabled);
-        Assert.AreEqual("bigboi", dto.CoreServers.Single().Key);
-        Assert.AreEqual(6, dto.Baselines.Count);
+        ClassicAssert.AreEqual(2, dto.FloNodes.Count);
+        ClassicAssert.IsTrue(dto.FloNodes.Single(n => n.Id == 14).IsDisabled);
+        ClassicAssert.AreEqual("bigboi", dto.CoreServers.Single().Key);
+        ClassicAssert.AreEqual(6, dto.Baselines.Count);
     }
 
     [Test]
@@ -396,10 +397,10 @@ public class NetworkDiagnosticsRunServiceTests
         _runs.Setup(r => r.GetAsync("r1")).ReturnsAsync(run);
         _assignments.Setup(a => a.ExpireAllPendingAsync("r1")).ReturnsAsync(4);
 
-        Assert.AreEqual(200, (await _service.CancelRunAsync("r1")).StatusCode);
+        ClassicAssert.AreEqual(200, (await _service.CancelRunAsync("r1")).StatusCode);
         _runs.Verify(r => r.IncrementCountersAsync("r1", 0, 0, 0, 4), Times.Once);
-        Assert.AreEqual(409, (await _service.CancelRunAsync("r1")).StatusCode);
-        Assert.AreEqual(404, (await _service.CancelRunAsync("missing")).StatusCode);
+        ClassicAssert.AreEqual(409, (await _service.CancelRunAsync("r1")).StatusCode);
+        ClassicAssert.AreEqual(404, (await _service.CancelRunAsync("missing")).StatusCode);
     }
 
     // Tasks 9/10 close their cancel races by re-reading the run after an insert: that only works when the cancel
@@ -417,10 +418,10 @@ public class NetworkDiagnosticsRunServiceTests
 
         var result = await _service.CancelRunAsync("r1");
 
-        Assert.AreEqual(new[] { "cancel", "expire", "count", "read" }, calls);
+        ClassicAssert.AreEqual(new[] { "cancel", "expire", "count", "read" }, calls);
         var dto = (RunDto)result.Body;
-        Assert.AreEqual(Now, dto.CancelledAt);
-        Assert.AreEqual(3, dto.Counters.Expired, "the answer carries the counters after the sweep");
+        ClassicAssert.AreEqual(Now, dto.CancelledAt);
+        ClassicAssert.AreEqual(3, dto.Counters.Expired, "the answer carries the counters after the sweep");
     }
 
     // The sweep of a cancel failed after CancelledAt was set: the run is cancelled but its assignments are still
@@ -438,14 +439,14 @@ public class NetworkDiagnosticsRunServiceTests
             .ReturnsAsync(0);
         var service = ServiceWith(_config, RealDelivery());
 
-        Assert.ThrowsAsync<TimeoutException>(() => service.CancelRunAsync("r1"));
+        await Assert.ThrowsAsync<TimeoutException>(() => service.CancelRunAsync("r1"));
         _runs.Verify(r => r.IncrementCountersAsync(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>()), Times.Never);
 
         var retry = await service.CancelRunAsync("r1");
         var again = await service.CancelRunAsync("r1");
 
-        Assert.AreEqual((409, """{"error":"already_cancelled"}"""), (retry.StatusCode, ErrorOf(retry)));
-        Assert.AreEqual((409, """{"error":"already_cancelled"}"""), (again.StatusCode, ErrorOf(again)));
+        ClassicAssert.AreEqual((409, """{"error":"already_cancelled"}"""), (retry.StatusCode, ErrorOf(retry)));
+        ClassicAssert.AreEqual((409, """{"error":"already_cancelled"}"""), (again.StatusCode, ErrorOf(again)));
         _assignments.Verify(a => a.ExpireAllPendingAsync("r1"), Times.Exactly(3));
         _runs.Verify(r => r.IncrementCountersAsync("r1", 0, 0, 0, 4), Times.Once);
         _runs.Verify(r => r.IncrementCountersAsync(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>()), Times.Once);
@@ -453,20 +454,20 @@ public class NetworkDiagnosticsRunServiceTests
 
     // The retry's sweep fails as well: still a failure the admin can retry, never a 409 that hides Pending leftovers.
     [Test]
-    public void Cancel_RetryWhoseSweepFailsAgain_IsStillAFailure()
+    public async Task Cancel_RetryWhoseSweepFailsAgain_IsStillAFailure()
     {
         var run = new NetworkDiagnosticRun { Id = "r1", Audience = new RunAudience { Kind = AudienceKind.All }, Targets = new RunTargets(), WindowSeconds = 60, CancelledAt = Now };
         _runs.Setup(r => r.TryCancelAsync("r1", Now)).ReturnsAsync((NetworkDiagnosticRun)null);
         _runs.Setup(r => r.GetAsync("r1")).ReturnsAsync(run);
         _assignments.Setup(a => a.ExpireAllPendingAsync("r1")).ThrowsAsync(new TimeoutException("mongo"));
 
-        Assert.ThrowsAsync<TimeoutException>(() => ServiceWith(_config, RealDelivery()).CancelRunAsync("r1"));
+        await Assert.ThrowsAsync<TimeoutException>(() => ServiceWith(_config, RealDelivery()).CancelRunAsync("r1"));
     }
 
     // Assignments are stored before the run. When the run insert fails they belong to no run: they are expired at
     // once so they never reach a launcher or the dispatcher's push batch, and the admin sees the original failure.
     [Test]
-    public void Create_RunInsertFails_ExpiresTheOrphanAssignments_AndRethrows()
+    public async Task Create_RunInsertFails_ExpiresTheOrphanAssignments_AndRethrows()
     {
         KnownPlayers("Name#1234", "Other#5678");
         Online("Name#1234");
@@ -474,30 +475,30 @@ public class NetworkDiagnosticsRunServiceTests
         _runs.Setup(r => r.InsertAsync(It.IsAny<NetworkDiagnosticRun>())).Callback(() => calls.Add("insert run")).ThrowsAsync(new TimeoutException("run insert"));
         _assignments.Setup(a => a.ExpireAllPendingAsync(It.IsAny<string>())).Callback<string>(id => calls.Add("expire " + id)).ReturnsAsync(2);
 
-        var thrown = Assert.ThrowsAsync<TimeoutException>(
+        var thrown = await Assert.ThrowsAsync<TimeoutException>(
             () => _service.CreateRunAsync(Request(new RunAudience { Kind = AudienceKind.Users, BattleTags = ["Name#1234", "Other#5678"] }), "Admin#1"));
 
-        Assert.AreEqual("run insert", thrown.Message);
-        Assert.AreEqual(2, _inserted.Count);
-        Assert.AreEqual(new[] { "insert run", "expire " + _inserted[0].RunId }, calls);
+        ClassicAssert.AreEqual("run insert", thrown.Message);
+        ClassicAssert.AreEqual(2, _inserted.Count);
+        ClassicAssert.AreEqual(new[] { "insert run", "expire " + _inserted[0].RunId }, calls);
         // No run exists, so there is no counter to update and nothing to push.
         _runs.Verify(r => r.IncrementCountersAsync(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>()), Times.Never);
         _delivery.VerifyNoOtherCalls();
     }
 
     [Test]
-    public void Create_RunInsertFails_AndTheCleanupFailsToo_TheOriginalExceptionSurfaces_AndTheCleanupIsLogged()
+    public async Task Create_RunInsertFails_AndTheCleanupFailsToo_TheOriginalExceptionSurfaces_AndTheCleanupIsLogged()
     {
         KnownPlayers("Name#1234");
         var log = new ListLogger<NetworkDiagnosticsRunService>();
         _runs.Setup(r => r.InsertAsync(It.IsAny<NetworkDiagnosticRun>())).ThrowsAsync(new TimeoutException("run insert"));
         _assignments.Setup(a => a.ExpireAllPendingAsync(It.IsAny<string>())).ThrowsAsync(new InvalidOperationException("cleanup"));
 
-        var thrown = Assert.ThrowsAsync<TimeoutException>(
+        var thrown = await Assert.ThrowsAsync<TimeoutException>(
             () => ServiceWith(_config, log: log).CreateRunAsync(Request(new RunAudience { Kind = AudienceKind.Users, BattleTags = ["Name#1234"] }), "Admin#1"));
 
-        Assert.AreEqual("run insert", thrown.Message);
-        Assert.AreEqual(1, log.Count(LogLevel.Error));
+        ClassicAssert.AreEqual("run insert", thrown.Message);
+        ClassicAssert.AreEqual(1, log.Count(LogLevel.Error));
         StringAssert.Contains(_inserted[0].RunId, log.AllText);
         StringAssert.DoesNotContain(_inserted[0].Token, log.AllText);
     }
@@ -509,7 +510,7 @@ public class NetworkDiagnosticsRunServiceTests
         _runs.Setup(r => r.TryCancelAsync("r1", Now)).ReturnsAsync(run);
         _assignments.Setup(a => a.ExpireAllPendingAsync("r1")).ReturnsAsync(0);
 
-        Assert.AreEqual(200, (await _service.CancelRunAsync("r1")).StatusCode);
+        ClassicAssert.AreEqual(200, (await _service.CancelRunAsync("r1")).StatusCode);
 
         _runs.Verify(r => r.IncrementCountersAsync(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>()), Times.Never);
     }
@@ -519,7 +520,7 @@ public class NetworkDiagnosticsRunServiceTests
     {
         var result = await _service.CancelRunAsync("missing");
 
-        Assert.AreEqual("""{"error":"not_found"}""", ErrorOf(result));
+        ClassicAssert.AreEqual("""{"error":"not_found"}""", ErrorOf(result));
         _assignments.Verify(a => a.ExpireAllPendingAsync(It.IsAny<string>()), Times.Never);
     }
 
@@ -536,10 +537,10 @@ public class NetworkDiagnosticsRunServiceTests
 
         var detail = (RunDetailDto)(await _service.GetRunAsync("r1")).Body;
 
-        Assert.AreEqual("r1", detail.Run.Id);
-        Assert.AreEqual("DE", detail.Assignments.Single(a => a.MeasurementId == submitted.Id).ClientGeo.Country);
-        Assert.IsNull(detail.Assignments.Single(a => a.MeasurementId == pending.Id).ClientGeo);
-        Assert.AreEqual(404, (await _service.GetRunAsync("missing")).StatusCode);
+        ClassicAssert.AreEqual("r1", detail.Run.Id);
+        ClassicAssert.AreEqual("DE", detail.Assignments.Single(a => a.MeasurementId == submitted.Id).ClientGeo.Country);
+        ClassicAssert.IsNull(detail.Assignments.Single(a => a.MeasurementId == pending.Id).ClientGeo);
+        ClassicAssert.AreEqual(404, (await _service.GetRunAsync("missing")).StatusCode);
 
         // A10: the run detail (admin + LLM endpoint) never exposes a measurement token.
         var json = JsonSerializer.Serialize(detail, new JsonSerializerOptions(JsonSerializerDefaults.Web));
@@ -553,7 +554,7 @@ public class NetworkDiagnosticsRunServiceTests
     [TestCase(typeof(RunDto))]
     [TestCase(typeof(RunDetailDto))]
     public void AdminDtos_HaveNoTokenProperty(Type dto) =>
-        Assert.IsEmpty(dto.GetProperties().Where(p => p.Name.Contains("Token", StringComparison.OrdinalIgnoreCase)).Select(p => p.Name));
+        ClassicAssert.IsEmpty(dto.GetProperties().Where(p => p.Name.Contains("Token", StringComparison.OrdinalIgnoreCase)).Select(p => p.Name));
 
     [Test]
     public async Task ListRuns_PassesFiltersAndZeroBasedPageThrough_AndMapsThePage()
@@ -564,9 +565,9 @@ public class NetworkDiagnosticsRunServiceTests
 
         var page = (PageDto<RunDto>)(await _service.ListRunsAsync("Admin#1", from, Now, 2, 10)).Body;
 
-        Assert.AreEqual(21, page.Total);
-        Assert.AreEqual("r1", page.Items.Single().Id);
-        Assert.AreEqual("""{"items":[],"total":0}""", JsonSerializer.Serialize(new PageDto<RunDto>([], 0), new JsonSerializerOptions(JsonSerializerDefaults.Web)));
+        ClassicAssert.AreEqual(21, page.Total);
+        ClassicAssert.AreEqual("r1", page.Items.Single().Id);
+        ClassicAssert.AreEqual("""{"items":[],"total":0}""", JsonSerializer.Serialize(new PageDto<RunDto>([], 0), new JsonSerializerOptions(JsonSerializerDefaults.Web)));
     }
 
     [TestCase(-1, 25, "page must be >= 0")]
@@ -578,15 +579,15 @@ public class NetworkDiagnosticsRunServiceTests
     {
         var result = await _service.ListRunsAsync(null, null, null, page, pageSize);
 
-        Assert.AreEqual(400, result.StatusCode);
-        Assert.AreEqual($$"""{"error":"{{error}}"}""", ErrorOf(result));
+        ClassicAssert.AreEqual(400, result.StatusCode);
+        ClassicAssert.AreEqual($$"""{"error":"{{error}}"}""", ErrorOf(result));
         _runs.Verify(r => r.ListAsync(It.IsAny<string>(), It.IsAny<DateTime?>(), It.IsAny<DateTime?>(), It.IsAny<int>(), It.IsAny<int>()), Times.Never);
     }
 
     [TestCase(0, 1)]
     [TestCase(0, 100)]
     [TestCase(NetDiagPaging.MaxPage, 100)]
-    public void Paging_AcceptsTheBounds(int page, int pageSize) => Assert.IsNull(NetDiagPaging.Validate(page, pageSize));
+    public void Paging_AcceptsTheBounds(int page, int pageSize) => ClassicAssert.IsNull(NetDiagPaging.Validate(page, pageSize));
 }
 
 [TestFixture]
@@ -612,7 +613,7 @@ public class NetworkDiagnosticsRunServiceRegistrationTests
 
         var service = provider.GetRequiredService<INetworkDiagnosticsRunService>();
 
-        Assert.AreEqual(typeof(NetworkDiagnosticsRunService), service.GetType());
-        Assert.AreEqual(1, services.Count(d => d.ServiceType == typeof(NetDiagTargetsConfig)), "the targets config is registered once (Task 7)");
+        ClassicAssert.AreEqual(typeof(NetworkDiagnosticsRunService), service.GetType());
+        ClassicAssert.AreEqual(1, services.Count(d => d.ServiceType == typeof(NetDiagTargetsConfig)), "the targets config is registered once (Task 7)");
     }
 }

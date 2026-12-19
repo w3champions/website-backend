@@ -6,6 +6,7 @@ using Microsoft.Extensions.Time.Testing;
 using Microsoft.Net.Http.Headers;
 using Moq;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using W3ChampionsStatisticService.Sessions;
 using W3ChampionsStatisticService.WebApi.ActionFilters;
 
@@ -60,22 +61,22 @@ public class AuthSessionControllerTests
         var result = controller.MintTicket();
 
         var okResult = result as OkObjectResult;
-        Assert.IsNotNull(okResult, "A valid, non-expired JWT must mint a ticket (200).");
-        Assert.AreEqual(200, okResult.StatusCode);
+        ClassicAssert.IsNotNull(okResult, "A valid, non-expired JWT must mint a ticket (200).");
+        ClassicAssert.AreEqual(200, okResult.StatusCode);
         var response = okResult.Value as TicketResponse;
-        Assert.IsNotNull(response, "Response body must be a TicketResponse.");
-        Assert.AreEqual(SessionLimits.TicketTtlSeconds, response.ExpiresInSeconds);
-        Assert.AreEqual(60, response.ExpiresInSeconds);
-        Assert.IsNotNull(response.Ticket);
-        Assert.AreEqual(64, response.Ticket.Length);
-        Assert.AreEqual(SessionLimits.TicketMaxRedemptions, response.MaxRedemptions,
+        ClassicAssert.IsNotNull(response, "Response body must be a TicketResponse.");
+        ClassicAssert.AreEqual(SessionLimits.TicketTtlSeconds, response.ExpiresInSeconds);
+        ClassicAssert.AreEqual(60, response.ExpiresInSeconds);
+        ClassicAssert.IsNotNull(response.Ticket);
+        ClassicAssert.AreEqual(64, response.Ticket.Length);
+        ClassicAssert.AreEqual(SessionLimits.TicketMaxRedemptions, response.MaxRedemptions,
             "maxRedemptions tells the launcher this server allows ticket reuse.");
 
         // The minted ticket must be redeemable against the SAME store the controller minted from, by
         // one connection at a time.
-        Assert.IsTrue(ticketStore.TryRedeem(response.Ticket, "conn-1", clock.GetUtcNow().UtcDateTime, out var identity));
-        Assert.AreEqual("peter#123", identity.BattleTag);
-        Assert.IsFalse(ticketStore.TryRedeem(response.Ticket, "conn-2", clock.GetUtcNow().UtcDateTime, out _), "one holder at a time");
+        ClassicAssert.IsTrue(ticketStore.TryRedeem(response.Ticket, "conn-1", clock.GetUtcNow().UtcDateTime, out var identity));
+        ClassicAssert.AreEqual("peter#123", identity.BattleTag);
+        ClassicAssert.IsFalse(ticketStore.TryRedeem(response.Ticket, "conn-2", clock.GetUtcNow().UtcDateTime, out _), "one holder at a time");
     }
 
     [Test]
@@ -89,8 +90,8 @@ public class AuthSessionControllerTests
 
         var result = controller.MintTicket();
 
-        Assert.IsInstanceOf<UnauthorizedResult>(result, "An invalid JWT must be rejected with 401.");
-        Assert.AreEqual(0, ticketStore.Count, "No ticket must be minted for an invalid JWT.");
+        ClassicAssert.IsInstanceOf<UnauthorizedResult>(result, "An invalid JWT must be rejected with 401.");
+        ClassicAssert.AreEqual(0, ticketStore.Count, "No ticket must be minted for an invalid JWT.");
     }
 
     [Test]
@@ -109,8 +110,8 @@ public class AuthSessionControllerTests
 
         var result = controller.MintTicket();
 
-        Assert.IsInstanceOf<OkObjectResult>(result, "An expired but validly-signed JWT must still mint a ticket.");
-        Assert.AreEqual(1, ticketStore.Count);
+        ClassicAssert.IsInstanceOf<OkObjectResult>(result, "An expired but validly-signed JWT must still mint a ticket.");
+        ClassicAssert.AreEqual(1, ticketStore.Count);
     }
 
     [Test]
@@ -122,8 +123,8 @@ public class AuthSessionControllerTests
 
         var result = controller.MintTicket();
 
-        Assert.IsInstanceOf<UnauthorizedResult>(result, "A missing Authorization header must return 401.");
-        Assert.AreEqual(0, ticketStore.Count);
+        ClassicAssert.IsInstanceOf<UnauthorizedResult>(result, "A missing Authorization header must return 401.");
+        ClassicAssert.AreEqual(0, ticketStore.Count);
         authService.Verify(a => a.GetUserByToken(It.IsAny<string>(), It.IsAny<bool>()), Times.Never,
             "A missing header must short-circuit before JWT validation.");
     }
@@ -137,8 +138,8 @@ public class AuthSessionControllerTests
 
         var result = controller.MintTicket();
 
-        Assert.IsInstanceOf<UnauthorizedResult>(result, "A non-Bearer scheme must return 401.");
-        Assert.AreEqual(0, ticketStore.Count);
+        ClassicAssert.IsInstanceOf<UnauthorizedResult>(result, "A non-Bearer scheme must return 401.");
+        ClassicAssert.AreEqual(0, ticketStore.Count);
     }
 
     [Test]
@@ -152,12 +153,12 @@ public class AuthSessionControllerTests
         for (var i = 0; i < SessionLimits.TicketMintPerBattleTagLimit; i++)
         {
             var result = BuildController(authService.Object, ticketStore, limiter, "Bearer good-jwt").MintTicket();
-            Assert.IsInstanceOf<OkObjectResult>(result, $"mint {i + 1} of {SessionLimits.TicketMintPerBattleTagLimit} should succeed");
+            ClassicAssert.IsInstanceOf<OkObjectResult>(result, $"mint {i + 1} of {SessionLimits.TicketMintPerBattleTagLimit} should succeed");
         }
 
         var eleventh = BuildController(authService.Object, ticketStore, limiter, "Bearer good-jwt").MintTicket();
 
-        Assert.IsInstanceOf<StatusCodeResult>(eleventh, "The 11th mint within the window must be rate-limited.");
-        Assert.AreEqual(StatusCodes.Status429TooManyRequests, ((StatusCodeResult)eleventh).StatusCode);
+        ClassicAssert.IsInstanceOf<StatusCodeResult>(eleventh, "The 11th mint within the window must be rate-limited.");
+        ClassicAssert.AreEqual(StatusCodes.Status429TooManyRequests, ((StatusCodeResult)eleventh).StatusCode);
     }
 }

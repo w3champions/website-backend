@@ -1,5 +1,6 @@
 using Moq;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -66,12 +67,12 @@ public class RankTests : IntegrationTestBase
         await playerRepository.UpsertPlayerOverview(player);
         var playerLoaded = await rankRepository.LoadPlayersOfLeague(1, 0, GateWay.America, GameMode.GM_1v1);
 
-        Assert.AreEqual(1, playerLoaded.Count);
-        Assert.AreEqual("0_peter#123@10_GM_1v1", playerLoaded[0].Players.First().Id);
-        Assert.AreEqual(1, playerLoaded[0].Players.First().Wins);
-        Assert.AreEqual(12, playerLoaded[0].RankNumber);
-        Assert.AreEqual(12.5, playerLoaded[0].RankingPoints);
-        Assert.AreEqual(0, playerLoaded[0].Players.First().Losses);
+        ClassicAssert.AreEqual(1, playerLoaded.Count);
+        ClassicAssert.AreEqual("0_peter#123@10_GM_1v1", playerLoaded[0].Players.First().Id);
+        ClassicAssert.AreEqual(1, playerLoaded[0].Players.First().Wins);
+        ClassicAssert.AreEqual(12, playerLoaded[0].RankNumber);
+        ClassicAssert.AreEqual(12.5, playerLoaded[0].RankingPoints);
+        ClassicAssert.AreEqual(0, playerLoaded[0].Players.First().Losses);
     }
 
     [Test]
@@ -86,7 +87,7 @@ public class RankTests : IntegrationTestBase
         await playerRepository.UpsertPlayerOverview(player);
         var playerLoaded = await rankRepository.LoadPlayersOfLeague(1, 0, GateWay.America, GameMode.GM_1v1);
 
-        Assert.IsEmpty(playerLoaded);
+        ClassicAssert.IsEmpty(playerLoaded);
     }
 
     [Test]
@@ -103,8 +104,8 @@ public class RankTests : IntegrationTestBase
         await playerRepository.UpsertPlayerOverview(player);
         var playerLoaded = await rankRepository.LoadPlayersOfLeague(1, 0, GateWay.Europe, GameMode.GM_1v1);
 
-        Assert.AreEqual(1, playerLoaded.Count);
-        Assert.AreEqual(8, playerLoaded[0].RankNumber);
+        ClassicAssert.AreEqual(1, playerLoaded.Count);
+        ClassicAssert.AreEqual(8, playerLoaded[0].RankNumber);
     }
 
     [Test]
@@ -126,7 +127,7 @@ public class RankTests : IntegrationTestBase
 
         var playerLoaded = await rankRepository.LoadPlayersOfLeague(1, 2, GateWay.Europe, GameMode.GM_1v1);
 
-        Assert.AreEqual(2, playerLoaded.Count);
+        ClassicAssert.AreEqual(2, playerLoaded.Count);
     }
 
     [Test]
@@ -160,7 +161,7 @@ public class RankTests : IntegrationTestBase
 
         var rank = await rankRepository.SearchPlayerOfLeague("peT", 0, GateWay.America, GameMode.GM_1v1);
 
-        Assert.AreEqual(1, rank.Count);
+        ClassicAssert.AreEqual(1, rank.Count);
     }
 
     [Test]
@@ -198,8 +199,8 @@ public class RankTests : IntegrationTestBase
 
         var rank = await rankRepository.SearchPlayerOfLeague("peT", 2, GateWay.America, GameMode.GM_1v1);
 
-        Assert.AreEqual(1, rank.Count);
-        Assert.AreEqual(Race.NE, rank[0].Race);
+        ClassicAssert.AreEqual(1, rank.Count);
+        ClassicAssert.AreEqual(Race.NE, rank[0].Race);
     }
 
     [Test]
@@ -235,7 +236,7 @@ public class RankTests : IntegrationTestBase
 
         var rank = await rankRepository.SearchPlayerOfLeague("peT", 2, GateWay.America, GameMode.GM_1v1);
 
-        Assert.AreEqual(0, rank.Count);
+        ClassicAssert.AreEqual(0, rank.Count);
     }
 
 
@@ -273,13 +274,13 @@ public class RankTests : IntegrationTestBase
         var playerLoaded = await queryHandler.LoadPlayersOfLeague(1, 1, GateWay.America, GameMode.GM_1v1);
 
         // Assert
-        Assert.AreEqual(1, playerLoaded.Count);
+        ClassicAssert.AreEqual(1, playerLoaded.Count);
 
         var playerRank = playerLoaded[0];
-        Assert.AreEqual("1_peter#123@10_GM_1v1", playerRank.Players.First().Id);
-        Assert.AreEqual(playerRank.PlayersInfo[0].SelectedRace, AvatarCategory.HU);
-        Assert.AreEqual(playerRank.PlayersInfo[0].PictureId, 5);
-        Assert.AreEqual(playerRank.PlayersInfo[0].Country, "BG");
+        ClassicAssert.AreEqual("1_peter#123@10_GM_1v1", playerRank.Players.First().Id);
+        ClassicAssert.AreEqual(playerRank.PlayersInfo[0].SelectedRace, AvatarCategory.HU);
+        ClassicAssert.AreEqual(playerRank.PlayersInfo[0].PictureId, 5);
+        ClassicAssert.AreEqual(playerRank.PlayersInfo[0].Country, "BG");
     }
 
     [Test]
@@ -308,10 +309,10 @@ public class RankTests : IntegrationTestBase
         var playerLoaded = await queryHandler.LoadPlayersOfLeague(1, 1, GateWay.America, GameMode.GM_1v1);
 
         // Assert
-        Assert.AreEqual(1, playerLoaded.Count);
+        ClassicAssert.AreEqual(1, playerLoaded.Count);
 
         var playerRank = playerLoaded[0];
-        Assert.AreEqual("1_peter#123@10_GM_1v1", playerRank.Players.First().Id);
+        ClassicAssert.AreEqual("1_peter#123@10_GM_1v1", playerRank.Players.First().Id);
     }
 
     [Test]
@@ -341,10 +342,10 @@ public class RankTests : IntegrationTestBase
         var playerLoaded = await queryHandler.LoadPlayersOfLeague(1, 1, GateWay.America, GameMode.GM_1v1);
 
         // Assert
-        Assert.AreEqual(1, playerLoaded.Count);
+        ClassicAssert.AreEqual(1, playerLoaded.Count);
 
         var playerRank = playerLoaded[0];
-        Assert.AreEqual("W3C", playerRank.PlayersInfo.Single().ClanId);
+        ClassicAssert.AreEqual("W3C", playerRank.PlayersInfo.Single().ClanId);
     }
 
     [Test]
@@ -373,10 +374,10 @@ public class RankTests : IntegrationTestBase
         var playerLoaded = await queryHandler.LoadPlayersOfLeague(1, 2, GateWay.America, GameMode.GM_1v1);
 
         // Assert
-        Assert.AreEqual(2, playerLoaded.Count);
+        ClassicAssert.AreEqual(2, playerLoaded.Count);
 
-        Assert.AreEqual("peter#123", playerLoaded[0].Player.PlayerIds.Single().BattleTag);
-        Assert.AreEqual("peter#123", playerLoaded[1].Player.PlayerIds.Single().BattleTag);
+        ClassicAssert.AreEqual("peter#123", playerLoaded[0].Player.PlayerIds.Single().BattleTag);
+        ClassicAssert.AreEqual("peter#123", playerLoaded[1].Player.PlayerIds.Single().BattleTag);
     }
 
     [Test]
@@ -404,10 +405,10 @@ public class RankTests : IntegrationTestBase
         var playerLoaded = await rankRepository.SearchPlayerOfLeague("ete", 2, GateWay.America, GameMode.GM_1v1);
 
         // Assert
-        Assert.AreEqual(2, playerLoaded.Count);
+        ClassicAssert.AreEqual(2, playerLoaded.Count);
 
-        Assert.AreEqual("peter#123", playerLoaded[0].Player.PlayerIds.Single().BattleTag);
-        Assert.AreEqual("peter#123", playerLoaded[1].Player.PlayerIds.Single().BattleTag);
+        ClassicAssert.AreEqual("peter#123", playerLoaded[0].Player.PlayerIds.Single().BattleTag);
+        ClassicAssert.AreEqual("peter#123", playerLoaded[1].Player.PlayerIds.Single().BattleTag);
     }
 
     [Test]
@@ -443,12 +444,12 @@ public class RankTests : IntegrationTestBase
         var playerLoaded = await rankRepository.SearchPlayerOfLeague("ete", 1, GateWay.America, GameMode.GM_1v1);
 
         // Assert
-        Assert.AreEqual(1, playerLoaded.Count);
+        ClassicAssert.AreEqual(1, playerLoaded.Count);
 
         // Act
         var playerLoaded2 = await rankRepository.SearchPlayerOfLeague("ete", 2, GateWay.America, GameMode.GM_1v1);
 
         // Assert
-        Assert.AreEqual(2, playerLoaded2.Count);
+        ClassicAssert.AreEqual(2, playerLoaded2.Count);
     }
 }

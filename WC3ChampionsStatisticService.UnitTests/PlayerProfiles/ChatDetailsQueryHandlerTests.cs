@@ -163,7 +163,7 @@ public class ChatDetailsQueryHandlerTests
     }
 
     [Test]
-    public void RepositoryThrows_ReturnsEmptyEnrichment_DoesNotPropagate()
+    public async Task RepositoryThrows_ReturnsEmptyEnrichment_DoesNotPropagate()
     {
         var handler = CreateHandler();
         _rankRepo.Setup(r => r.LoadRanksForPlayers(
@@ -171,7 +171,7 @@ public class ChatDetailsQueryHandlerTests
             .ThrowsAsync(new Exception("boom"));
 
         ChatDetailsEnrichment enrichment = null;
-        Assert.DoesNotThrowAsync(async () => enrichment = await handler.LoadEnrichment(BattleTag));
+        await Assert.DoesNotThrowAsync(async () => enrichment = await handler.LoadEnrichment(BattleTag));
 
         Assert.That(enrichment, Is.Not.Null);
         Assert.That(enrichment.Rank, Is.Null);

@@ -5,6 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using W3ChampionsStatisticService.NetworkDiagnostics.GeoIp;
 
 namespace WC3ChampionsStatisticService.Tests.NetworkDiagnostics;
@@ -57,14 +58,14 @@ public class MaxMindGeoIpLookupTests
 
         var geo = lookup.Lookup(["81.2.69.160", "1.128.0.0", "10.0.0.1"]);
 
-        Assert.AreEqual("GB", geo["81.2.69.160"].Country);
-        Assert.AreEqual("London", geo["81.2.69.160"].City);
-        Assert.AreEqual(51.5142, geo["81.2.69.160"].Lat);
-        Assert.AreEqual(-0.0931, geo["81.2.69.160"].Lon);
-        Assert.IsNotNull(geo["81.2.69.160"].GeoDbBuild);
-        Assert.AreEqual(1221, geo["1.128.0.0"].Asn);
-        Assert.AreEqual("Telstra Pty Ltd", geo["1.128.0.0"].AsnOrg);
-        Assert.IsNull(geo["10.0.0.1"]);
+        ClassicAssert.AreEqual("GB", geo["81.2.69.160"].Country);
+        ClassicAssert.AreEqual("London", geo["81.2.69.160"].City);
+        ClassicAssert.AreEqual(51.5142, geo["81.2.69.160"].Lat);
+        ClassicAssert.AreEqual(-0.0931, geo["81.2.69.160"].Lon);
+        ClassicAssert.IsNotNull(geo["81.2.69.160"].GeoDbBuild);
+        ClassicAssert.AreEqual(1221, geo["1.128.0.0"].Asn);
+        ClassicAssert.AreEqual("Telstra Pty Ltd", geo["1.128.0.0"].AsnOrg);
+        ClassicAssert.IsNull(geo["10.0.0.1"]);
     }
 
     [Test]
@@ -75,8 +76,8 @@ public class MaxMindGeoIpLookupTests
 
         var geo = lookup.Lookup(["not-an-ip", "::1"]);
 
-        Assert.IsNull(geo["not-an-ip"]);
-        Assert.IsNull(geo["::1"]);
+        ClassicAssert.IsNull(geo["not-an-ip"]);
+        ClassicAssert.IsNull(geo["::1"]);
     }
 
     [Test]
@@ -84,25 +85,25 @@ public class MaxMindGeoIpLookupTests
     {
         using var lookup = Create();
 
-        Assert.IsNull(lookup.Lookup(["81.2.69.160"])["81.2.69.160"]);
+        ClassicAssert.IsNull(lookup.Lookup(["81.2.69.160"])["81.2.69.160"]);
         _time.Now += TimeSpan.FromSeconds(61);
-        Assert.IsNull(lookup.Lookup(["81.2.69.160"])["81.2.69.160"]);
+        ClassicAssert.IsNull(lookup.Lookup(["81.2.69.160"])["81.2.69.160"]);
 
-        Assert.AreEqual(1, _log.Count(LogLevel.Warning));
+        ClassicAssert.AreEqual(1, _log.Count(LogLevel.Warning));
     }
 
     [Test]
     public void MissingThenAppearing_ReloadsWithoutRestart()
     {
         using var lookup = Create();
-        Assert.IsNull(lookup.Lookup(["81.2.69.160"])["81.2.69.160"]);
+        ClassicAssert.IsNull(lookup.Lookup(["81.2.69.160"])["81.2.69.160"]);
 
         CopyFixtures();
         _time.Now += TimeSpan.FromSeconds(30);
-        Assert.IsNull(lookup.Lookup(["81.2.69.160"])["81.2.69.160"], "no disk check inside the recheck interval");
+        ClassicAssert.IsNull(lookup.Lookup(["81.2.69.160"])["81.2.69.160"], "no disk check inside the recheck interval");
 
         _time.Now += TimeSpan.FromSeconds(31);
-        Assert.AreEqual("GB", lookup.Lookup(["81.2.69.160"])["81.2.69.160"].Country);
+        ClassicAssert.AreEqual("GB", lookup.Lookup(["81.2.69.160"])["81.2.69.160"].Country);
     }
 
     [Test]
@@ -110,14 +111,14 @@ public class MaxMindGeoIpLookupTests
     {
         CopyFixtures();
         using var lookup = Create();
-        Assert.AreEqual(1221, lookup.Lookup(["1.128.0.0"])["1.128.0.0"].Asn);
+        ClassicAssert.AreEqual(1221, lookup.Lookup(["1.128.0.0"])["1.128.0.0"].Asn);
 
         File.Delete(Asn);
         File.Copy(Path.Combine(FixtureDir, "GeoLite2-City-Test.mmdb"), Asn); // a City DB at the ASN path: ASN lookups now fail
         File.SetLastWriteTimeUtc(Asn, DateTime.UtcNow.AddMinutes(5));
         _time.Now += TimeSpan.FromSeconds(61);
 
-        Assert.IsNull(lookup.Lookup(["1.128.0.0"])["1.128.0.0"]?.Asn);
+        ClassicAssert.IsNull(lookup.Lookup(["1.128.0.0"])["1.128.0.0"]?.Asn);
     }
 
     [Test]
@@ -125,13 +126,13 @@ public class MaxMindGeoIpLookupTests
     {
         CopyFixtures();
         using var lookup = Create();
-        Assert.AreEqual(1221, lookup.Lookup(["1.128.0.0"])["1.128.0.0"].Asn);
+        ClassicAssert.AreEqual(1221, lookup.Lookup(["1.128.0.0"])["1.128.0.0"].Asn);
 
         var sameMtime = File.GetLastWriteTimeUtc(Asn);
         ReplaceByRename(Asn, Path.Combine(FixtureDir, "GeoLite2-City-Test.mmdb"), sameMtime);
         _time.Now += TimeSpan.FromSeconds(61);
 
-        Assert.IsNull(lookup.Lookup(["1.128.0.0"])["1.128.0.0"]?.Asn);
+        ClassicAssert.IsNull(lookup.Lookup(["1.128.0.0"])["1.128.0.0"]?.Asn);
     }
 
     [Test]
@@ -139,18 +140,18 @@ public class MaxMindGeoIpLookupTests
     {
         CopyFixtures();
         using var lookup = Create();
-        Assert.AreEqual(1221, lookup.Lookup(["1.128.0.0"])["1.128.0.0"].Asn);
+        ClassicAssert.AreEqual(1221, lookup.Lookup(["1.128.0.0"])["1.128.0.0"].Asn);
 
         File.WriteAllText(Asn, "this is not an mmdb file");
         File.SetLastWriteTimeUtc(Asn, DateTime.UtcNow.AddMinutes(5));
         _time.Now += TimeSpan.FromSeconds(61);
 
-        Assert.AreEqual(1221, lookup.Lookup(["1.128.0.0"])["1.128.0.0"].Asn);
-        Assert.AreEqual(1, _log.Count(LogLevel.Warning));
+        ClassicAssert.AreEqual(1221, lookup.Lookup(["1.128.0.0"])["1.128.0.0"].Asn);
+        ClassicAssert.AreEqual(1, _log.Count(LogLevel.Warning));
     }
 
     [Test]
-    public void Lookups_RunningWhileFilesAreSwapped_NeverThrow()
+    public async Task Lookups_RunningWhileFilesAreSwapped_NeverThrow()
     {
         CopyFixtures();
         using var lookup = Create();
@@ -160,7 +161,7 @@ public class MaxMindGeoIpLookupTests
             while (!Volatile.Read(ref stop))
             {
                 _time.Now += TimeSpan.FromSeconds(61);
-                Assert.AreEqual("GB", lookup.Lookup(["81.2.69.160"])["81.2.69.160"].Country);
+                ClassicAssert.AreEqual("GB", lookup.Lookup(["81.2.69.160"])["81.2.69.160"].Country);
             }
         });
 
@@ -170,7 +171,7 @@ public class MaxMindGeoIpLookupTests
         }
         Volatile.Write(ref stop, true);
 
-        Assert.DoesNotThrowAsync(async () => await readers);
+        await Assert.DoesNotThrowAsync(async () => await readers);
     }
 }
 

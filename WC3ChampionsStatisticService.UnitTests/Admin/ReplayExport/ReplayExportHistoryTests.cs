@@ -5,6 +5,7 @@ using Mongo2Go;
 using MongoDB.Bson;
 using MongoDB.Driver;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using W3ChampionsStatisticService.Admin.ReplayExport;
 
 namespace WC3ChampionsStatisticService.Tests.Admin.ReplayExport;
@@ -61,15 +62,15 @@ public class ReplayExportHistoryTests
 
         var exports = await _repository.LoadExports("Admin#1");
 
-        Assert.AreEqual(2, exports.Count);
-        Assert.IsNull(exports[0].Label);
-        Assert.AreEqual(2, exports[0].Count);
-        Assert.AreEqual("Order 1", exports[1].Label);
-        Assert.AreEqual(3, exports[1].Count);
-        Assert.AreEqual("Admin#1", exports[1].RequestedBy);
+        ClassicAssert.AreEqual(2, exports.Count);
+        ClassicAssert.IsNull(exports[0].Label);
+        ClassicAssert.AreEqual(2, exports[0].Count);
+        ClassicAssert.AreEqual("Order 1", exports[1].Label);
+        ClassicAssert.AreEqual(3, exports[1].Count);
+        ClassicAssert.AreEqual("Admin#1", exports[1].RequestedBy);
 
-        Assert.AreEqual(3, (await _repository.LoadAllExports(null)).Count);
-        Assert.AreEqual("Other#2", (await _repository.LoadAllExports("Other#2")).Single().RequestedBy);
+        ClassicAssert.AreEqual(3, (await _repository.LoadAllExports(null)).Count);
+        ClassicAssert.AreEqual("Other#2", (await _repository.LoadAllExports("Other#2")).Single().RequestedBy);
     }
 
     [Test]
@@ -80,13 +81,13 @@ public class ReplayExportHistoryTests
         await _repository.MarkDownloadedAgain(record.Id, "Support#3");
         var loaded = await _repository.LoadExport(record.Id.ToString(), "Admin#1");
 
-        Assert.AreEqual(2, loaded.DownloadCount);
+        ClassicAssert.AreEqual(2, loaded.DownloadCount);
         CollectionAssert.AreEqual(new[] { "Admin#1", "Support#3" }, loaded.Downloads.Select(d => d.By));
-        Assert.Greater(loaded.LastDownloadedAt, record.LastDownloadedAt);
+        ClassicAssert.Greater(loaded.LastDownloadedAt, record.LastDownloadedAt);
         CollectionAssert.AreEqual(record.MatchIds, loaded.MatchIds);
-        Assert.IsNull(await _repository.LoadExport("not-an-id", "Admin#1"));
-        Assert.IsNull(await _repository.LoadExport(record.Id.ToString(), "Other#2"), "Another user's download");
-        Assert.IsNotNull(await _repository.LoadAnyExport(record.Id.ToString()), "Admins can load any download");
+        ClassicAssert.IsNull(await _repository.LoadExport("not-an-id", "Admin#1"));
+        ClassicAssert.IsNull(await _repository.LoadExport(record.Id.ToString(), "Other#2"), "Another user's download");
+        ClassicAssert.IsNotNull(await _repository.LoadAnyExport(record.Id.ToString()), "Admins can load any download");
     }
 
     private async Task<ReplayExportRecord> Save(string label, int games, string battleTag = "Admin#1")

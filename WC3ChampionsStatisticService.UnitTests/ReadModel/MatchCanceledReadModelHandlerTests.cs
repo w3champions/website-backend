@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using MongoDB.Bson;
 using Moq;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using W3ChampionsStatisticService.Matches;
 using W3C.Domain.MatchmakingService;
 using W3ChampionsStatisticService.Ports;
@@ -95,13 +96,13 @@ public class MatchCanceledReadModelHandlerTests : IntegrationTestBase
             new OngoingRemovalMatchCanceledHandler(mockMatchRepo.Object),
             mockTrackingService.Object);
 
-        Assert.DoesNotThrowAsync(() => handler.Update());
+        await Assert.DoesNotThrowAsync(() => handler.Update());
 
         mockMatchRepo.Verify(m => m.DeleteOnGoingMatch(It.IsAny<Matchup>()), Times.Never);
         mockTrackingService.Verify(m => m.TrackException(It.IsAny<Exception>(), It.IsAny<string>()), Times.Never);
 
         var version = await versionRepository.GetLastVersion<OngoingRemovalMatchCanceledHandler>();
-        Assert.AreEqual(fakeEvent.Id.ToString(), version.Version);
+        ClassicAssert.AreEqual(fakeEvent.Id.ToString(), version.Version);
     }
 
     [Test]
@@ -154,8 +155,8 @@ public class MatchCanceledReadModelHandlerTests : IntegrationTestBase
 
         var matches = await matchRepository.Load(1, GameMode.GM_1v1);
 
-        Assert.AreEqual(1, version.Season);
-        Assert.AreEqual(fakeEvent5.Id.ToString(), version.Version);
-        Assert.AreEqual(0, matches.Count);
+        ClassicAssert.AreEqual(1, version.Season);
+        ClassicAssert.AreEqual(fakeEvent5.Id.ToString(), version.Version);
+        ClassicAssert.AreEqual(0, matches.Count);
     }
 }

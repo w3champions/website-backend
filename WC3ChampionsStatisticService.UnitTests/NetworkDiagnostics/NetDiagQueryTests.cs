@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using MongoDB.Bson;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using W3ChampionsStatisticService.NetworkDiagnostics;
 using W3ChampionsStatisticService.NetworkDiagnostics.Results;
 
@@ -37,22 +38,22 @@ public class NetDiagQueryTests
     {
         var rendered = FilterRender.Render(NetDiagFilters.Observations(Full()));
 
-        Assert.AreEqual("Name#1234", rendered["BattleTag"].AsString);
-        Assert.AreEqual(new BsonArray { "r1", "r2" }, rendered["RunId"]["$in"]);
-        Assert.AreEqual(new BsonArray { "m1" }, rendered["MeasurementId"]["$in"]);
-        Assert.AreEqual("flo:12", rendered["TargetKey"].AsString, "targetKey and the same node asked through nodeId are one clause");
-        Assert.AreEqual("1.2.3.4", rendered["TargetIp"].AsString);
-        Assert.AreEqual("direct", rendered["Path"].AsString);
-        Assert.AreEqual("IcmpMtr", rendered["Method"].AsString);
-        Assert.AreEqual("DE", rendered["Country"].AsString);
-        Assert.AreEqual("Berlin", rendered["City"].AsString);
-        Assert.AreEqual(3320L, rendered["Asn"].ToInt64());
-        Assert.AreEqual("windows", rendered["Os"].AsString);
-        Assert.AreEqual("wifi", rendered["PrimaryAdapterType"].AsString);
-        Assert.AreEqual(false, rendered["VpnSuspected"].AsBoolean);
-        Assert.AreEqual(From, rendered["SubmittedAt"]["$gte"].ToUniversalTime());
-        Assert.AreEqual(From.AddDays(1), rendered["SubmittedAt"]["$lt"].ToUniversalTime());
-        Assert.AreEqual(14, rendered.ElementCount, "one clause per filter, the two time bounds on one field");
+        ClassicAssert.AreEqual("Name#1234", rendered["BattleTag"].AsString);
+        ClassicAssert.AreEqual(new BsonArray { "r1", "r2" }, rendered["RunId"]["$in"]);
+        ClassicAssert.AreEqual(new BsonArray { "m1" }, rendered["MeasurementId"]["$in"]);
+        ClassicAssert.AreEqual("flo:12", rendered["TargetKey"].AsString, "targetKey and the same node asked through nodeId are one clause");
+        ClassicAssert.AreEqual("1.2.3.4", rendered["TargetIp"].AsString);
+        ClassicAssert.AreEqual("direct", rendered["Path"].AsString);
+        ClassicAssert.AreEqual("IcmpMtr", rendered["Method"].AsString);
+        ClassicAssert.AreEqual("DE", rendered["Country"].AsString);
+        ClassicAssert.AreEqual("Berlin", rendered["City"].AsString);
+        ClassicAssert.AreEqual(3320L, rendered["Asn"].ToInt64());
+        ClassicAssert.AreEqual("windows", rendered["Os"].AsString);
+        ClassicAssert.AreEqual("wifi", rendered["PrimaryAdapterType"].AsString);
+        ClassicAssert.AreEqual(false, rendered["VpnSuspected"].AsBoolean);
+        ClassicAssert.AreEqual(From, rendered["SubmittedAt"]["$gte"].ToUniversalTime());
+        ClassicAssert.AreEqual(From.AddDays(1), rendered["SubmittedAt"]["$lt"].ToUniversalTime());
+        ClassicAssert.AreEqual(14, rendered.ElementCount, "one clause per filter, the two time bounds on one field");
     }
 
     // An observation has NodeId N exactly when its TargetKey is "flo:N"; TargetKey leads indexes, NodeId none.
@@ -63,7 +64,7 @@ public class NetDiagQueryTests
     {
         var rendered = FilterRender.Render(NetDiagFilters.Observations(new NetDiagQuery { NodeId = nodeId }));
 
-        Assert.AreEqual(new BsonDocument("TargetKey", targetKey), rendered);
+        ClassicAssert.AreEqual(new BsonDocument("TargetKey", targetKey), rendered);
     }
 
     [Test]
@@ -71,10 +72,10 @@ public class NetDiagQueryTests
     {
         var rendered = FilterRender.Render(NetDiagFilters.Observations(new NetDiagQuery { TargetKey = "core:eu", NodeId = 12 }));
 
-        Assert.AreEqual(
+        ClassicAssert.AreEqual(
             new BsonArray { new BsonDocument("TargetKey", "core:eu"), new BsonDocument("TargetKey", "flo:12") },
             rendered["$and"]);
-        Assert.AreEqual(1, rendered.ElementCount);
+        ClassicAssert.AreEqual(1, rendered.ElementCount);
     }
 
     // Path and method are matched exactly as stored: anything else can match nothing and is refused, not scanned for.
@@ -88,13 +89,13 @@ public class NetDiagQueryTests
     [TestCase(null, "Ping", "method")]
     [TestCase("x", "y", "path")]
     public void InvalidParameter_NamesAnUnknownPathOrMethod(string path, string method, string expected) =>
-        Assert.AreEqual(expected, new NetDiagQuery { Path = path, Method = method, TargetKey = "anything", Os = "anything" }.InvalidParameter());
+        ClassicAssert.AreEqual(expected, new NetDiagQuery { Path = path, Method = method, TargetKey = "anything", Os = "anything" }.InvalidParameter());
 
     [Test]
     public void InvalidParameter_AcceptsEveryMethodName()
     {
-        foreach (var method in NetDiagConstants.AllMethods) Assert.IsNull(new NetDiagQuery { Method = method }.InvalidParameter(), method);
-        Assert.AreEqual(6, NetDiagConstants.AllMethods.Count);
+        foreach (var method in NetDiagConstants.AllMethods) ClassicAssert.IsNull(new NetDiagQuery { Method = method }.InvalidParameter(), method);
+        ClassicAssert.AreEqual(6, NetDiagConstants.AllMethods.Count);
         CollectionAssert.AreEquivalent(new[] { "direct", "proxied" }, NetDiagConstants.AllPaths);
     }
 
@@ -104,18 +105,18 @@ public class NetDiagQueryTests
     {
         var rendered = FilterRender.Render(NetDiagFilters.Measurements(Full(), ["m1"]));
 
-        Assert.AreEqual("Name#1234", rendered["BattleTag"].AsString);
-        Assert.AreEqual(new BsonArray { "r1", "r2" }, rendered["RunId"]["$in"]);
-        Assert.AreEqual(new BsonArray { "m1" }, rendered["_id"]["$in"]);
-        Assert.AreEqual("DE", rendered["ClientGeo.Country"].AsString);
-        Assert.AreEqual("Berlin", rendered["ClientGeo.City"].AsString);
-        Assert.AreEqual(3320L, rendered["ClientGeo.Asn"].ToInt64());
-        Assert.AreEqual("windows", rendered["Os"].AsString);
-        Assert.AreEqual("wifi", rendered["PrimaryAdapterType"].AsString);
-        Assert.AreEqual(false, rendered["VpnSuspected"].AsBoolean);
-        Assert.AreEqual(From, rendered["SubmittedAt"]["$gte"].ToUniversalTime());
-        Assert.AreEqual(From.AddDays(1), rendered["SubmittedAt"]["$lt"].ToUniversalTime());
-        Assert.AreEqual(10, rendered.ElementCount, "target-level filters reach the measurement only through the _id clause");
+        ClassicAssert.AreEqual("Name#1234", rendered["BattleTag"].AsString);
+        ClassicAssert.AreEqual(new BsonArray { "r1", "r2" }, rendered["RunId"]["$in"]);
+        ClassicAssert.AreEqual(new BsonArray { "m1" }, rendered["_id"]["$in"]);
+        ClassicAssert.AreEqual("DE", rendered["ClientGeo.Country"].AsString);
+        ClassicAssert.AreEqual("Berlin", rendered["ClientGeo.City"].AsString);
+        ClassicAssert.AreEqual(3320L, rendered["ClientGeo.Asn"].ToInt64());
+        ClassicAssert.AreEqual("windows", rendered["Os"].AsString);
+        ClassicAssert.AreEqual("wifi", rendered["PrimaryAdapterType"].AsString);
+        ClassicAssert.AreEqual(false, rendered["VpnSuspected"].AsBoolean);
+        ClassicAssert.AreEqual(From, rendered["SubmittedAt"]["$gte"].ToUniversalTime());
+        ClassicAssert.AreEqual(From.AddDays(1), rendered["SubmittedAt"]["$lt"].ToUniversalTime());
+        ClassicAssert.AreEqual(10, rendered.ElementCount, "target-level filters reach the measurement only through the _id clause");
     }
 
     // A5: from is inclusive ($gte), to is exclusive ($lt), both compared in UTC. No $gt/$lte anywhere.
@@ -131,9 +132,9 @@ public class NetDiagQueryTests
                  })
         {
             var window = rendered["SubmittedAt"].AsBsonDocument;
-            Assert.AreEqual(new[] { "$gte", "$lt" }, window.Names.ToArray());
-            Assert.AreEqual(From, window["$gte"].ToUniversalTime());
-            Assert.AreEqual(From.AddHours(1), window["$lt"].ToUniversalTime());
+            ClassicAssert.AreEqual(new[] { "$gte", "$lt" }, window.Names.ToArray());
+            ClassicAssert.AreEqual(From, window["$gte"].ToUniversalTime());
+            ClassicAssert.AreEqual(From.AddHours(1), window["$lt"].ToUniversalTime());
         }
     }
 
@@ -149,16 +150,16 @@ public class NetDiagQueryTests
                      FilterRender.Render(NetDiagFilters.Measurements(q, null)),
                  })
         {
-            Assert.AreEqual(From, rendered["SubmittedAt"]["$gte"].ToUniversalTime());
-            Assert.AreEqual(From, rendered["SubmittedAt"]["$lt"].ToUniversalTime());
+            ClassicAssert.AreEqual(From, rendered["SubmittedAt"]["$gte"].ToUniversalTime());
+            ClassicAssert.AreEqual(From, rendered["SubmittedAt"]["$lt"].ToUniversalTime());
         }
     }
 
     [Test]
     public void EmptyQuery_MatchesEverything()
     {
-        Assert.AreEqual(new BsonDocument(), FilterRender.Render(NetDiagFilters.Observations(new NetDiagQuery())));
-        Assert.AreEqual(new BsonDocument(), FilterRender.Render(NetDiagFilters.Measurements(new NetDiagQuery(), null)));
+        ClassicAssert.AreEqual(new BsonDocument(), FilterRender.Render(NetDiagFilters.Observations(new NetDiagQuery())));
+        ClassicAssert.AreEqual(new BsonDocument(), FilterRender.Render(NetDiagFilters.Measurements(new NetDiagQuery(), null)));
     }
 
     // An empty value (?battleTag=&runId=) is no filter.
@@ -167,9 +168,9 @@ public class NetDiagQueryTests
     {
         var q = new NetDiagQuery { BattleTag = "", RunId = [], MeasurementId = [], TargetKey = "", Country = "", Os = "" };
 
-        Assert.AreEqual(new BsonDocument(), FilterRender.Render(NetDiagFilters.Observations(q)));
-        Assert.AreEqual(new BsonDocument(), FilterRender.Render(NetDiagFilters.Measurements(q, null)));
-        Assert.IsFalse(q.HasTargetFilters);
+        ClassicAssert.AreEqual(new BsonDocument(), FilterRender.Render(NetDiagFilters.Observations(q)));
+        ClassicAssert.AreEqual(new BsonDocument(), FilterRender.Render(NetDiagFilters.Measurements(q, null)));
+        ClassicAssert.IsFalse(q.HasTargetFilters);
     }
 
     [Test]
@@ -179,39 +180,39 @@ public class NetDiagQueryTests
 
         var rendered = FilterRender.Render(NetDiagFilters.Measurements(q, ["m2", "m3"]));
 
-        Assert.AreEqual("DE", rendered["ClientGeo.Country"].AsString);
-        Assert.AreEqual(3320L, rendered["ClientGeo.Asn"].ToInt64());
-        Assert.AreEqual(new BsonArray { "m2" }, rendered["_id"]["$in"], "explicit ids ∩ ids matching the target filters");
-        Assert.IsFalse(rendered.Contains("TargetKey"));
+        ClassicAssert.AreEqual("DE", rendered["ClientGeo.Country"].AsString);
+        ClassicAssert.AreEqual(3320L, rendered["ClientGeo.Asn"].ToInt64());
+        ClassicAssert.AreEqual(new BsonArray { "m2" }, rendered["_id"]["$in"], "explicit ids ∩ ids matching the target filters");
+        ClassicAssert.IsFalse(rendered.Contains("TargetKey"));
     }
 
     [Test]
     public void Measurements_TargetFilterOnly_UsesTheMatchingIds() =>
-        Assert.AreEqual(new BsonArray { "m2", "m3" },
+        ClassicAssert.AreEqual(new BsonArray { "m2", "m3" },
             FilterRender.Render(NetDiagFilters.Measurements(new NetDiagQuery { Method = "TcpPing" }, ["m2", "m3"]))["_id"]["$in"]);
 
     // Without a target-level filter the looked-up ids are not consulted at all.
     [Test]
     public void Measurements_NoTargetFilter_IgnoresTheMatchingIds() =>
-        Assert.AreEqual(new BsonArray { "m1" },
+        ClassicAssert.AreEqual(new BsonArray { "m1" },
             FilterRender.Render(NetDiagFilters.Measurements(new NetDiagQuery { MeasurementId = ["m1"] }, ["m9"]))["_id"]["$in"]);
 
     [Test]
     public void Measurements_TargetFilterWithNoMatches_MatchesNothing()
     {
-        Assert.AreEqual(new BsonArray(), FilterRender.Render(NetDiagFilters.Measurements(new NetDiagQuery { Method = "TcpPing" }, []))["_id"]["$in"]);
-        Assert.AreEqual(new BsonArray(), FilterRender.Render(NetDiagFilters.Measurements(new NetDiagQuery { Method = "TcpPing" }, null))["_id"]["$in"]);
+        ClassicAssert.AreEqual(new BsonArray(), FilterRender.Render(NetDiagFilters.Measurements(new NetDiagQuery { Method = "TcpPing" }, []))["_id"]["$in"]);
+        ClassicAssert.AreEqual(new BsonArray(), FilterRender.Render(NetDiagFilters.Measurements(new NetDiagQuery { Method = "TcpPing" }, null))["_id"]["$in"]);
     }
 
     [Test]
     public void HasTargetFilters()
     {
-        Assert.IsFalse(new NetDiagQuery { Country = "DE", RunId = ["r"] }.HasTargetFilters);
-        Assert.IsTrue(new NetDiagQuery { TargetKey = "flo:12" }.HasTargetFilters);
-        Assert.IsTrue(new NetDiagQuery { NodeId = 3 }.HasTargetFilters);
-        Assert.IsTrue(new NetDiagQuery { NodeId = 0 }.HasTargetFilters);
-        Assert.IsTrue(new NetDiagQuery { TargetIp = "1.2.3.4" }.HasTargetFilters);
-        Assert.IsTrue(new NetDiagQuery { Path = "direct" }.HasTargetFilters);
-        Assert.IsTrue(new NetDiagQuery { Method = "TcpPing" }.HasTargetFilters);
+        ClassicAssert.IsFalse(new NetDiagQuery { Country = "DE", RunId = ["r"] }.HasTargetFilters);
+        ClassicAssert.IsTrue(new NetDiagQuery { TargetKey = "flo:12" }.HasTargetFilters);
+        ClassicAssert.IsTrue(new NetDiagQuery { NodeId = 3 }.HasTargetFilters);
+        ClassicAssert.IsTrue(new NetDiagQuery { NodeId = 0 }.HasTargetFilters);
+        ClassicAssert.IsTrue(new NetDiagQuery { TargetIp = "1.2.3.4" }.HasTargetFilters);
+        ClassicAssert.IsTrue(new NetDiagQuery { Path = "direct" }.HasTargetFilters);
+        ClassicAssert.IsTrue(new NetDiagQuery { Method = "TcpPing" }.HasTargetFilters);
     }
 }

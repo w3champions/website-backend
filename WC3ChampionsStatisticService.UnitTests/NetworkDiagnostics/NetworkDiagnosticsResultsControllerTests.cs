@@ -16,6 +16,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using W3C.Domain.Tracing;
 using W3ChampionsStatisticService.NetworkDiagnostics;
 using W3ChampionsStatisticService.NetworkDiagnostics.Api;
@@ -77,7 +78,7 @@ public class NetworkDiagnosticsResultsControllerTests
     private void VerifyNothingStored()
     {
         _assignments.Verify(a => a.TrySubmitAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<DateTime>()), Times.Never);
-        Assert.IsNull(_stored);
+        ClassicAssert.IsNull(_stored);
     }
 
     private static byte[] Utf8(string text) => Encoding.UTF8.GetBytes(text);
@@ -137,13 +138,13 @@ public class NetworkDiagnosticsResultsControllerTests
     {
         var result = await Submit(Gzip(Utf8(SubmissionFixtures.LauncherProducedJson)), contentEncoding);
 
-        Assert.AreEqual(201, result.StatusCode);
-        Assert.AreEqual($$"""{"measurementId":"{{Id}}"}""", Json(result));
-        Assert.AreEqual(Id, _stored.Measurement.Id);
-        Assert.AreEqual("1.6.20", _stored.Measurement.LauncherVersion, "snake_case names are read (not MVC's camelCase [FromBody])");
-        Assert.AreEqual("203.0.113.7", _stored.Measurement.PublicIpv4);
-        Assert.AreEqual(2, _stored.Measurement.Targets.Count);
-        Assert.AreEqual(Player, _stored.Measurement.BattleTag);
+        ClassicAssert.AreEqual(201, result.StatusCode);
+        ClassicAssert.AreEqual($$"""{"measurementId":"{{Id}}"}""", Json(result));
+        ClassicAssert.AreEqual(Id, _stored.Measurement.Id);
+        ClassicAssert.AreEqual("1.6.20", _stored.Measurement.LauncherVersion, "snake_case names are read (not MVC's camelCase [FromBody])");
+        ClassicAssert.AreEqual("203.0.113.7", _stored.Measurement.PublicIpv4);
+        ClassicAssert.AreEqual(2, _stored.Measurement.Targets.Count);
+        ClassicAssert.AreEqual(Player, _stored.Measurement.BattleTag);
     }
 
     // No Content-Encoding means identity: plain JSON is read as it is (curl, tests).
@@ -152,8 +153,8 @@ public class NetworkDiagnosticsResultsControllerTests
     {
         var result = await Submit(Utf8(SubmissionFixtures.FullJson), contentEncoding: null);
 
-        Assert.AreEqual(201, result.StatusCode);
-        Assert.AreEqual(Id, _stored.Measurement.Id);
+        ClassicAssert.AreEqual(201, result.StatusCode);
+        ClassicAssert.AreEqual(Id, _stored.Measurement.Id);
     }
 
     // Review Focus 7 + ruling: without the right token nothing is read from the request, inflated or parsed.
@@ -166,9 +167,9 @@ public class NetworkDiagnosticsResultsControllerTests
 
         var result = await Submit(body, token: token);
 
-        Assert.AreEqual(403, result.StatusCode);
-        Assert.AreEqual("""{"error":"forbidden"}""", Json(result));
-        Assert.AreEqual(0, body.Reads, "no read call reached the request stream");
+        ClassicAssert.AreEqual(403, result.StatusCode);
+        ClassicAssert.AreEqual("""{"error":"forbidden"}""", Json(result));
+        ClassicAssert.AreEqual(0, body.Reads, "no read call reached the request stream");
         VerifyNothingStored();
     }
 
@@ -181,8 +182,8 @@ public class NetworkDiagnosticsResultsControllerTests
 
         var result = await Submit(body);
 
-        Assert.AreEqual(403, result.StatusCode);
-        Assert.AreEqual(0, body.Reads);
+        ClassicAssert.AreEqual(403, result.StatusCode);
+        ClassicAssert.AreEqual(0, body.Reads);
         VerifyNothingStored();
     }
 
@@ -193,8 +194,8 @@ public class NetworkDiagnosticsResultsControllerTests
 
         var result = await Submit(body);
 
-        Assert.AreEqual(201, result.StatusCode);
-        Assert.Greater(body.Reads, 0);
+        ClassicAssert.AreEqual(201, result.StatusCode);
+        ClassicAssert.Greater(body.Reads, 0);
     }
 
     [Test]
@@ -204,8 +205,8 @@ public class NetworkDiagnosticsResultsControllerTests
 
         var result = await Submit(Gzip(Utf8(SubmissionFixtures.FullJson)));
 
-        Assert.AreEqual(409, result.StatusCode);
-        Assert.AreEqual("""{"error":"already_submitted"}""", Json(result));
+        ClassicAssert.AreEqual(409, result.StatusCode);
+        ClassicAssert.AreEqual("""{"error":"already_submitted"}""", Json(result));
         VerifyNothingStored();
     }
 
@@ -220,9 +221,9 @@ public class NetworkDiagnosticsResultsControllerTests
 
         var result = await Submit(body);
 
-        Assert.AreEqual(409, result.StatusCode);
-        Assert.AreEqual($$"""{"error":"{{error}}"}""", Json(result));
-        Assert.AreEqual(0, body.Reads, "no read call reached the request stream");
+        ClassicAssert.AreEqual(409, result.StatusCode);
+        ClassicAssert.AreEqual($$"""{"error":"{{error}}"}""", Json(result));
+        ClassicAssert.AreEqual(0, body.Reads, "no read call reached the request stream");
         VerifyNothingStored();
     }
 
@@ -233,8 +234,8 @@ public class NetworkDiagnosticsResultsControllerTests
 
         var result = await Submit(Gzip(Utf8(SubmissionFixtures.FullJson)));
 
-        Assert.AreEqual(500, result.StatusCode);
-        Assert.AreEqual("""{"error":"internal_error"}""", Json(result));
+        ClassicAssert.AreEqual(500, result.StatusCode);
+        ClassicAssert.AreEqual("""{"error":"internal_error"}""", Json(result));
     }
 
     private static byte[] TruncatedGzip()
@@ -265,8 +266,8 @@ public class NetworkDiagnosticsResultsControllerTests
     {
         var result = await Submit(wire, contentEncoding);
 
-        Assert.AreEqual(400, result.StatusCode);
-        Assert.AreEqual($$"""{"error":"{{expected}}"}""", Json(result));
+        ClassicAssert.AreEqual(400, result.StatusCode);
+        ClassicAssert.AreEqual($$"""{"error":"{{expected}}"}""", Json(result));
         VerifyNothingStored();
     }
 
@@ -284,8 +285,8 @@ public class NetworkDiagnosticsResultsControllerTests
 
         await Submit(Gzip(Utf8(withoutPublicIp)), peer: peer == null ? null : IPAddress.Parse(peer));
 
-        Assert.IsNull(_stored.Measurement.PublicIpv4);
-        Assert.AreEqual(expected, _stored.Measurement.ClientIp);
+        ClassicAssert.IsNull(_stored.Measurement.PublicIpv4);
+        ClassicAssert.AreEqual(expected, _stored.Measurement.ClientIp);
     }
 
     // A reported public_ipv4 is taken as it is, whatever the peer address.
@@ -294,7 +295,7 @@ public class NetworkDiagnosticsResultsControllerTests
     {
         await Submit(Gzip(Utf8(SubmissionFixtures.FullJson)), peer: IPAddress.Parse("198.51.100.7"));
 
-        Assert.AreEqual("81.2.69.160", _stored.Measurement.ClientIp);
+        ClassicAssert.AreEqual("81.2.69.160", _stored.Measurement.ClientIp);
     }
 
     // Decompression is mounted for the results path only: every other endpoint keeps reading its body as sent.
@@ -314,8 +315,8 @@ public class NetworkDiagnosticsResultsControllerTests
             seen = buffer.ToArray();
         });
 
-        Assert.AreEqual(stillCompressed, seen.SequenceEqual(wire));
-        if (!stillCompressed) Assert.AreEqual(SubmissionFixtures.FullJson, Encoding.UTF8.GetString(seen));
+        ClassicAssert.AreEqual(stillCompressed, seen.SequenceEqual(wire));
+        if (!stillCompressed) ClassicAssert.AreEqual(SubmissionFixtures.FullJson, Encoding.UTF8.GetString(seen));
     }
 
     // The contract the launcher is built against (C5, A10) and the secrecy rules, pinned on the action itself.
@@ -327,22 +328,22 @@ public class NetworkDiagnosticsResultsControllerTests
         var parameters = action.GetParameters();
         var token = parameters.Single(p => p.Name == "measurementToken");
 
-        Assert.AreEqual("api/network-diagnostics", controller.GetCustomAttribute<RouteAttribute>().Template);
-        Assert.AreEqual("results/{measurementId}", action.GetCustomAttribute<HttpPostAttribute>().Template);
-        Assert.IsNull(controller.GetCustomAttribute<ApiControllerAttribute>(), "errors are {error}, never ProblemDetails");
-        Assert.IsNotNull(action.GetCustomAttribute<InjectActingPlayerAuthCodeAttribute>(), "player JWT; 401 without one");
-        Assert.IsNotNull(action.GetCustomAttribute<DisableFormValueModelBindingAttribute>(), "MVC never reads the body as a form");
-        Assert.AreEqual("X-Measurement-Token", token.GetCustomAttribute<FromHeaderAttribute>().Name);
-        Assert.IsNotNull(token.GetCustomAttribute<NoTraceAttribute>(), "the token never reaches a trace (A10)");
-        Assert.IsNotNull(parameters.Single(p => p.Name == "measurementId").GetCustomAttribute<FromRouteAttribute>());
+        ClassicAssert.AreEqual("api/network-diagnostics", controller.GetCustomAttribute<RouteAttribute>().Template);
+        ClassicAssert.AreEqual("results/{measurementId}", action.GetCustomAttribute<HttpPostAttribute>().Template);
+        ClassicAssert.IsNull(controller.GetCustomAttribute<ApiControllerAttribute>(), "errors are {error}, never ProblemDetails");
+        ClassicAssert.IsNotNull(action.GetCustomAttribute<InjectActingPlayerAuthCodeAttribute>(), "player JWT; 401 without one");
+        ClassicAssert.IsNotNull(action.GetCustomAttribute<DisableFormValueModelBindingAttribute>(), "MVC never reads the body as a form");
+        ClassicAssert.AreEqual("X-Measurement-Token", token.GetCustomAttribute<FromHeaderAttribute>().Name);
+        ClassicAssert.IsNotNull(token.GetCustomAttribute<NoTraceAttribute>(), "the token never reaches a trace (A10)");
+        ClassicAssert.IsNotNull(parameters.Single(p => p.Name == "measurementId").GetCustomAttribute<FromRouteAttribute>());
         // Every parameter names its source (route, header) or is the cancellation token: nothing binds from a query
         // string or a form body, and the acting player comes from the filter, not from a parameter.
         CollectionAssert.AreEquivalent(new[] { "measurementId", "measurementToken", "cancellationToken" }, parameters.Select(p => p.Name));
-        Assert.AreEqual(
+        ClassicAssert.AreEqual(
             NetworkDiagnosticsResultsController.MaxWireBytes,
             ((IRequestSizeLimitMetadata)action.GetCustomAttribute<RequestSizeLimitAttribute>()).MaxRequestBodySize,
             "the compressed body is bounded too");
-        Assert.Greater(NetworkDiagnosticsResultsController.MaxWireBytes, SubmissionValidator.MaxBodyBytes);
+        ClassicAssert.Greater(NetworkDiagnosticsResultsController.MaxWireBytes, SubmissionValidator.MaxBodyBytes);
     }
 
     private sealed class ReadCountingStream(byte[] content) : MemoryStream(content)

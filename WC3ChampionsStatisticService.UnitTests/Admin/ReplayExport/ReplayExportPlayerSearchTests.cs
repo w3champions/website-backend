@@ -5,6 +5,7 @@ using Mongo2Go;
 using MongoDB.Bson;
 using MongoDB.Driver;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using W3C.Contracts.Matchmaking;
 using W3C.Domain.CommonValueObjects;
 using W3ChampionsStatisticService.Admin.ReplayExport;
@@ -69,11 +70,11 @@ public class ReplayExportPlayerSearchTests
             .ToListAsync();
         var searches = plans.Where(p => !p["planSummary"].AsString.Contains("_id: 1")).ToList();
 
-        Assert.IsTrue(MatchRepositoryHasPlayerTextIndex());
+        ClassicAssert.IsTrue(MatchRepositoryHasPlayerTextIndex());
         CollectionAssert.AreEquivalent(_playerGames.Take(2), preview.Matches.Select(m => ObjectId.Parse(m.Id)));
-        Assert.AreEqual(2, preview.TotalMatching);
-        Assert.IsNotEmpty(searches);
-        Assert.IsTrue(searches.All(p => p["planSummary"].AsString.Contains("_fts")), string.Join("\n", searches.Select(p => p["planSummary"])));
+        ClassicAssert.AreEqual(2, preview.TotalMatching);
+        ClassicAssert.IsNotEmpty(searches);
+        ClassicAssert.IsTrue(searches.All(p => p["planSummary"].AsString.Contains("_fts")), string.Join("\n", searches.Select(p => p["planSummary"])));
     }
 
     [Test]
@@ -81,9 +82,9 @@ public class ReplayExportPlayerSearchTests
     {
         var preview = await _repository.Preview(Filter("luthal#29940", ReplayExportOrder.Newest), []);
 
-        Assert.IsFalse(MatchRepositoryHasPlayerTextIndex());
+        ClassicAssert.IsFalse(MatchRepositoryHasPlayerTextIndex());
         CollectionAssert.AreEqual(_playerGames.Take(2).Reverse(), preview.Matches.Select(m => ObjectId.Parse(m.Id)));
-        Assert.AreEqual(2, preview.TotalMatching);
+        ClassicAssert.AreEqual(2, preview.TotalMatching);
     }
 
     [Test]
@@ -99,8 +100,8 @@ public class ReplayExportPlayerSearchTests
     [Test]
     public void PlayerPhrase_IsTheWholeTagInQuotes()
     {
-        Assert.AreEqual("\"Luthal#29940\"", ReplayExportQuery.PlayerPhrase("Luthal#29940"));
-        Assert.AreEqual("\"ab\"", ReplayExportQuery.PlayerPhrase("a\"\\b"));
+        ClassicAssert.AreEqual("\"Luthal#29940\"", ReplayExportQuery.PlayerPhrase("Luthal#29940"));
+        ClassicAssert.AreEqual("\"ab\"", ReplayExportQuery.PlayerPhrase("a\"\\b"));
     }
 
     private static ReplayExportFilter Filter(string battleTag, ReplayExportOrder order) =>

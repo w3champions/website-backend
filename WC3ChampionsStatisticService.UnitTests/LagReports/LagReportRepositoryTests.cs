@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using MongoDB.Bson;
 using MongoDB.Driver;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using W3ChampionsStatisticService.LagReports;
 
 namespace WC3ChampionsStatisticService.Tests.LagReports;
@@ -52,16 +53,16 @@ public class LagReportRepositoryTests : IntegrationTestBase
 
         var reportId = await _repo.UpsertPlayerData(template.FloGameId, player, template);
 
-        Assert.IsNotNull(reportId);
+        ClassicAssert.IsNotNull(reportId);
 
         var report = await _repo.GetById(reportId);
-        Assert.IsNotNull(report);
-        Assert.AreEqual(template.FloGameId, report.FloGameId);
-        Assert.AreEqual(template.GameId, report.GameId);
-        Assert.AreEqual(template.GameName, report.GameName);
-        Assert.AreEqual(1, report.Players.Count);
-        Assert.AreEqual("Player1#1234", report.Players[0].BattleTag);
-        Assert.IsTrue(report.HasExplicitReport);
+        ClassicAssert.IsNotNull(report);
+        ClassicAssert.AreEqual(template.FloGameId, report.FloGameId);
+        ClassicAssert.AreEqual(template.GameId, report.GameId);
+        ClassicAssert.AreEqual(template.GameName, report.GameName);
+        ClassicAssert.AreEqual(1, report.Players.Count);
+        ClassicAssert.AreEqual("Player1#1234", report.Players[0].BattleTag);
+        ClassicAssert.IsTrue(report.HasExplicitReport);
     }
 
     [Test]
@@ -74,11 +75,11 @@ public class LagReportRepositoryTests : IntegrationTestBase
         var id1 = await _repo.UpsertPlayerData(template.FloGameId, player1, template);
         var id2 = await _repo.UpsertPlayerData(template.FloGameId, player2, template);
 
-        Assert.AreEqual(id1, id2);
+        ClassicAssert.AreEqual(id1, id2);
 
         var report = await _repo.GetById(id1);
-        Assert.AreEqual(2, report.Players.Count);
-        Assert.IsTrue(report.HasExplicitReport);
+        ClassicAssert.AreEqual(2, report.Players.Count);
+        ClassicAssert.IsTrue(report.HasExplicitReport);
     }
 
     [Test]
@@ -90,7 +91,7 @@ public class LagReportRepositoryTests : IntegrationTestBase
         var reportId = await _repo.UpsertPlayerData(template.FloGameId, player, template);
 
         var report = await _repo.GetById(reportId);
-        Assert.IsFalse(report.HasExplicitReport);
+        ClassicAssert.IsFalse(report.HasExplicitReport);
     }
 
     [Test]
@@ -101,11 +102,11 @@ public class LagReportRepositoryTests : IntegrationTestBase
         await _repo.UpsertPlayerData(template.FloGameId, player, template);
 
         var report = await _repo.GetByFloGameId(9999);
-        Assert.IsNotNull(report);
-        Assert.AreEqual(9999, report.FloGameId);
+        ClassicAssert.IsNotNull(report);
+        ClassicAssert.AreEqual(9999, report.FloGameId);
 
         var missing = await _repo.GetByFloGameId(8888);
-        Assert.IsNull(missing);
+        ClassicAssert.IsNull(missing);
     }
 
     [Test]
@@ -122,9 +123,9 @@ public class LagReportRepositoryTests : IntegrationTestBase
         await _repo.UpdateServerSidePing(reportId, pingData);
 
         var report = await _repo.GetById(reportId);
-        Assert.IsNotNull(report.ServerSidePing);
-        Assert.AreEqual(1, report.ServerSidePing.Count);
-        Assert.AreEqual(22, report.ServerSidePing[0].Samples[0].Avg);
+        ClassicAssert.IsNotNull(report.ServerSidePing);
+        ClassicAssert.AreEqual(1, report.ServerSidePing.Count);
+        ClassicAssert.AreEqual(22, report.ServerSidePing[0].Samples[0].Avg);
     }
 
     [Test]
@@ -137,14 +138,14 @@ public class LagReportRepositoryTests : IntegrationTestBase
 
         // Exact match
         var (items, total) = await _repo.GetReports(new LagReportQueryRequest { BattleTag = "Alice#1111" });
-        Assert.AreEqual(1, total);
-        Assert.AreEqual(1, items.Count);
-        Assert.AreEqual(2001, items[0].FloGameId);
+        ClassicAssert.AreEqual(1, total);
+        ClassicAssert.AreEqual(1, items.Count);
+        ClassicAssert.AreEqual(2001, items[0].FloGameId);
 
         // Partial match (case-insensitive)
         var (items2, total2) = await _repo.GetReports(new LagReportQueryRequest { BattleTag = "alice" });
-        Assert.AreEqual(1, total2);
-        Assert.AreEqual(1, items2.Count);
+        ClassicAssert.AreEqual(1, total2);
+        ClassicAssert.AreEqual(1, items2.Count);
     }
 
     [Test]
@@ -158,8 +159,8 @@ public class LagReportRepositoryTests : IntegrationTestBase
         await _repo.UpsertPlayerData(t2.FloGameId, CreatePlayer("P2#2"), t2);
 
         var (items, _) = await _repo.GetReports(new LagReportQueryRequest { ServerName = "EU" });
-        Assert.AreEqual(1, items.Count);
-        Assert.AreEqual("EU West", items[0].ServerNodeName);
+        ClassicAssert.AreEqual(1, items.Count);
+        ClassicAssert.AreEqual("EU West", items[0].ServerNodeName);
     }
 
     [Test]
@@ -171,8 +172,8 @@ public class LagReportRepositoryTests : IntegrationTestBase
         await _repo.UpsertPlayerData(t2.FloGameId, CreatePlayer("P2#2", isExplicit: false), t2);
 
         var (items, _) = await _repo.GetReports(new LagReportQueryRequest { ExplicitOnly = true });
-        Assert.AreEqual(1, items.Count);
-        Assert.IsTrue(items[0].HasExplicitReport);
+        ClassicAssert.AreEqual(1, items.Count);
+        ClassicAssert.IsTrue(items[0].HasExplicitReport);
     }
 
     [Test]
@@ -187,7 +188,7 @@ public class LagReportRepositoryTests : IntegrationTestBase
         await _repo.UpsertPlayerData(t2.FloGameId, CreatePlayer("P2#2"), t2);
 
         var (items, _) = await _repo.GetReports(new LagReportQueryRequest { ProxyName = "EU-Proxy-1" });
-        Assert.AreEqual(1, items.Count);
+        ClassicAssert.AreEqual(1, items.Count);
     }
 
     [Test]
@@ -201,7 +202,7 @@ public class LagReportRepositoryTests : IntegrationTestBase
         await _repo.UpsertPlayerData(t2.FloGameId, CreatePlayer("P2#2"), t2);
 
         var (items, _) = await _repo.GetReports(new LagReportQueryRequest { ProxyIp = "10.0.0.99" });
-        Assert.AreEqual(1, items.Count);
+        ClassicAssert.AreEqual(1, items.Count);
     }
 
     [Test]
@@ -215,7 +216,7 @@ public class LagReportRepositoryTests : IntegrationTestBase
         await _repo.UpsertPlayerData(t2.FloGameId, CreatePlayer("P2#2"), t2);
 
         var (items, _) = await _repo.GetReports(new LagReportQueryRequest { IssueCategory = "Reconnecting" });
-        Assert.AreEqual(1, items.Count);
+        ClassicAssert.AreEqual(1, items.Count);
     }
 
     [Test]
@@ -228,14 +229,14 @@ public class LagReportRepositoryTests : IntegrationTestBase
         }
 
         var (page0, total) = await _repo.GetReports(new LagReportQueryRequest { Page = 0, PageSize = 2 });
-        Assert.AreEqual(5, total);
-        Assert.AreEqual(2, page0.Count);
+        ClassicAssert.AreEqual(5, total);
+        ClassicAssert.AreEqual(2, page0.Count);
 
         var (page1, _) = await _repo.GetReports(new LagReportQueryRequest { Page = 1, PageSize = 2 });
-        Assert.AreEqual(2, page1.Count);
+        ClassicAssert.AreEqual(2, page1.Count);
 
         var (page2, _) = await _repo.GetReports(new LagReportQueryRequest { Page = 2, PageSize = 2 });
-        Assert.AreEqual(1, page2.Count);
+        ClassicAssert.AreEqual(1, page2.Count);
     }
 
     [Test]
@@ -248,7 +249,7 @@ public class LagReportRepositoryTests : IntegrationTestBase
         await _repo.UpsertPlayerData(t2.FloGameId, CreatePlayer("P2#2"), t2);
 
         var (items, _) = await _repo.GetReports(new LagReportQueryRequest());
-        Assert.IsTrue(items[0].CreatedAt >= items[1].CreatedAt);
+        ClassicAssert.IsTrue(items[0].CreatedAt >= items[1].CreatedAt);
     }
 
     [Test]
@@ -266,14 +267,14 @@ public class LagReportRepositoryTests : IntegrationTestBase
 
         var (items, total) = await _repo.GetReports(new LagReportQueryRequest());
 
-        Assert.AreEqual(1, total); // unfiltered total comes from the fast metadata count
-        Assert.AreEqual(1, items.Count);
+        ClassicAssert.AreEqual(1, total); // unfiltered total comes from the fast metadata count
+        ClassicAssert.AreEqual(1, items.Count);
 
         var diag = items[0].Players[0].Diagnostics;
-        Assert.AreEqual(1, diag.LagEvents.Count, "LagEvents must be kept — the list view reports their count");
+        ClassicAssert.AreEqual(1, diag.LagEvents.Count, "LagEvents must be kept — the list view reports their count");
         Assert.That(diag.PingHistory, Is.Null.Or.Empty, "PingHistory is a heavy array and must be projected out");
         Assert.That(diag.TargetMtr, Is.Null.Or.Empty, "TargetMtr is a heavy array and must be projected out");
-        Assert.IsNull(items[0].ServerSidePing, "ServerSidePing must be projected out of the list view");
+        ClassicAssert.IsNull(items[0].ServerSidePing, "ServerSidePing must be projected out of the list view");
     }
 
     [Test]
@@ -284,11 +285,11 @@ public class LagReportRepositoryTests : IntegrationTestBase
 
         // Case-insensitive: different casing than stored still matches.
         var (upper, _) = await _repo.GetReports(new LagReportQueryRequest { BattleTag = "ALICE" });
-        Assert.AreEqual(1, upper.Count);
+        ClassicAssert.AreEqual(1, upper.Count);
 
         // Prefix, not contains: a mid-string fragment must NOT match.
         var (mid, _) = await _repo.GetReports(new LagReportQueryRequest { BattleTag = "lice" });
-        Assert.AreEqual(0, mid.Count);
+        ClassicAssert.AreEqual(0, mid.Count);
     }
 
     [Test]
@@ -313,18 +314,18 @@ public class LagReportRepositoryTests : IntegrationTestBase
 
         // Before backfill: prefix search can't find it — there is no BattleTagSearch field.
         var (before, _) = await _repo.GetReports(new LagReportQueryRequest { BattleTag = "Legacy" });
-        Assert.AreEqual(0, before.Count);
+        ClassicAssert.AreEqual(0, before.Count);
 
         var updated = await _repo.BackfillSearchFields();
-        Assert.AreEqual(1, updated);
+        ClassicAssert.AreEqual(1, updated);
 
         // After backfill: case-insensitive prefix search finds it.
         var (after, _) = await _repo.GetReports(new LagReportQueryRequest { BattleTag = "legacy" });
-        Assert.AreEqual(1, after.Count);
-        Assert.AreEqual("Legacy#9999", after[0].Players[0].BattleTag);
+        ClassicAssert.AreEqual(1, after.Count);
+        ClassicAssert.AreEqual("Legacy#9999", after[0].Players[0].BattleTag);
 
         // Re-running is a no-op (idempotent guard).
-        Assert.AreEqual(0, await _repo.BackfillSearchFields());
+        ClassicAssert.AreEqual(0, await _repo.BackfillSearchFields());
     }
 
     [Test]
@@ -335,14 +336,14 @@ public class LagReportRepositoryTests : IntegrationTestBase
             .GetCollection<BsonDocument>("LagReport");
 
         // First run on a clean DB: the obsolete indexes don't exist, so the drops must be tolerated.
-        Assert.DoesNotThrowAsync(async () => await _repo.EnsureIndexesAsync());
+        await Assert.DoesNotThrowAsync(async () => await _repo.EnsureIndexesAsync());
 
         // Simulate a legacy raw-field index left over from before the migration.
         await collection.Indexes.CreateOneAsync(new CreateIndexModel<BsonDocument>(
             Builders<BsonDocument>.IndexKeys.Ascending("Players.BattleTag")));
 
         // Second run must drop the superseded index — and re-running stays idempotent.
-        Assert.DoesNotThrowAsync(async () => await _repo.EnsureIndexesAsync());
+        await Assert.DoesNotThrowAsync(async () => await _repo.EnsureIndexesAsync());
 
         var names = new List<string>();
         using (var cursor = await collection.Indexes.ListAsync())
@@ -353,7 +354,7 @@ public class LagReportRepositoryTests : IntegrationTestBase
             }
         }
 
-        Assert.IsFalse(names.Contains("Players.BattleTag_1"), "superseded raw-field index should be dropped");
-        Assert.IsTrue(names.Contains("Players.BattleTagSearch_1"), "new shadow-field index should exist");
+        ClassicAssert.IsFalse(names.Contains("Players.BattleTag_1"), "superseded raw-field index should be dropped");
+        ClassicAssert.IsTrue(names.Contains("Players.BattleTagSearch_1"), "new shadow-field index should exist");
     }
 }

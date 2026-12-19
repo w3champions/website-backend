@@ -4,6 +4,7 @@ using Mongo2Go;
 using MongoDB.Bson;
 using MongoDB.Driver;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using W3C.Contracts.GameObjects;
 using W3C.Domain.CommonValueObjects;
 using W3ChampionsStatisticService.PlayerProfiles;
@@ -51,7 +52,7 @@ public class PlayerRepositoryTests
         var maxMmr = _repository.LoadMaxMMR(GameMode.GM_1v1);
 
         // Assert
-        Assert.AreEqual(3001, maxMmr);
+        ClassicAssert.AreEqual(3001, maxMmr);
     }
 
     [Test]
@@ -103,8 +104,8 @@ public class PlayerRepositoryTests
         int maxMmr2v2 = _repository.LoadMaxMMR(GameMode.GM_2v2);
 
         // Assert
-        Assert.AreEqual(2000, maxMmr);
-        Assert.AreEqual(1500, maxMmr2v2);
+        ClassicAssert.AreEqual(2000, maxMmr);
+        ClassicAssert.AreEqual(1500, maxMmr2v2);
     }
 
     [Test]
@@ -123,7 +124,7 @@ public class PlayerRepositoryTests
         int maxMmr = _repository.LoadMaxMMR(GameMode.Undefined);
 
         // Assert
-        Assert.AreEqual(2000, maxMmr);
+        ClassicAssert.AreEqual(2000, maxMmr);
     }
 
     private static PlayerGameModeStatPerGateway CreateStat(
@@ -159,10 +160,10 @@ public class PlayerRepositoryTests
         var peterStats = await _repository.LoadGameModeStatPerGateway("peter#123", 5);
         var wolfStats = await _repository.LoadGameModeStatPerGateway("wolf#456", 5);
 
-        Assert.AreEqual(3, peterStats.Count);
-        Assert.AreEqual(6, peterStats.Sum(s => s.Games)); // 3 + 1 + 2, wrong-season and other-player excluded
-        Assert.AreEqual(2, wolfStats.Count);
-        Assert.AreEqual(4, wolfStats.Sum(s => s.Games)); // own 2 + AT 2
+        ClassicAssert.AreEqual(3, peterStats.Count);
+        ClassicAssert.AreEqual(6, peterStats.Sum(s => s.Games)); // 3 + 1 + 2, wrong-season and other-player excluded
+        ClassicAssert.AreEqual(2, wolfStats.Count);
+        ClassicAssert.AreEqual(4, wolfStats.Sum(s => s.Games)); // own 2 + AT 2
     }
 
     [Test]
@@ -209,12 +210,12 @@ public class PlayerRepositoryTests
     }
 
     [Test]
-    public void EnsureIndexesAsync_IsIdempotent()
+    public async Task EnsureIndexesAsync_IsIdempotent()
     {
         // Identical name + keys + options on the second call must be a no-op, not an
         // IndexKeySpecsConflict — this is what keeps CreateManyAsync safe to run against
         // an environment (like prod) where these indexes already exist out-of-band.
-        Assert.DoesNotThrowAsync(async () => await _repository.EnsureIndexesAsync());
-        Assert.DoesNotThrowAsync(async () => await _repository.EnsureIndexesAsync());
+        await Assert.DoesNotThrowAsync(async () => await _repository.EnsureIndexesAsync());
+        await Assert.DoesNotThrowAsync(async () => await _repository.EnsureIndexesAsync());
     }
 }

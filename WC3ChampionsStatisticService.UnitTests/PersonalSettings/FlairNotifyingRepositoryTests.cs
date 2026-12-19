@@ -79,41 +79,41 @@ public class FlairNotifyingRepositoryTests
     }
 
     [Test]
-    public void Save_WhenTheInnerWriteThrows_DoesNotNotify()
+    public async Task Save_WhenTheInnerWriteThrows_DoesNotNotify()
     {
         _settingsInner.Setup(r => r.Save(It.IsAny<PersonalSetting>())).ThrowsAsync(new InvalidOperationException("db down"));
 
-        Assert.ThrowsAsync<InvalidOperationException>(() => Settings().Save(new PersonalSetting("peter#123")));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => Settings().Save(new PersonalSetting("peter#123")));
         Assert.That(_notified, Is.Empty);
     }
 
     [Test]
-    public void UpsertMemberShip_WhenTheInnerWriteThrows_DoesNotNotify()
+    public async Task UpsertMemberShip_WhenTheInnerWriteThrows_DoesNotNotify()
     {
         _clanInner.Setup(r => r.UpsertMemberShip(It.IsAny<ClanMembership>())).ThrowsAsync(new InvalidOperationException("db down"));
 
-        Assert.ThrowsAsync<InvalidOperationException>(() => Clans().UpsertMemberShip(new ClanMembership { BattleTag = "peter#123" }));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => Clans().UpsertMemberShip(new ClanMembership { BattleTag = "peter#123" }));
         Assert.That(_notified, Is.Empty);
     }
 
     [Test]
-    public void Save_WhenTheNotifierThrows_TheWriteStillSucceeds()
+    public async Task Save_WhenTheNotifierThrows_TheWriteStillSucceeds()
     {
         // A broken notifier must never cost a player their settings save.
         _notifier.Setup(n => n.NotifyChanged(It.IsAny<IReadOnlyCollection<string>>()))
             .Throws(new InvalidOperationException("notifier exploded"));
 
-        Assert.DoesNotThrowAsync(() => Settings().Save(new PersonalSetting("peter#123")));
+        await Assert.DoesNotThrowAsync(() => Settings().Save(new PersonalSetting("peter#123")));
         _settingsInner.Verify(r => r.Save(It.IsAny<PersonalSetting>()), Times.Once);
     }
 
     [Test]
-    public void SaveMemberShips_WhenTheNotifierThrows_TheWriteStillSucceeds()
+    public async Task SaveMemberShips_WhenTheNotifierThrows_TheWriteStillSucceeds()
     {
         _notifier.Setup(n => n.NotifyChanged(It.IsAny<IReadOnlyCollection<string>>()))
             .Throws(new InvalidOperationException("notifier exploded"));
 
-        Assert.DoesNotThrowAsync(() => Clans().SaveMemberShips(new List<ClanMembership>
+        await Assert.DoesNotThrowAsync(() => Clans().SaveMemberShips(new List<ClanMembership>
         {
             new() { BattleTag = "peter#123" },
         }));

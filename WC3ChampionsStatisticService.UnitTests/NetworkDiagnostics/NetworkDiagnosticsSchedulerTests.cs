@@ -9,6 +9,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using W3ChampionsStatisticService.Hubs;
 using W3ChampionsStatisticService.NetworkDiagnostics;
 using W3ChampionsStatisticService.NetworkDiagnostics.Delivery;
@@ -133,14 +134,14 @@ public class NetworkDiagnosticsSchedulerTests
         _runs.Setup(x => x.GetAsync("healthy")).ReturnsAsync(healthy);
         var wanted = AssignmentFactory.Create("healthy", tags[0], Now.AddMinutes(-1), Now.AddDays(14));
         assignments.Rows.Add(wanted);
-        Assert.Greater(deadRuns.Length * users, 2 * NetworkDiagnosticsScheduler.PushBatchLimit);
+        ClassicAssert.Greater(deadRuns.Length * users, 2 * NetworkDiagnosticsScheduler.PushBatchLimit);
 
         await scheduler.TickAsync(CancellationToken.None);
         await scheduler.TickAsync(CancellationToken.None);
 
-        Assert.AreEqual(new[] { wanted.Id }, pushed);
-        Assert.IsNotNull(assignments.Rows.Single(a => a.Id == wanted.Id).DeliveredAt);
-        Assert.IsTrue(assignments.Rows.Where(a => a.RunId != "healthy").All(a => a.Status == AssignmentStatus.Expired));
+        ClassicAssert.AreEqual(new[] { wanted.Id }, pushed);
+        ClassicAssert.IsNotNull(assignments.Rows.Single(a => a.Id == wanted.Id).DeliveredAt);
+        ClassicAssert.IsTrue(assignments.Rows.Where(a => a.RunId != "healthy").All(a => a.Status == AssignmentStatus.Expired));
         foreach (var dead in deadRuns)
         {
             // A cancelled run counts what the sweep expired, exactly once; a run that does not exist has no counter.
@@ -174,9 +175,9 @@ public class NetworkDiagnosticsSchedulerTests
         await scheduler.TickAsync(CancellationToken.None);
         await scheduler.TickAsync(CancellationToken.None);
 
-        Assert.AreEqual(new[] { wanted.Id }, pushed);
-        Assert.AreEqual(users, assignments.Rows.Count(a => a.RunId == "closed" && a.Status == AssignmentStatus.Expired));
-        Assert.AreEqual(AssignmentStatus.Pending, assignments.Rows.Single(a => a.Id == delivered.Id).Status);
+        ClassicAssert.AreEqual(new[] { wanted.Id }, pushed);
+        ClassicAssert.AreEqual(users, assignments.Rows.Count(a => a.RunId == "closed" && a.Status == AssignmentStatus.Expired));
+        ClassicAssert.AreEqual(AssignmentStatus.Pending, assignments.Rows.Single(a => a.Id == delivered.Id).Status);
         _runs.Verify(x => x.IncrementCountersAsync("closed", 0, 0, 0, users), Times.Once);
     }
 
@@ -202,10 +203,10 @@ public class NetworkDiagnosticsSchedulerTests
 
         await _scheduler.TickAsync(CancellationToken.None);
 
-        Assert.AreEqual(1, inserted.Count, "3 wanted - 1 delivered - 1 pending = 1");
-        Assert.AreEqual("C#3333", inserted[0].BattleTag, "QueueRandom(0) picks the first unassigned candidate");
-        Assert.AreEqual(Now, inserted[0].DeliverAfter);
-        Assert.AreEqual(run.WindowEnd!.Value + NetDiagConstants.FleetSubmitGrace, inserted[0].DeliverBy);
+        ClassicAssert.AreEqual(1, inserted.Count, "3 wanted - 1 delivered - 1 pending = 1");
+        ClassicAssert.AreEqual("C#3333", inserted[0].BattleTag, "QueueRandom(0) picks the first unassigned candidate");
+        ClassicAssert.AreEqual(Now, inserted[0].DeliverAfter);
+        ClassicAssert.AreEqual(run.WindowEnd!.Value + NetDiagConstants.FleetSubmitGrace, inserted[0].DeliverBy);
         _runs.Verify(r => r.IncrementCountersAsync(run.Id, 1, 0, 0, 0), Times.Once);
     }
 
@@ -284,7 +285,7 @@ public class NetworkDiagnosticsSchedulerTests
     }
 
     [Test]
-    public void Tick_TopUp_CancelledMidLoop_TheInsertedOnesAreStillCounted()
+    public async Task Tick_TopUp_CancelledMidLoop_TheInsertedOnesAreStillCounted()
     {
         Online("A#1111", "B#2222");
         using var cts = new CancellationTokenSource();
@@ -293,7 +294,7 @@ public class NetworkDiagnosticsSchedulerTests
         _assignments.Setup(a => a.TryInsertAsync(It.IsAny<NetworkDiagnosticAssignment>()))
             .Callback<NetworkDiagnosticAssignment>(_ => cts.Cancel()).ReturnsAsync(true);
 
-        Assert.ThrowsAsync<OperationCanceledException>(() => _scheduler.TickAsync(cts.Token));
+        await Assert.ThrowsAsync<OperationCanceledException>(() => _scheduler.TickAsync(cts.Token));
 
         _runs.Verify(r => r.IncrementCountersAsync(run.Id, 1, 0, 0, 0), Times.Once);
     }
@@ -404,27 +405,27 @@ public class NetworkDiagnosticsSchedulerTests
     }
 
     [Test]
-    public void Tick_Cancelled_RunsNoStepAndPropagates()
+    public async Task Tick_Cancelled_RunsNoStepAndPropagates()
     {
         Online("A#1111");
         using var cts = new CancellationTokenSource();
         cts.Cancel();
 
-        Assert.ThrowsAsync<OperationCanceledException>(() => _scheduler.TickAsync(cts.Token));
+        await Assert.ThrowsAsync<OperationCanceledException>(() => _scheduler.TickAsync(cts.Token));
 
         _assignments.Verify(a => a.ExpireOverdueAsync(It.IsAny<DateTime>()), Times.Never);
         _assignments.Verify(a => a.DueUndeliveredAsync(It.IsAny<IReadOnlyCollection<string>>(), It.IsAny<DateTime>(), It.IsAny<int>()), Times.Never);
     }
 
     [Test]
-    public void Tick_CancelledDuringAStep_SkipsTheRemainingSteps()
+    public async Task Tick_CancelledDuringAStep_SkipsTheRemainingSteps()
     {
         Online("A#1111");
         using var cts = new CancellationTokenSource();
         _assignments.Setup(a => a.DueUndeliveredAsync(It.IsAny<IReadOnlyCollection<string>>(), Now, 500))
             .Returns(() => { cts.Cancel(); throw new OperationCanceledException(cts.Token); });
 
-        Assert.ThrowsAsync<OperationCanceledException>(() => _scheduler.TickAsync(cts.Token));
+        await Assert.ThrowsAsync<OperationCanceledException>(() => _scheduler.TickAsync(cts.Token));
 
         _runs.Verify(r => r.ActiveFleetRunsAsync(It.IsAny<DateTime>()), Times.Never);
         _assignments.Verify(a => a.ExpireOverdueAsync(It.IsAny<DateTime>()), Times.Never);
@@ -456,7 +457,7 @@ public class NetworkDiagnosticsSchedulerTests
 
         var scheduler = provider.GetRequiredService<INetworkDiagnosticsScheduler>();
 
-        Assert.AreEqual(typeof(NetworkDiagnosticsScheduler), scheduler.GetType());
-        Assert.IsTrue(provider.GetServices<IHostedService>().Any(s => s is NetworkDiagnosticsDispatcher));
+        ClassicAssert.AreEqual(typeof(NetworkDiagnosticsScheduler), scheduler.GetType());
+        ClassicAssert.IsTrue(provider.GetServices<IHostedService>().Any(s => s is NetworkDiagnosticsDispatcher));
     }
 }

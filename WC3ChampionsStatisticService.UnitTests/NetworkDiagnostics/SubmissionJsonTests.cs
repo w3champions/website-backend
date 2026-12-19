@@ -1,6 +1,7 @@
 using System;
 using System.Text.Json;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using W3ChampionsStatisticService.NetworkDiagnostics.Submission;
 
 namespace WC3ChampionsStatisticService.Tests.NetworkDiagnostics;
@@ -14,94 +15,94 @@ public class SubmissionJsonTests
         var d = SubmissionFixtures.Parse(SubmissionFixtures.FullJson);
 
         // One assert per field (no tuples: nullable vs non-nullable tuple types never compare equal).
-        Assert.AreEqual(SubmissionFixtures.MeasurementId, d.MeasurementId);
-        Assert.AreEqual("1.6.20", d.LauncherVersion);
-        Assert.AreEqual("windows", d.Os.Family);
-        Assert.AreEqual("Windows 11 Pro", d.Os.Name);
-        Assert.AreEqual("10.0.26200", d.Os.Version);
-        Assert.AreEqual(new DateTime(2026, 10, 12, 10, 0, 0, DateTimeKind.Utc), d.AttemptStartedAt);
-        Assert.AreEqual(new DateTime(2026, 10, 12, 10, 0, 15, DateTimeKind.Utc), d.WindowStartedAt);
+        ClassicAssert.AreEqual(SubmissionFixtures.MeasurementId, d.MeasurementId);
+        ClassicAssert.AreEqual("1.6.20", d.LauncherVersion);
+        ClassicAssert.AreEqual("windows", d.Os.Family);
+        ClassicAssert.AreEqual("Windows 11 Pro", d.Os.Name);
+        ClassicAssert.AreEqual("10.0.26200", d.Os.Version);
+        ClassicAssert.AreEqual(new DateTime(2026, 10, 12, 10, 0, 0, DateTimeKind.Utc), d.AttemptStartedAt);
+        ClassicAssert.AreEqual(new DateTime(2026, 10, 12, 10, 0, 15, DateTimeKind.Utc), d.WindowStartedAt);
         // 9 fraction digits (chrono AutoSi): .NET keeps 7.
-        Assert.AreEqual(new DateTime(2026, 10, 12, 10, 1, 15, DateTimeKind.Utc).AddTicks(1234567), d.WindowEndedAt);
-        Assert.AreEqual(DateTimeKind.Utc, d.WindowEndedAt.Value.Kind);
-        Assert.AreEqual(1, d.Restarts);
-        Assert.AreEqual("81.2.69.160", d.PublicIpv4);
-        Assert.AreEqual("192.168.1.1", d.DefaultGateway);
-        Assert.AreEqual(6000, d.Pacing.MtrRoundMs);
-        Assert.AreEqual(1000, d.Pacing.PingIntervalMs);
-        Assert.AreEqual(330, d.Pacing.Streams);
-        Assert.AreEqual(2000, d.Pacing.IcmpSendGapUs);
+        ClassicAssert.AreEqual(new DateTime(2026, 10, 12, 10, 1, 15, DateTimeKind.Utc).AddTicks(1234567), d.WindowEndedAt);
+        ClassicAssert.AreEqual(DateTimeKind.Utc, d.WindowEndedAt.Value.Kind);
+        ClassicAssert.AreEqual(1, d.Restarts);
+        ClassicAssert.AreEqual("81.2.69.160", d.PublicIpv4);
+        ClassicAssert.AreEqual("192.168.1.1", d.DefaultGateway);
+        ClassicAssert.AreEqual(6000, d.Pacing.MtrRoundMs);
+        ClassicAssert.AreEqual(1000, d.Pacing.PingIntervalMs);
+        ClassicAssert.AreEqual(330, d.Pacing.Streams);
+        ClassicAssert.AreEqual(2000, d.Pacing.IcmpSendGapUs);
 
         var s = d.System;
-        Assert.AreEqual("AMD Ryzen 7", s.Cpu.Model);
-        Assert.AreEqual(8.0, s.Cpu.Cores);
-        Assert.AreEqual(12.5, s.Cpu.UsagePct);
-        Assert.AreEqual(32768.0, s.Memory.TotalMb);
-        Assert.AreEqual(14000.0, s.Memory.UsedMb);
-        Assert.AreEqual(123456.0, s.UptimeS);
-        Assert.AreEqual(12.0, s.ClockSkewMs);
-        Assert.AreEqual(false, s.LauncherProxyConfigured);
+        ClassicAssert.AreEqual("AMD Ryzen 7", s.Cpu.Model);
+        ClassicAssert.AreEqual(8.0, s.Cpu.Cores);
+        ClassicAssert.AreEqual(12.5, s.Cpu.UsagePct);
+        ClassicAssert.AreEqual(32768.0, s.Memory.TotalMb);
+        ClassicAssert.AreEqual(14000.0, s.Memory.UsedMb);
+        ClassicAssert.AreEqual(123456.0, s.UptimeS);
+        ClassicAssert.AreEqual(12.0, s.ClockSkewMs);
+        ClassicAssert.AreEqual(false, s.LauncherProxyConfigured);
         var a = s.Adapters[0];
-        Assert.AreEqual("Ethernet 2", a.Name);
-        Assert.AreEqual("ethernet", a.Kind);
-        Assert.AreEqual(1000.0, a.LinkSpeedMbps);
-        Assert.AreEqual(1500, a.Mtu);
-        Assert.AreEqual("192.168.1.1", a.Gateway);
-        Assert.AreEqual(new[] { "192.168.1.1" }, a.Dns);
-        Assert.AreEqual(true, a.HasDefaultRoute);
-        Assert.AreEqual(12000.0, a.RxBps);
-        Assert.AreEqual(3000.0, a.TxBps);
-        Assert.AreEqual("2026-10-12T08:00:00Z", a.UpSince);
-        Assert.IsNull(a.UpSinceReason);
-        Assert.AreEqual(-55.0, s.Wifi.RssiDbm);
-        Assert.AreEqual(-90.0, s.Wifi.NoiseDbm);
-        Assert.AreEqual(36, s.Wifi.Channel);
-        Assert.AreEqual("5GHz", s.Wifi.Band);
-        Assert.AreEqual(573.0, s.Wifi.TxRateMbps);
-        Assert.AreEqual(true, s.Vpn.Suspected);
-        Assert.AreEqual(new[] { "utun3 holds default route" }, s.Vpn.Evidence);
-        Assert.AreEqual(new[] { "Kaspersky" }, s.Antivirus.ThirdParty);
+        ClassicAssert.AreEqual("Ethernet 2", a.Name);
+        ClassicAssert.AreEqual("ethernet", a.Kind);
+        ClassicAssert.AreEqual(1000.0, a.LinkSpeedMbps);
+        ClassicAssert.AreEqual(1500, a.Mtu);
+        ClassicAssert.AreEqual("192.168.1.1", a.Gateway);
+        ClassicAssert.AreEqual(new[] { "192.168.1.1" }, a.Dns);
+        ClassicAssert.AreEqual(true, a.HasDefaultRoute);
+        ClassicAssert.AreEqual(12000.0, a.RxBps);
+        ClassicAssert.AreEqual(3000.0, a.TxBps);
+        ClassicAssert.AreEqual("2026-10-12T08:00:00Z", a.UpSince);
+        ClassicAssert.IsNull(a.UpSinceReason);
+        ClassicAssert.AreEqual(-55.0, s.Wifi.RssiDbm);
+        ClassicAssert.AreEqual(-90.0, s.Wifi.NoiseDbm);
+        ClassicAssert.AreEqual(36, s.Wifi.Channel);
+        ClassicAssert.AreEqual("5GHz", s.Wifi.Band);
+        ClassicAssert.AreEqual(573.0, s.Wifi.TxRateMbps);
+        ClassicAssert.AreEqual(true, s.Vpn.Suspected);
+        ClassicAssert.AreEqual(new[] { "utun3 holds default route" }, s.Vpn.Evidence);
+        ClassicAssert.AreEqual(new[] { "Kaspersky" }, s.Antivirus.ThirdParty);
 
         var f = d.FloSnapshot[0];
-        Assert.AreEqual(12, f.NodeId);
-        Assert.AreEqual("US East 4", f.NodeName);
-        Assert.AreEqual("US East 4 -> US East 3", f.RouteLabel);
-        Assert.AreEqual("QUIC", f.Transport);
-        Assert.AreEqual("ok", f.Health);
-        Assert.AreEqual("connected", f.ControllerStatus);
-        Assert.AreEqual(10.0, f.Min);
-        Assert.AreEqual(15.0, f.Max);
-        Assert.AreEqual(12.0, f.Avg);
-        Assert.AreEqual(0.8, f.Stddev);
-        Assert.AreEqual(12.0, f.Current);
-        Assert.AreEqual(0.0, f.LossRate);
-        Assert.AreEqual(12.0, f.P50);
-        Assert.AreEqual(14.0, f.P90);
-        Assert.AreEqual(16.0, f.P99);
-        Assert.AreEqual(40.0, f.MaxTrue);
-        Assert.AreEqual(256, f.Samples);
-        Assert.AreEqual(3800000.0, f.WindowMs);
+        ClassicAssert.AreEqual(12, f.NodeId);
+        ClassicAssert.AreEqual("US East 4", f.NodeName);
+        ClassicAssert.AreEqual("US East 4 -> US East 3", f.RouteLabel);
+        ClassicAssert.AreEqual("QUIC", f.Transport);
+        ClassicAssert.AreEqual("ok", f.Health);
+        ClassicAssert.AreEqual("connected", f.ControllerStatus);
+        ClassicAssert.AreEqual(10.0, f.Min);
+        ClassicAssert.AreEqual(15.0, f.Max);
+        ClassicAssert.AreEqual(12.0, f.Avg);
+        ClassicAssert.AreEqual(0.8, f.Stddev);
+        ClassicAssert.AreEqual(12.0, f.Current);
+        ClassicAssert.AreEqual(0.0, f.LossRate);
+        ClassicAssert.AreEqual(12.0, f.P50);
+        ClassicAssert.AreEqual(14.0, f.P90);
+        ClassicAssert.AreEqual(16.0, f.P99);
+        ClassicAssert.AreEqual(40.0, f.MaxTrue);
+        ClassicAssert.AreEqual(256, f.Samples);
+        ClassicAssert.AreEqual(3800000.0, f.WindowMs);
 
         var t = d.Targets[0];
-        Assert.AreEqual("flo:12", t.TargetKey);
-        Assert.AreEqual("US East 4", t.Label);
+        ClassicAssert.AreEqual("flo:12", t.TargetKey);
+        ClassicAssert.AreEqual("US East 4", t.Label);
         var p = t.Paths[0];
-        Assert.AreEqual("direct", p.Path);
-        Assert.IsNull(p.RouteLabel);
-        Assert.AreEqual("1.2.3.4", p.Endpoints.Icmp);
-        Assert.AreEqual("1.2.3.4:3554", p.Endpoints.Tcp);
-        Assert.AreEqual("1.2.3.4:3552", p.Endpoints.Udp);
+        ClassicAssert.AreEqual("direct", p.Path);
+        ClassicAssert.IsNull(p.RouteLabel);
+        ClassicAssert.AreEqual("1.2.3.4", p.Endpoints.Icmp);
+        ClassicAssert.AreEqual("1.2.3.4:3554", p.Endpoints.Tcp);
+        ClassicAssert.AreEqual("1.2.3.4:3552", p.Endpoints.Udp);
         var mtr = p.Probes[0];
-        Assert.AreEqual("IcmpMtr", mtr.Method);
-        Assert.AreEqual("ok", mtr.Outcome);
-        Assert.IsNull(mtr.Reason);
-        Assert.AreEqual(1, mtr.Hops[0].Ttl);
-        Assert.AreEqual("192.168.1.1", mtr.Hops[0].Ip);
-        Assert.AreEqual(new long?[] { 6000, null }, mtr.Hops[0].Samples[1]);
-        Assert.AreEqual(new long?[] { 0, 15234 }, p.Probes[1].Samples[0]);
-        Assert.AreEqual("os_requires_admin", p.Probes[2].Reason);
-        Assert.IsNull(p.Probes[3].Hops);
-        Assert.IsNull(p.Probes[3].Samples);
+        ClassicAssert.AreEqual("IcmpMtr", mtr.Method);
+        ClassicAssert.AreEqual("ok", mtr.Outcome);
+        ClassicAssert.IsNull(mtr.Reason);
+        ClassicAssert.AreEqual(1, mtr.Hops[0].Ttl);
+        ClassicAssert.AreEqual("192.168.1.1", mtr.Hops[0].Ip);
+        ClassicAssert.AreEqual(new long?[] { 6000, null }, mtr.Hops[0].Samples[1]);
+        ClassicAssert.AreEqual(new long?[] { 0, 15234 }, p.Probes[1].Samples[0]);
+        ClassicAssert.AreEqual("os_requires_admin", p.Probes[2].Reason);
+        ClassicAssert.IsNull(p.Probes[3].Hops);
+        ClassicAssert.IsNull(p.Probes[3].Samples);
     }
 
     [Test]
@@ -115,14 +116,14 @@ public class SubmissionJsonTests
 
         var probe = SubmissionFixtures.Parse(json).Targets[0].Paths[0].Probes[0];
 
-        Assert.AreEqual("QuicPing", probe.Method);
-        Assert.AreEqual("rate_limited", probe.Outcome);
+        ClassicAssert.AreEqual("QuicPing", probe.Method);
+        ClassicAssert.AreEqual("rate_limited", probe.Outcome);
     }
 
     [TestCase("""{ "pacing": { "streams": 1 } }""")]
     [TestCase("""{ "pacing": { "streams": 1, "icmp_send_gap_us": null } }""")]
     public void IcmpSendGapUs_AbsentOrNull_IsNull(string json) =>
-        Assert.IsNull(SubmissionFixtures.Parse(json).Pacing.IcmpSendGapUs);
+        ClassicAssert.IsNull(SubmissionFixtures.Parse(json).Pacing.IcmpSendGapUs);
 
     // A12: unknown properties at every nesting level are ignored.
     [Test]
@@ -144,9 +145,9 @@ public class SubmissionJsonTests
 
         var d = SubmissionFixtures.Parse(json);
 
-        Assert.AreEqual(1, d.Pacing.Streams);
-        Assert.AreEqual(1, d.Targets[0].Paths[0].Probes[0].Hops[0].Ttl);
-        Assert.IsNull(SubmissionValidator.ValidateSubmission(d, "m"));
+        ClassicAssert.AreEqual(1, d.Pacing.Streams);
+        ClassicAssert.AreEqual(1, d.Targets[0].Paths[0].Probes[0].Hops[0].Ttl);
+        ClassicAssert.IsNull(SubmissionValidator.ValidateSubmission(d, "m"));
     }
 
     // A12: every optional sub-object and field may be an explicit null.
@@ -169,11 +170,11 @@ public class SubmissionJsonTests
 
         var d = SubmissionFixtures.Parse(json);
 
-        Assert.IsNull(d.Os);
-        Assert.IsNull(d.System.Cpu);
-        Assert.IsNull(d.Targets[0].Paths[0].Endpoints.Icmp);
-        Assert.IsNull(d.Targets[1].Paths[0].Endpoints);
-        Assert.IsNull(SubmissionValidator.ValidateSubmission(d, "m"));
+        ClassicAssert.IsNull(d.Os);
+        ClassicAssert.IsNull(d.System.Cpu);
+        ClassicAssert.IsNull(d.Targets[0].Paths[0].Endpoints.Icmp);
+        ClassicAssert.IsNull(d.Targets[1].Paths[0].Endpoints);
+        ClassicAssert.IsNull(SubmissionValidator.ValidateSubmission(d, "m"));
     }
 
     // A12: every optional key may be absent altogether.
@@ -189,13 +190,13 @@ public class SubmissionJsonTests
 
         var d = SubmissionFixtures.Parse(json);
 
-        Assert.IsNull(d.Os);
-        Assert.IsNull(d.Pacing);
-        Assert.IsNull(d.FloSnapshot);
-        Assert.IsNull(d.Targets[0].Paths[0].Endpoints);
-        Assert.IsNull(d.Targets[0].Paths[0].Probes[0].Hops);
-        Assert.IsNull(d.Targets[0].Paths[0].Probes[1].Samples);
-        Assert.IsNull(SubmissionValidator.ValidateSubmission(d, "m"));
+        ClassicAssert.IsNull(d.Os);
+        ClassicAssert.IsNull(d.Pacing);
+        ClassicAssert.IsNull(d.FloSnapshot);
+        ClassicAssert.IsNull(d.Targets[0].Paths[0].Endpoints);
+        ClassicAssert.IsNull(d.Targets[0].Paths[0].Probes[0].Hops);
+        ClassicAssert.IsNull(d.Targets[0].Paths[0].Probes[1].Samples);
+        ClassicAssert.IsNull(SubmissionValidator.ValidateSubmission(d, "m"));
     }
 
     [Test]
@@ -203,21 +204,21 @@ public class SubmissionJsonTests
     {
         var d = SubmissionFixtures.Parse(SubmissionFixtures.LauncherProducedJson);
 
-        Assert.AreEqual(4294967295L, d.Restarts);
-        Assert.AreEqual(new DateTime(2026, 9, 21, 14, 13, 22, 250, DateTimeKind.Utc), d.WindowStartedAt);
-        Assert.AreEqual(new DateTime(2026, 9, 21, 14, 14, 22, 250, DateTimeKind.Utc).AddTicks(1230), d.WindowEndedAt);
-        Assert.IsNull(d.DefaultGateway);
-        Assert.AreEqual(4294967295L, d.Pacing.Streams);
-        Assert.AreEqual(4294967295L, d.System.Adapters[0].Mtu);
-        Assert.AreEqual(4294967295L, d.System.Wifi.Channel);
-        Assert.AreEqual(286.5, d.System.Wifi.TxRateMbps);
-        Assert.AreEqual(4294967295L, d.FloSnapshot[0].Samples);
-        Assert.AreEqual("controller_unreachable", d.FloSnapshot[0].Health);
-        Assert.IsEmpty(d.System.Adapters[0].Dns);
-        Assert.AreEqual("proxied", d.Targets[1].Paths[0].Path);
-        Assert.IsEmpty(d.Targets[0].Paths[0].Probes[1].Samples);
-        Assert.IsEmpty(d.Targets[1].Paths[0].Probes[0].Hops);
-        Assert.IsNull(SubmissionValidator.ValidateSubmission(d, SubmissionFixtures.MeasurementId));
+        ClassicAssert.AreEqual(4294967295L, d.Restarts);
+        ClassicAssert.AreEqual(new DateTime(2026, 9, 21, 14, 13, 22, 250, DateTimeKind.Utc), d.WindowStartedAt);
+        ClassicAssert.AreEqual(new DateTime(2026, 9, 21, 14, 14, 22, 250, DateTimeKind.Utc).AddTicks(1230), d.WindowEndedAt);
+        ClassicAssert.IsNull(d.DefaultGateway);
+        ClassicAssert.AreEqual(4294967295L, d.Pacing.Streams);
+        ClassicAssert.AreEqual(4294967295L, d.System.Adapters[0].Mtu);
+        ClassicAssert.AreEqual(4294967295L, d.System.Wifi.Channel);
+        ClassicAssert.AreEqual(286.5, d.System.Wifi.TxRateMbps);
+        ClassicAssert.AreEqual(4294967295L, d.FloSnapshot[0].Samples);
+        ClassicAssert.AreEqual("controller_unreachable", d.FloSnapshot[0].Health);
+        ClassicAssert.IsEmpty(d.System.Adapters[0].Dns);
+        ClassicAssert.AreEqual("proxied", d.Targets[1].Paths[0].Path);
+        ClassicAssert.IsEmpty(d.Targets[0].Paths[0].Probes[1].Samples);
+        ClassicAssert.IsEmpty(d.Targets[1].Paths[0].Probes[0].Hops);
+        ClassicAssert.IsNull(SubmissionValidator.ValidateSubmission(d, SubmissionFixtures.MeasurementId));
     }
 
     [Test]

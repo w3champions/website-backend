@@ -9,6 +9,7 @@ using MongoDB.Bson;
 using MongoDB.Driver;
 using MongoDB.Driver.Core.Events;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using W3ChampionsStatisticService.NetworkDiagnostics;
 using W3ChampionsStatisticService.NetworkDiagnostics.Persistence;
 using W3ChampionsStatisticService.NetworkDiagnostics.Results;
@@ -100,24 +101,24 @@ public class NetworkDiagnosticsQueryMongoTests
         var result = await _service.AggregateAsync(new NetDiagQuery { TargetKey = "flo:12" }, "asn,path");
 
         var body = (AggregateResponseDto)result.Body;
-        Assert.IsFalse(result.Truncated);
-        Assert.AreEqual(new[] { "asn", "path" }, body.GroupBy);
-        Assert.AreEqual(2, body.Rows.Count);
+        ClassicAssert.IsFalse(result.Truncated);
+        ClassicAssert.AreEqual(new[] { "asn", "path" }, body.GroupBy);
+        ClassicAssert.AreEqual(2, body.Rows.Count);
         var dt = body.Rows[0];
-        Assert.AreEqual(3320L, dt.Key["asn"]);
-        Assert.AreEqual("direct", dt.Key["path"]);
-        Assert.AreEqual(5, dt.Count);
-        Assert.AreEqual(12.0, dt.P50MsMedian);
-        Assert.AreEqual(14.0, dt.P50MsP90);
-        Assert.AreEqual(0.0, dt.LossPctMedian);
-        Assert.AreEqual(0.2, dt.ShareLossOver1Pct);
-        Assert.AreEqual(0.0, dt.ShareUnreachable);
-        Assert.AreEqual("Deutsche Telekom AG", dt.AsnOrg);
-        Assert.AreEqual(52.0, dt.Lat);
-        Assert.AreEqual(13.0, dt.Lon);
-        Assert.AreEqual(1.0, body.Rows[1].ShareUnreachable);
-        Assert.AreEqual(1, body.Rows[1].Count);
-        Assert.AreEqual((-33.0, 151.0), (body.Rows[1].Lat, body.Rows[1].Lon));
+        ClassicAssert.AreEqual(3320L, dt.Key["asn"]);
+        ClassicAssert.AreEqual("direct", dt.Key["path"]);
+        ClassicAssert.AreEqual(5, dt.Count);
+        ClassicAssert.AreEqual(12.0, dt.P50MsMedian);
+        ClassicAssert.AreEqual(14.0, dt.P50MsP90);
+        ClassicAssert.AreEqual(0.0, dt.LossPctMedian);
+        ClassicAssert.AreEqual(0.2, dt.ShareLossOver1Pct);
+        ClassicAssert.AreEqual(0.0, dt.ShareUnreachable);
+        ClassicAssert.AreEqual("Deutsche Telekom AG", dt.AsnOrg);
+        ClassicAssert.AreEqual(52.0, dt.Lat);
+        ClassicAssert.AreEqual(13.0, dt.Lon);
+        ClassicAssert.AreEqual(1.0, body.Rows[1].ShareUnreachable);
+        ClassicAssert.AreEqual(1, body.Rows[1].Count);
+        ClassicAssert.AreEqual((-33.0, 151.0), (body.Rows[1].Lat, body.Rows[1].Lon));
     }
 
     // C6: lat and lon are the mean over the group's measurements. A measurement with many rows counts once.
@@ -135,10 +136,10 @@ public class NetworkDiagnosticsQueryMongoTests
         var body = (AggregateResponseDto)(await _service.AggregateAsync(new NetDiagQuery { RunId = ["r2"] }, "asn")).Body;
 
         var row = body.Rows.Single();
-        Assert.AreEqual(4, row.Count);
-        Assert.AreEqual((15.0, 30.0), (row.Lat, row.Lon));
-        Assert.AreEqual(2.0, row.P50MsMedian);
-        Assert.AreEqual(0.25, row.ShareLossOver1Pct);
+        ClassicAssert.AreEqual(4, row.Count);
+        ClassicAssert.AreEqual((15.0, 30.0), (row.Lat, row.Lon));
+        ClassicAssert.AreEqual(2.0, row.P50MsMedian);
+        ClassicAssert.AreEqual(0.25, row.ShareLossOver1Pct);
     }
 
     [Test]
@@ -149,11 +150,11 @@ public class NetworkDiagnosticsQueryMongoTests
         foreach (var key in AggregateBuilder.GroupKeys.Keys)
         {
             var result = await _service.AggregateAsync(new NetDiagQuery(), key);
-            Assert.AreEqual(7, ((AggregateResponseDto)result.Body).Rows.Sum(r => r.Count), key);
+            ClassicAssert.AreEqual(7, ((AggregateResponseDto)result.Body).Rows.Sum(r => r.Count), key);
         }
         var byVpn = (AggregateResponseDto)(await _service.AggregateAsync(new NetDiagQuery(), "vpn,city")).Body;
-        Assert.AreEqual(new object[] { false, null, 6 }, new[] { byVpn.Rows[0].Key["vpn"], byVpn.Rows[0].Key["city"], byVpn.Rows[0].Count });
-        Assert.AreEqual(new object[] { true, "Berlin", 1 }, new[] { byVpn.Rows[1].Key["vpn"], byVpn.Rows[1].Key["city"], byVpn.Rows[1].Count });
+        ClassicAssert.AreEqual(new object[] { false, null, 6 }, new[] { byVpn.Rows[0].Key["vpn"], byVpn.Rows[0].Key["city"], byVpn.Rows[0].Count });
+        ClassicAssert.AreEqual(new object[] { true, "Berlin", 1 }, new[] { byVpn.Rows[1].Key["vpn"], byVpn.Rows[1].Key["city"], byVpn.Rows[1].Count });
     }
 
     // Unknown VPN state (null) is a group of its own, apart from false and true; the vpn filter never matches it.
@@ -172,12 +173,12 @@ public class NetworkDiagnosticsQueryMongoTests
         var matched = async (bool vpn) =>
             (await _observations.Find(NetDiagFilters.Observations(new NetDiagQuery { RunId = ["rv"], Vpn = vpn })).ToListAsync()).Select(o => o.MeasurementId).Order().ToList();
 
-        Assert.AreEqual(3, rows.Count);
-        Assert.AreEqual(2, rows.Single(r => r.Key["vpn"] == null).Count);
-        Assert.AreEqual(1, rows.Single(r => r.Key["vpn"] is false).Count);
-        Assert.AreEqual(1, rows.Single(r => r.Key["vpn"] is true).Count);
-        Assert.AreEqual(new[] { "f1" }, await matched(false));
-        Assert.AreEqual(new[] { "t1" }, await matched(true));
+        ClassicAssert.AreEqual(3, rows.Count);
+        ClassicAssert.AreEqual(2, rows.Single(r => r.Key["vpn"] == null).Count);
+        ClassicAssert.AreEqual(1, rows.Single(r => r.Key["vpn"] is false).Count);
+        ClassicAssert.AreEqual(1, rows.Single(r => r.Key["vpn"] is true).Count);
+        ClassicAssert.AreEqual(new[] { "f1" }, await matched(false));
+        ClassicAssert.AreEqual(new[] { "t1" }, await matched(true));
     }
 
     // Rows that sent nothing carry null loss and RTT: they count as rows but never pull the medians or the loss share toward 0.
@@ -194,11 +195,11 @@ public class NetworkDiagnosticsQueryMongoTests
 
         var row = ((AggregateResponseDto)(await _service.AggregateAsync(new NetDiagQuery { RunId = ["rz"] }, "asn")).Body).Rows.Single();
 
-        Assert.AreEqual(4, row.Count);
-        Assert.AreEqual(20.0, row.P50MsMedian);
-        Assert.AreEqual(40.0, row.P50MsP90);
-        Assert.AreEqual(2.0, row.LossPctMedian);
-        Assert.AreEqual(1.0, row.ShareLossOver1Pct);
+        ClassicAssert.AreEqual(4, row.Count);
+        ClassicAssert.AreEqual(20.0, row.P50MsMedian);
+        ClassicAssert.AreEqual(40.0, row.P50MsP90);
+        ClassicAssert.AreEqual(2.0, row.LossPctMedian);
+        ClassicAssert.AreEqual(1.0, row.ShareLossOver1Pct);
     }
 
     // P6: only the newest `scanLimit` matching rows are grouped, and at most `maxRows` groups come back, largest first.
@@ -218,10 +219,10 @@ public class NetworkDiagnosticsQueryMongoTests
         var newestThree = await _repo.AggregateObservationsAsync(filter, stages, 3, 1000, CancellationToken.None);
         var largestGroup = await _repo.AggregateObservationsAsync(filter, stages, 1000, 1, CancellationToken.None);
 
-        Assert.AreEqual(new[] { (1L, 2), (2L, 1) }, newestThree.Select(g => (g["_id"]["asn"].ToInt64(), g["count"].ToInt32())));
-        Assert.AreEqual(new[] { (1L, 2) }, largestGroup.Select(g => (g["_id"]["asn"].ToInt64(), g["count"].ToInt32())));
-        Assert.AreEqual(3, await _repo.CountObservationsAsync(filter, 3, CancellationToken.None), "counting stops at the limit");
-        Assert.AreEqual(4, await _repo.CountObservationsAsync(filter, 1000, CancellationToken.None));
+        ClassicAssert.AreEqual(new[] { (1L, 2), (2L, 1) }, newestThree.Select(g => (g["_id"]["asn"].ToInt64(), g["count"].ToInt32())));
+        ClassicAssert.AreEqual(new[] { (1L, 2) }, largestGroup.Select(g => (g["_id"]["asn"].ToInt64(), g["count"].ToInt32())));
+        ClassicAssert.AreEqual(3, await _repo.CountObservationsAsync(filter, 3, CancellationToken.None), "counting stops at the limit");
+        ClassicAssert.AreEqual(4, await _repo.CountObservationsAsync(filter, 1000, CancellationToken.None));
     }
 
     [Test]
@@ -229,8 +230,8 @@ public class NetworkDiagnosticsQueryMongoTests
     {
         var result = await _service.AggregateAsync(new NetDiagQuery { RunId = ["nope"] }, "asn");
 
-        Assert.IsEmpty(((AggregateResponseDto)result.Body).Rows);
-        Assert.IsFalse(result.Truncated);
+        ClassicAssert.IsEmpty(((AggregateResponseDto)result.Body).Rows);
+        ClassicAssert.IsFalse(result.Truncated);
     }
 
     // P6 and ruling a: match, newest first, row limit, then the groups; every command carries the time limit.
@@ -248,21 +249,21 @@ public class NetworkDiagnosticsQueryMongoTests
         using (await _repo.OpenObservationsAsync(filter, 3, CancellationToken.None)) { }
         var others = Commands();
 
-        Assert.AreEqual("aggregate", aggregate.GetElement(0).Name);
-        Assert.AreEqual(
+        ClassicAssert.AreEqual("aggregate", aggregate.GetElement(0).Name);
+        ClassicAssert.AreEqual(
             new[] { "$match", "$sort", "$limit", "$group", "$group", "$sort", "$limit" },
             aggregate["pipeline"].AsBsonArray.Select(stage => stage.AsBsonDocument.GetElement(0).Name));
-        Assert.AreEqual(new BsonDocument("SubmittedAt", -1), aggregate["pipeline"][1]["$sort"]);
-        Assert.AreEqual(200_000, aggregate["pipeline"][2]["$limit"].ToInt32());
-        Assert.AreEqual(1000, aggregate["pipeline"][6]["$limit"].ToInt32());
-        Assert.IsTrue(aggregate["allowDiskUse"].ToBoolean());
-        Assert.AreEqual(new[] { "aggregate", "find", "find", "find" }, others.Select(c => c.GetElement(0).Name));
+        ClassicAssert.AreEqual(new BsonDocument("SubmittedAt", -1), aggregate["pipeline"][1]["$sort"]);
+        ClassicAssert.AreEqual(200_000, aggregate["pipeline"][2]["$limit"].ToInt32());
+        ClassicAssert.AreEqual(1000, aggregate["pipeline"][6]["$limit"].ToInt32());
+        ClassicAssert.IsTrue(aggregate["allowDiskUse"].ToBoolean());
+        ClassicAssert.AreEqual(new[] { "aggregate", "find", "find", "find" }, others.Select(c => c.GetElement(0).Name));
         // A page that is buffered anyway comes in one round trip; a stream in batches.
-        Assert.AreEqual(3, others[1]["batchSize"].ToInt32());
-        Assert.AreEqual(500, others[3]["batchSize"].ToInt32());
+        ClassicAssert.AreEqual(3, others[1]["batchSize"].ToInt32());
+        ClassicAssert.AreEqual(500, others[3]["batchSize"].ToInt32());
         foreach (var command in others.Append(aggregate))
         {
-            Assert.AreEqual((long)NetDiagConstants.AdminQueryMaxTime.TotalMilliseconds, command.GetValue("maxTimeMS", -1).ToInt64(), command.GetElement(0).Name);
+            ClassicAssert.AreEqual((long)NetDiagConstants.AdminQueryMaxTime.TotalMilliseconds, command.GetValue("maxTimeMS", -1).ToInt64(), command.GetElement(0).Name);
         }
     }
 
@@ -279,14 +280,14 @@ public class NetworkDiagnosticsQueryMongoTests
         do
         {
             var page = (ObservationPage)(await _service.GetObservationsAsync(new NetDiagQuery { RunId = ["r1"] }, cursor, limit)).Body;
-            Assert.LessOrEqual(page.Items.Count, limit);
+            ClassicAssert.LessOrEqual(page.Items.Count, limit);
             seen.AddRange(page.Items.Select(o => o.MeasurementId));
             cursor = page.NextCursor;
             pages++;
         } while (cursor != null);
 
-        Assert.AreEqual(Seeded, seen);
-        Assert.AreEqual((Seeded.Length + limit - 1) / limit, pages, "the last page carries no cursor, also when it is full");
+        ClassicAssert.AreEqual(Seeded, seen);
+        ClassicAssert.AreEqual((Seeded.Length + limit - 1) / limit, pages, "the last page carries no cursor, also when it is full");
     }
 
     [TestCase(1)]
@@ -304,14 +305,14 @@ public class NetworkDiagnosticsQueryMongoTests
             var stream = (ObservationStream)(await _service.OpenObservationStreamAsync(new NetDiagQuery { RunId = ["r1"] }, cursor, limit)).Body;
             using var rows = stream.Rows;
             var page = await rows.ToListAsync();
-            Assert.LessOrEqual(page.Count, limit);
+            ClassicAssert.LessOrEqual(page.Count, limit);
             seen.AddRange(page.Select(o => o.MeasurementId));
             cursor = stream.NextCursor;
             pages++;
         } while (cursor != null);
 
-        Assert.AreEqual(Seeded, seen);
-        Assert.AreEqual((Seeded.Length + limit - 1) / limit, pages);
+        ClassicAssert.AreEqual(Seeded, seen);
+        ClassicAssert.AreEqual((Seeded.Length + limit - 1) / limit, pages);
     }
 
     private static readonly DateTime Base = new(2030, 1, 1, 12, 0, 0, DateTimeKind.Utc);
@@ -352,12 +353,12 @@ public class NetworkDiagnosticsQueryMongoTests
         _time.Now = Base.AddSeconds(60);
         var afterwards = await Page(streamed, query, first.NextCursor, 10);
 
-        Assert.AreEqual(new[] { "old1", "old2" }, first.Rows);
-        Assert.IsNotNull(first.NextCursor);
-        Assert.AreEqual(new[] { "old3" }, second.Rows, "b is not settled yet: paging past it would skip a-late");
-        Assert.IsNull(second.NextCursor, "the settle boundary ended the page: no cursor, no polling loop");
-        Assert.AreEqual(new[] { "old3", "a-late", "b" }, afterwards.Rows);
-        Assert.IsNull(afterwards.NextCursor);
+        ClassicAssert.AreEqual(new[] { "old1", "old2" }, first.Rows);
+        ClassicAssert.IsNotNull(first.NextCursor);
+        ClassicAssert.AreEqual(new[] { "old3" }, second.Rows, "b is not settled yet: paging past it would skip a-late");
+        ClassicAssert.IsNull(second.NextCursor, "the settle boundary ended the page: no cursor, no polling loop");
+        ClassicAssert.AreEqual(new[] { "old3", "a-late", "b" }, afterwards.Rows);
+        ClassicAssert.IsNull(afterwards.NextCursor);
     }
 
     [TestCase(false)]
@@ -374,12 +375,12 @@ public class NetworkDiagnosticsQueryMongoTests
         var oneSecondLater = await Page(streamed, query, null, 1);
 
         // A row whose id is exactly one margin old is not settled yet (the boundary is exclusive).
-        Assert.AreEqual(new[] { "31s" }, all.Rows);
-        Assert.IsNull(all.NextCursor);
-        Assert.AreEqual(new[] { "31s" }, exactlyFull.Rows);
-        Assert.IsNull(exactlyFull.NextCursor, "the only row after it is not settled: the boundary ended the page, not the limit");
-        Assert.AreEqual(new[] { "31s" }, oneSecondLater.Rows);
-        Assert.IsNotNull(oneSecondLater.NextCursor, "now a settled row follows");
+        ClassicAssert.AreEqual(new[] { "31s" }, all.Rows);
+        ClassicAssert.IsNull(all.NextCursor);
+        ClassicAssert.AreEqual(new[] { "31s" }, exactlyFull.Rows);
+        ClassicAssert.IsNull(exactlyFull.NextCursor, "the only row after it is not settled: the boundary ended the page, not the limit");
+        ClassicAssert.AreEqual(new[] { "31s" }, oneSecondLater.Rows);
+        ClassicAssert.IsNotNull(oneSecondLater.NextCursor, "now a settled row follows");
     }
 
     [Test]
@@ -389,8 +390,8 @@ public class NetworkDiagnosticsQueryMongoTests
 
         var page = (ObservationPage)(await _service.GetObservationsAsync(new NetDiagQuery { RunId = ["r1"] }, null, 4)).Body;
 
-        Assert.IsEmpty(page.Items);
-        Assert.IsNull(page.NextCursor);
+        ClassicAssert.IsEmpty(page.Items);
+        ClassicAssert.IsNull(page.NextCursor);
     }
 
     // The streamed page announces its last row as the cursor before it reads the rows. A row that turns up inside the
@@ -406,8 +407,8 @@ public class NetworkDiagnosticsQueryMongoTests
         using var cursor = await _repo.OpenObservationsAsync(NetDiagFilters.IdRange(filter, null, pageEnd, null), null, CancellationToken.None);
         var rows = await cursor.ToListAsync();
 
-        Assert.AreEqual(new[] { "p1", "p2-late", "p3" }, rows.Select(o => o.MeasurementId));
-        Assert.AreEqual(pageEnd, rows[^1].Id, "the row the cursor names is part of the page");
+        ClassicAssert.AreEqual(new[] { "p1", "p2-late", "p3" }, rows.Select(o => o.MeasurementId));
+        ClassicAssert.AreEqual(pageEnd, rows[^1].Id, "the row the cursor names is part of the page");
     }
 
     // One measurement without an ASN name does not blank the name of its group.
@@ -424,8 +425,8 @@ public class NetworkDiagnosticsQueryMongoTests
 
         var rows = ((AggregateResponseDto)(await _service.AggregateAsync(new NetDiagQuery { RunId = ["org"] }, "asn")).Body).Rows;
 
-        Assert.AreEqual(new object[] { 9L, 3, "Named" }, new object[] { rows[0].Key["asn"], rows[0].Count, rows[0].AsnOrg });
-        Assert.AreEqual(new object[] { 8L, 1, null }, new object[] { rows[1].Key["asn"], rows[1].Count, rows[1].AsnOrg });
+        ClassicAssert.AreEqual(new object[] { 9L, 3, "Named" }, new object[] { rows[0].Key["asn"], rows[0].Count, rows[0].AsnOrg });
+        ClassicAssert.AreEqual(new object[] { 8L, 1, null }, new object[] { rows[1].Key["asn"], rows[1].Count, rows[1].AsnOrg });
     }
 
     // A cursor is only a position: a well-formed one that names no row neither fails nor widens the query.
@@ -436,10 +437,10 @@ public class NetworkDiagnosticsQueryMongoTests
         var before = (ObservationPage)(await _service.GetObservationsAsync(new NetDiagQuery { RunId = ["nope"] }, "000000000000000000000000", 10)).Body;
         var tampered = await _service.GetObservationsAsync(new NetDiagQuery(), "{\"$ne\":null}", 10);
 
-        Assert.IsEmpty(beyond.Items);
-        Assert.IsNull(beyond.NextCursor);
-        Assert.IsEmpty(before.Items, "the cursor is added to the filters, it does not replace them");
-        Assert.AreEqual(400, tampered.StatusCode);
+        ClassicAssert.IsEmpty(beyond.Items);
+        ClassicAssert.IsNull(beyond.NextCursor);
+        ClassicAssert.IsEmpty(before.Items, "the cursor is added to the filters, it does not replace them");
+        ClassicAssert.AreEqual(400, tampered.StatusCode);
     }
 
     [Test]
@@ -448,9 +449,9 @@ public class NetworkDiagnosticsQueryMongoTests
         var page = (ObservationPage)(await _service.GetObservationsAsync(new NetDiagQuery { NodeId = 12, Asn = 1221, From = Now, To = Now.AddSeconds(1) }, null, 10)).Body;
         var none = (ObservationPage)(await _service.GetObservationsAsync(new NetDiagQuery { NodeId = 12, To = Now }, null, 10)).Body;
 
-        Assert.AreEqual(new[] { "m9" }, page.Items.Select(o => o.MeasurementId));
-        Assert.AreEqual(DateTimeKind.Utc, page.Items[0].SubmittedAt.Kind);
-        Assert.IsEmpty(none.Items, "to is exclusive (A5)");
+        ClassicAssert.AreEqual(new[] { "m9" }, page.Items.Select(o => o.MeasurementId));
+        ClassicAssert.AreEqual(DateTimeKind.Utc, page.Items[0].SubmittedAt.Kind);
+        ClassicAssert.IsEmpty(none.Items, "to is exclusive (A5)");
     }
 
     [Test]
@@ -465,13 +466,13 @@ public class NetworkDiagnosticsQueryMongoTests
         var rows = await bounded.ToListAsync();
         var settled = await _repo.ObservationsAsync(Range(before: ids[2]), 10, CancellationToken.None);
 
-        Assert.AreEqual(new[] { "m1", "m2" }, rows.Select(o => o.MeasurementId));
-        Assert.AreEqual(new[] { "m0", "m1" }, settled.Select(o => o.MeasurementId), "before is exclusive");
-        Assert.AreEqual(ids[1], await _repo.ObservationPageEndAsync(filter, 2, CancellationToken.None));
-        Assert.AreEqual(ids[4], await _repo.ObservationPageEndAsync(Range(ids[2]), 2, CancellationToken.None));
-        Assert.IsNull(await _repo.ObservationPageEndAsync(Range(ids[3]), 2, CancellationToken.None), "exactly a full last page");
-        Assert.IsNull(await _repo.ObservationPageEndAsync(Range(before: ids[2]), 2, CancellationToken.None), "the row after the page is not settled");
-        Assert.IsNull(await _repo.ObservationPageEndAsync(filter, 10, CancellationToken.None));
+        ClassicAssert.AreEqual(new[] { "m1", "m2" }, rows.Select(o => o.MeasurementId));
+        ClassicAssert.AreEqual(new[] { "m0", "m1" }, settled.Select(o => o.MeasurementId), "before is exclusive");
+        ClassicAssert.AreEqual(ids[1], await _repo.ObservationPageEndAsync(filter, 2, CancellationToken.None));
+        ClassicAssert.AreEqual(ids[4], await _repo.ObservationPageEndAsync(Range(ids[2]), 2, CancellationToken.None));
+        ClassicAssert.IsNull(await _repo.ObservationPageEndAsync(Range(ids[3]), 2, CancellationToken.None), "exactly a full last page");
+        ClassicAssert.IsNull(await _repo.ObservationPageEndAsync(Range(before: ids[2]), 2, CancellationToken.None), "the row after the page is not settled");
+        ClassicAssert.IsNull(await _repo.ObservationPageEndAsync(filter, 10, CancellationToken.None));
     }
 
     // The export is read in batches from the server while it is written out, not loaded at once.
@@ -490,9 +491,9 @@ public class NetworkDiagnosticsQueryMongoTests
             batches.Add(cursor.Current.Count());
         }
 
-        Assert.AreEqual(1200, batches.Sum());
-        Assert.Greater(batches.Count, 1);
-        Assert.LessOrEqual(batches.Max(), 500);
+        ClassicAssert.AreEqual(1200, batches.Sum());
+        ClassicAssert.Greater(batches.Count, 1);
+        ClassicAssert.LessOrEqual(batches.Max(), 500);
         CollectionAssert.Contains(Commands().Select(c => c.GetElement(0).Name).ToList(), "getMore");
     }
 

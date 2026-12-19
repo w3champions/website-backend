@@ -1,4 +1,5 @@
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using W3ChampionsStatisticService.Admin.ReplayExport;
 
 namespace WC3ChampionsStatisticService.Tests.Admin.ReplayExport;
@@ -15,6 +16,6 @@ public class ReplayExportPricingTests
     [TestCase(10_000, 200.00)]
     public void Price_IsTwoCentsPerReplayWithAFiveDollarMinimum(int replays, decimal expected)
     {
-        Assert.AreEqual(expected, ReplayExportPricing.Price(replays));
+        ClassicAssert.AreEqual(expected, ReplayExportPricing.Price(replays));
     }
 }

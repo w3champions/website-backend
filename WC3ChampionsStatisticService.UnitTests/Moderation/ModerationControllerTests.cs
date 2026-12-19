@@ -91,7 +91,7 @@ public class ModerationControllerTests
     }
 
     [Test]
-    public void GetChatRoomMessages_ClientThrowsHttpRequestException_Propagates()
+    public async Task GetChatRoomMessages_ClientThrowsHttpRequestException_Propagates()
     {
         // The controller action does not catch HttpRequestException itself -- mapping it to an
         // HTTP status is pre-existing, out-of-unit-scope global HttpRequestExceptionFilter wiring.
@@ -100,7 +100,7 @@ public class ModerationControllerTests
 
         var controller = CreateController();
 
-        var exception = Assert.ThrowsAsync<HttpRequestException>(
+        var exception = await Assert.ThrowsAsync<HttpRequestException>(
             async () => await controller.GetChatRoomMessages("w3c lounge", "token-abc"));
         Assert.That(exception!.StatusCode, Is.EqualTo(HttpStatusCode.ServiceUnavailable));
     }

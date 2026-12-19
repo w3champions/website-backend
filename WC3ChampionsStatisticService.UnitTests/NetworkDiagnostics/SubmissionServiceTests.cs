@@ -7,6 +7,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Moq;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using W3ChampionsStatisticService.NetworkDiagnostics;
 using W3ChampionsStatisticService.NetworkDiagnostics.Api;
 using W3ChampionsStatisticService.NetworkDiagnostics.GeoIp;
@@ -110,16 +111,16 @@ public class SubmissionServiceTests
 
         var result = await _service.SubmitAsync(Id, Player, _token, Body(Full()), SocketIp);
 
-        Assert.AreEqual(201, result.StatusCode);
-        Assert.AreEqual($$"""{"measurementId":"{{Id}}"}""", BodyOf(result));
+        ClassicAssert.AreEqual(201, result.StatusCode);
+        ClassicAssert.AreEqual($$"""{"measurementId":"{{Id}}"}""", BodyOf(result));
         // Only the insert sits between the conditional update and the answer that matters; enrichment comes after it.
         CollectionAssert.AreEqual(new[] { "geo", "update", "insert", "ipInfo" }, calls);
-        Assert.AreEqual(1, _bodyReads);
-        Assert.AreEqual("run-1", _built.Measurement.RunId);
-        Assert.AreEqual(Now, _built.Measurement.SubmittedAt);
-        Assert.AreEqual("81.2.69.160", _built.Measurement.ClientIp, "reported public_ipv4 wins over the socket address");
-        Assert.AreEqual("GB", _built.Measurement.ClientGeo.Country);
-        Assert.AreEqual(13335, _built.Observations[0].LastHopAsn);
+        ClassicAssert.AreEqual(1, _bodyReads);
+        ClassicAssert.AreEqual("run-1", _built.Measurement.RunId);
+        ClassicAssert.AreEqual(Now, _built.Measurement.SubmittedAt);
+        ClassicAssert.AreEqual("81.2.69.160", _built.Measurement.ClientIp, "reported public_ipv4 wins over the socket address");
+        ClassicAssert.AreEqual("GB", _built.Measurement.ClientGeo.Country);
+        ClassicAssert.AreEqual(13335, _built.Observations[0].LastHopAsn);
         _results.Verify(r => r.UpsertIpInfoAsync(It.Is<IReadOnlyCollection<NetworkDiagnosticIpInfo>>(rows => rows.Count == 2)), Times.Once);
         _results.Verify(r => r.InsertResultAsync(It.IsAny<BuiltResult>()), Times.Once);
         _runs.Verify(r => r.IncrementCountersAsync("run-1", 0, 0, 1, 0), Times.Once);
@@ -130,8 +131,8 @@ public class SubmissionServiceTests
     {
         var result = await _service.SubmitAsync(Id, Player, _token, Body(Full() with { MeasurementId = "other-id" }), SocketIp);
 
-        Assert.AreEqual(400, result.StatusCode);
-        Assert.AreEqual("""{"error":"measurement_id does not match the URL"}""", BodyOf(result));
+        ClassicAssert.AreEqual(400, result.StatusCode);
+        ClassicAssert.AreEqual("""{"error":"measurement_id does not match the URL"}""", BodyOf(result));
         VerifyNoConditionalUpdate();
         VerifyNothingWritten();
     }
@@ -144,8 +145,8 @@ public class SubmissionServiceTests
     {
         var result = await _service.SubmitAsync(Id, Player, _token, Body(null, readerError), SocketIp);
 
-        Assert.AreEqual(400, result.StatusCode);
-        Assert.AreEqual($$"""{"error":"{{readerError}}"}""", BodyOf(result));
+        ClassicAssert.AreEqual(400, result.StatusCode);
+        ClassicAssert.AreEqual($$"""{"error":"{{readerError}}"}""", BodyOf(result));
         _geo.Verify(g => g.Lookup(It.IsAny<IEnumerable<string>>()), Times.Never);
         VerifyNoConditionalUpdate();
         VerifyNothingWritten();
@@ -159,7 +160,7 @@ public class SubmissionServiceTests
 
         var result = await _service.SubmitAsync(Id.ToUpperInvariant(), Player, _token, Body(Full()), SocketIp);
 
-        Assert.AreEqual(400, result.StatusCode);
+        ClassicAssert.AreEqual(400, result.StatusCode);
         VerifyNoConditionalUpdate();
         VerifyNothingWritten();
     }
@@ -172,7 +173,7 @@ public class SubmissionServiceTests
 
         var result = await _service.SubmitAsync(Id, Player, _token, Body(dto), SocketIp);
 
-        Assert.AreEqual("""{"error":"Too many targets"}""", BodyOf(result));
+        ClassicAssert.AreEqual("""{"error":"Too many targets"}""", BodyOf(result));
         _geo.Verify(g => g.Lookup(It.IsAny<IEnumerable<string>>()), Times.Never);
         VerifyNoConditionalUpdate();
         VerifyNothingWritten();
@@ -186,9 +187,9 @@ public class SubmissionServiceTests
     {
         var result = await _service.SubmitAsync(Id, Player, token, Body(Full()), SocketIp);
 
-        Assert.AreEqual(403, result.StatusCode);
-        Assert.AreEqual("""{"error":"forbidden"}""", BodyOf(result));
-        Assert.AreEqual(0, _bodyReads, "the body is not read for a caller without the token");
+        ClassicAssert.AreEqual(403, result.StatusCode);
+        ClassicAssert.AreEqual("""{"error":"forbidden"}""", BodyOf(result));
+        ClassicAssert.AreEqual(0, _bodyReads, "the body is not read for a caller without the token");
         if (string.IsNullOrEmpty(token)) _assignments.Verify(a => a.GetAsync(It.IsAny<string>()), Times.Never);
         VerifyNoConditionalUpdate();
         VerifyNothingWritten();
@@ -199,8 +200,8 @@ public class SubmissionServiceTests
     {
         var wrong = _token[..^1] + (_token[^1] == 'A' ? 'B' : 'A');
 
-        Assert.AreEqual(403, (await _service.SubmitAsync(Id, Player, wrong, Body(Full()), SocketIp)).StatusCode);
-        Assert.AreEqual(0, _bodyReads);
+        ClassicAssert.AreEqual(403, (await _service.SubmitAsync(Id, Player, wrong, Body(Full()), SocketIp)).StatusCode);
+        ClassicAssert.AreEqual(0, _bodyReads);
         VerifyNoConditionalUpdate();
         VerifyNothingWritten();
     }
@@ -212,8 +213,8 @@ public class SubmissionServiceTests
     {
         _assignments.Setup(a => a.GetAsync(Id)).ReturnsAsync(_assignment with { Status = status });
 
-        Assert.AreEqual(403, (await _service.SubmitAsync(Id, Player, "wrong", Body(Full()), SocketIp)).StatusCode);
-        Assert.AreEqual(0, _bodyReads);
+        ClassicAssert.AreEqual(403, (await _service.SubmitAsync(Id, Player, "wrong", Body(Full()), SocketIp)).StatusCode);
+        ClassicAssert.AreEqual(0, _bodyReads);
     }
 
     [Test]
@@ -223,9 +224,9 @@ public class SubmissionServiceTests
 
         var result = await _service.SubmitAsync(Id, Player, _token, Body(Full()), SocketIp);
 
-        Assert.AreEqual(409, result.StatusCode);
-        Assert.AreEqual("""{"error":"already_submitted"}""", BodyOf(result));
-        Assert.AreEqual(0, _bodyReads, "a used slot is answered without reading the body");
+        ClassicAssert.AreEqual(409, result.StatusCode);
+        ClassicAssert.AreEqual("""{"error":"already_submitted"}""", BodyOf(result));
+        ClassicAssert.AreEqual(0, _bodyReads, "a used slot is answered without reading the body");
         VerifyNoConditionalUpdate();
         VerifyNothingWritten();
     }
@@ -241,9 +242,9 @@ public class SubmissionServiceTests
 
         var result = await _service.SubmitAsync(Id, Player, _token, Body(null, "payload_too_large"), SocketIp);
 
-        Assert.AreEqual(409, result.StatusCode);
-        Assert.AreEqual($$"""{"error":"{{error}}"}""", BodyOf(result));
-        Assert.AreEqual(0, _bodyReads);
+        ClassicAssert.AreEqual(409, result.StatusCode);
+        ClassicAssert.AreEqual($$"""{"error":"{{error}}"}""", BodyOf(result));
+        ClassicAssert.AreEqual(0, _bodyReads);
         VerifyNoConditionalUpdate();
         VerifyNothingWritten();
     }
@@ -259,8 +260,8 @@ public class SubmissionServiceTests
 
         var result = await _service.SubmitAsync(Id, Player, _token, Body(Full()), SocketIp);
 
-        Assert.AreEqual(409, result.StatusCode);
-        Assert.AreEqual("""{"error":"already_submitted"}""", BodyOf(result));
+        ClassicAssert.AreEqual(409, result.StatusCode);
+        ClassicAssert.AreEqual("""{"error":"already_submitted"}""", BodyOf(result));
         VerifyNothingWritten();
     }
 
@@ -275,8 +276,8 @@ public class SubmissionServiceTests
 
         var result = await _service.SubmitAsync(Id, Player, _token, Body(Full()), SocketIp);
 
-        Assert.AreEqual(409, result.StatusCode);
-        Assert.AreEqual("""{"error":"expired"}""", BodyOf(result));
+        ClassicAssert.AreEqual(409, result.StatusCode);
+        ClassicAssert.AreEqual("""{"error":"expired"}""", BodyOf(result));
         VerifyNothingWritten();
     }
 
@@ -290,8 +291,8 @@ public class SubmissionServiceTests
         await _service.SubmitAsync(Id, Player, _token, Body(Full()), SocketIp);
         await _service.SubmitAsync(Id, Player, "wrong", Body(Full()), SocketIp);
 
-        Assert.AreEqual(1, _log.Count(LogLevel.Information));
-        Assert.AreEqual(1, _log.Count(LogLevel.Error));
+        ClassicAssert.AreEqual(1, _log.Count(LogLevel.Information));
+        ClassicAssert.AreEqual(1, _log.Count(LogLevel.Error));
         StringAssert.DoesNotContain(_token, _log.AllText);
         StringAssert.DoesNotContain("wrong", _log.AllText);
     }
@@ -305,9 +306,9 @@ public class SubmissionServiceTests
 
         var result = await _service.SubmitAsync(Id, Player, _token, Body(Full()), SocketIp);
 
-        Assert.AreEqual(409, result.StatusCode);
-        Assert.AreEqual("""{"error":"expired"}""", BodyOf(result));
-        Assert.AreEqual(0, _bodyReads, "an expired slot is answered without reading the body");
+        ClassicAssert.AreEqual(409, result.StatusCode);
+        ClassicAssert.AreEqual("""{"error":"expired"}""", BodyOf(result));
+        ClassicAssert.AreEqual(0, _bodyReads, "an expired slot is answered without reading the body");
         VerifyNoConditionalUpdate();
         VerifyNothingWritten();
     }
@@ -316,15 +317,15 @@ public class SubmissionServiceTests
     public async Task SomeoneElsesAssignment_Or_Unknown_403()
     {
         _assignments.Setup(a => a.GetAsync(Id)).ReturnsAsync(_assignment with { BattleTag = "Other#1111" });
-        Assert.AreEqual(403, (await _service.SubmitAsync(Id, Player, _token, Body(Full()), SocketIp)).StatusCode);
+        ClassicAssert.AreEqual(403, (await _service.SubmitAsync(Id, Player, _token, Body(Full()), SocketIp)).StatusCode);
 
         // BattleTags are matched exactly, no case folding.
         _assignments.Setup(a => a.GetAsync(Id)).ReturnsAsync(_assignment with { BattleTag = Player.ToUpperInvariant() });
-        Assert.AreEqual(403, (await _service.SubmitAsync(Id, Player, _token, Body(Full()), SocketIp)).StatusCode);
+        ClassicAssert.AreEqual(403, (await _service.SubmitAsync(Id, Player, _token, Body(Full()), SocketIp)).StatusCode);
 
         _assignments.Setup(a => a.GetAsync(Id)).ReturnsAsync((NetworkDiagnosticAssignment)null);
-        Assert.AreEqual(403, (await _service.SubmitAsync(Id, Player, _token, Body(Full()), SocketIp)).StatusCode);
-        Assert.AreEqual(0, _bodyReads, "the body is not read for someone else's or an unknown measurement");
+        ClassicAssert.AreEqual(403, (await _service.SubmitAsync(Id, Player, _token, Body(Full()), SocketIp)).StatusCode);
+        ClassicAssert.AreEqual(0, _bodyReads, "the body is not read for someone else's or an unknown measurement");
         VerifyNoConditionalUpdate();
         VerifyNothingWritten();
     }
@@ -337,9 +338,9 @@ public class SubmissionServiceTests
 
         var result = await _service.SubmitAsync(Id, Player, _token, Body(Full()), SocketIp);
 
-        Assert.AreEqual(500, result.StatusCode);
-        Assert.AreEqual("""{"error":"internal_error"}""", BodyOf(result));
-        Assert.AreEqual(1, _log.Count(LogLevel.Error));
+        ClassicAssert.AreEqual(500, result.StatusCode);
+        ClassicAssert.AreEqual("""{"error":"internal_error"}""", BodyOf(result));
+        ClassicAssert.AreEqual(1, _log.Count(LogLevel.Error));
         StringAssert.Contains(Id, _log.AllText);
         StringAssert.Contains("run-1", _log.AllText);
         StringAssert.Contains(Player, _log.AllText);
@@ -356,9 +357,9 @@ public class SubmissionServiceTests
 
         var result = await _service.SubmitAsync(Id, Player, _token, Body(Full()), SocketIp);
 
-        Assert.AreEqual(201, result.StatusCode);
-        Assert.IsNotNull(_built);
-        Assert.AreEqual(1, _log.Count(LogLevel.Error));
+        ClassicAssert.AreEqual(201, result.StatusCode);
+        ClassicAssert.IsNotNull(_built);
+        ClassicAssert.AreEqual(1, _log.Count(LogLevel.Error));
         StringAssert.Contains("run-1", _log.AllText);
     }
 
@@ -374,13 +375,13 @@ public class SubmissionServiceTests
 
         var result = await _service.SubmitAsync(Id, Player, _token, Body(Full()), SocketIp);
 
-        Assert.AreEqual(201, result.StatusCode);
-        Assert.AreEqual("81.2.69.160", _built.Measurement.ClientIp);
-        Assert.IsNull(_built.Measurement.ClientGeo);
-        Assert.AreEqual(4, _built.Observations.Count);
+        ClassicAssert.AreEqual(201, result.StatusCode);
+        ClassicAssert.AreEqual("81.2.69.160", _built.Measurement.ClientIp);
+        ClassicAssert.IsNull(_built.Measurement.ClientGeo);
+        ClassicAssert.AreEqual(4, _built.Observations.Count);
         _results.Verify(r => r.UpsertIpInfoAsync(It.Is<IReadOnlyCollection<NetworkDiagnosticIpInfo>>(rows => rows.Count == 0)), Times.Once);
-        Assert.AreEqual(0, _log.Count(LogLevel.Error));
-        Assert.AreEqual(lookupThrows ? 1 : 0, _log.Count(LogLevel.Warning));
+        ClassicAssert.AreEqual(0, _log.Count(LogLevel.Error));
+        ClassicAssert.AreEqual(lookupThrows ? 1 : 0, _log.Count(LogLevel.Warning));
         if (lookupThrows)
         {
             StringAssert.Contains(Id, _log.AllText);
@@ -398,11 +399,11 @@ public class SubmissionServiceTests
 
         var result = await _service.SubmitAsync(Id, Player, _token, Body(Full()), SocketIp);
 
-        Assert.AreEqual(500, result.StatusCode);
-        Assert.AreEqual("""{"error":"internal_error"}""", BodyOf(result));
+        ClassicAssert.AreEqual(500, result.StatusCode);
+        ClassicAssert.AreEqual("""{"error":"internal_error"}""", BodyOf(result));
         VerifyNoConditionalUpdate();
         VerifyNothingWritten();
-        Assert.AreEqual(1, _log.Count(LogLevel.Error));
+        ClassicAssert.AreEqual(1, _log.Count(LogLevel.Error));
         StringAssert.Contains(Id, _log.AllText);
         StringAssert.Contains("run-1", _log.AllText);
         StringAssert.Contains(Player, _log.AllText);
@@ -430,10 +431,10 @@ public class SubmissionServiceTests
 
         var result = await _service.SubmitAsync(Id, Player, _token, Body(Full()), SocketIp);
 
-        Assert.AreEqual(500, result.StatusCode);
-        Assert.AreEqual("""{"error":"internal_error"}""", BodyOf(result));
+        ClassicAssert.AreEqual(500, result.StatusCode);
+        ClassicAssert.AreEqual("""{"error":"internal_error"}""", BodyOf(result));
         VerifyNothingWritten();
-        Assert.AreEqual(1, _log.Count(LogLevel.Error));
+        ClassicAssert.AreEqual(1, _log.Count(LogLevel.Error));
         StringAssert.Contains(Id, _log.AllText);
         StringAssert.Contains("run-1", _log.AllText);
         StringAssert.Contains(Player, _log.AllText);
@@ -449,10 +450,10 @@ public class SubmissionServiceTests
 
         var result = await _service.SubmitAsync(Id, Player, _token, Body(Full()), SocketIp);
 
-        Assert.AreEqual(201, result.StatusCode);
-        Assert.IsNotNull(_built);
+        ClassicAssert.AreEqual(201, result.StatusCode);
+        ClassicAssert.IsNotNull(_built);
         _runs.Verify(r => r.IncrementCountersAsync("run-1", 0, 0, 1, 0), Times.Once);
-        Assert.AreEqual(1, _log.Count(LogLevel.Error));
+        ClassicAssert.AreEqual(1, _log.Count(LogLevel.Error));
         StringAssert.Contains(Id, _log.AllText);
     }
 
@@ -469,10 +470,10 @@ public class SubmissionServiceTests
 
         var result = await _service.SubmitAsync(Id, Player, _token, Body(Full() with { PublicIpv4 = null }), remoteIp);
 
-        Assert.AreEqual(201, result.StatusCode);
-        Assert.AreEqual(expected, _built.Measurement.ClientIp);
-        Assert.IsNull(_built.Measurement.PublicIpv4);
-        Assert.AreEqual(expected != null, lookedUp.Contains(SocketIp));
+        ClassicAssert.AreEqual(201, result.StatusCode);
+        ClassicAssert.AreEqual(expected, _built.Measurement.ClientIp);
+        ClassicAssert.IsNull(_built.Measurement.PublicIpv4);
+        ClassicAssert.AreEqual(expected != null, lookedUp.Contains(SocketIp));
         CollectionAssert.DoesNotContain(lookedUp, null);
     }
 
@@ -511,15 +512,15 @@ public class SubmissionServiceTests
 
         var result = await _service.SubmitAsync(Id, Player, _token, Body(SubmissionFixtures.Parse(json)), null);
 
-        Assert.AreEqual(201, result.StatusCode, BodyOf(result));
-        Assert.AreEqual(Id, _built.Measurement.Id);
-        Assert.AreEqual(Player, _built.Measurement.BattleTag);
-        Assert.AreEqual(targets, _built.Measurement.Targets.Count);
-        Assert.AreEqual(Id, _built.RawSeries.Id);
-        Assert.AreEqual(observations, _built.Observations.Count);
+        ClassicAssert.AreEqual(201, result.StatusCode, BodyOf(result));
+        ClassicAssert.AreEqual(Id, _built.Measurement.Id);
+        ClassicAssert.AreEqual(Player, _built.Measurement.BattleTag);
+        ClassicAssert.AreEqual(targets, _built.Measurement.Targets.Count);
+        ClassicAssert.AreEqual(Id, _built.RawSeries.Id);
+        ClassicAssert.AreEqual(observations, _built.Observations.Count);
         _results.Verify(r => r.InsertResultAsync(It.IsAny<BuiltResult>()), Times.Once);
         _runs.Verify(r => r.IncrementCountersAsync("run-1", 0, 0, 1, 0), Times.Once);
-        Assert.AreEqual(0, _log.Count(LogLevel.Error));
+        ClassicAssert.AreEqual(0, _log.Count(LogLevel.Error));
     }
 }
 
@@ -541,6 +542,6 @@ public class NetworkDiagnosticsSubmissionRegistrationTests
 
         var service = provider.GetRequiredService<INetworkDiagnosticsSubmissionService>();
 
-        Assert.AreEqual(typeof(NetworkDiagnosticsSubmissionService), service.GetType());
+        ClassicAssert.AreEqual(typeof(NetworkDiagnosticsSubmissionService), service.GetType());
     }
 }

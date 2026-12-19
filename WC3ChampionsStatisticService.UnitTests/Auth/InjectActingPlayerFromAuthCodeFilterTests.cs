@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Routing;
 using Moq;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using W3ChampionsStatisticService.WebApi.ActionFilters;
 using W3ChampionsStatisticService.WebApi.ExceptionFilters;
 
@@ -43,10 +44,10 @@ public class InjectActingPlayerFromAuthCodeFilterTests
 
         await filter.OnActionExecutionAsync(context, next);
 
-        Assert.IsFalse(invoked[0]);
+        ClassicAssert.IsFalse(invoked[0]);
         var result = context.Result as UnauthorizedObjectResult;
-        Assert.IsNotNull(result, "a missing token must produce 401, not an empty 200");
-        Assert.AreEqual("Missing bearer token", ((ErrorResult)result.Value).Error);
+        ClassicAssert.IsNotNull(result, "a missing token must produce 401, not an empty 200");
+        ClassicAssert.AreEqual("Missing bearer token", ((ErrorResult)result.Value).Error);
     }
 
     [Test]
@@ -58,8 +59,8 @@ public class InjectActingPlayerFromAuthCodeFilterTests
 
         await new InjectActingPlayerFromAuthCodeFilter(auth.Object).OnActionExecutionAsync(context, next);
 
-        Assert.IsTrue(invoked[0]);
-        Assert.IsNull(context.Result);
-        Assert.AreEqual("Player#1234", InjectActingPlayerAuthCodeAttribute.GetActingPlayerUser(context.HttpContext).BattleTag);
+        ClassicAssert.IsTrue(invoked[0]);
+        ClassicAssert.IsNull(context.Result);
+        ClassicAssert.AreEqual("Player#1234", InjectActingPlayerAuthCodeAttribute.GetActingPlayerUser(context.HttpContext).BattleTag);
     }
 }

@@ -6,6 +6,7 @@ using Mongo2Go;
 using MongoDB.Bson;
 using MongoDB.Driver;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using W3C.Contracts.GameObjects;
 using W3C.Contracts.Matchmaking;
 using W3C.Domain.CommonValueObjects;
@@ -56,11 +57,11 @@ public class ReplayExportQueryTests
     {
         var oldPatch = _patchOptions.Single(p => p.Version == "3.0.0");
 
-        Assert.AreEqual(2, oldPatch.Windows.Count);
-        Assert.AreEqual(Patch2Start, oldPatch.Windows[0].To);
-        Assert.AreEqual(RollbackStart, oldPatch.Windows[1].From);
-        Assert.IsNull(oldPatch.Windows[1].To);
-        Assert.AreEqual("3.0.0", _patchOptions[0].Version, "The live patch comes first");
+        ClassicAssert.AreEqual(2, oldPatch.Windows.Count);
+        ClassicAssert.AreEqual(Patch2Start, oldPatch.Windows[0].To);
+        ClassicAssert.AreEqual(RollbackStart, oldPatch.Windows[1].From);
+        ClassicAssert.IsNull(oldPatch.Windows[1].To);
+        ClassicAssert.AreEqual("3.0.0", _patchOptions[0].Version, "The live patch comes first");
     }
 
     [Test]

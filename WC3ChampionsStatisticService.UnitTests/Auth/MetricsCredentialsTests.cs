@@ -1,4 +1,5 @@
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using W3ChampionsStatisticService.WebApi.Authorization;
 
 namespace WC3ChampionsStatisticService.Tests.Auth;
@@ -9,7 +10,7 @@ public class MetricsCredentialsTests
     [Test]
     public void MatchingCredentials_Accepted()
     {
-        Assert.IsTrue(BasicAuthConfiguration.CredentialsMatch("admin", "admin", "admin", "admin"));
+        ClassicAssert.IsTrue(BasicAuthConfiguration.CredentialsMatch("admin", "admin", "admin", "admin"));
     }
 
     [TestCase("admin", "wrong")]
@@ -19,6 +20,6 @@ public class MetricsCredentialsTests
     [TestCase(null, null)]
     public void MismatchingCredentials_Rejected(string username, string password)
     {
-        Assert.IsFalse(BasicAuthConfiguration.CredentialsMatch("admin", "admin", username, password));
+        ClassicAssert.IsFalse(BasicAuthConfiguration.CredentialsMatch("admin", "admin", username, password));
     }
 }

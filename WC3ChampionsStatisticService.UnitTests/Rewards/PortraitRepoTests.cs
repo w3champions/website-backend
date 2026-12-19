@@ -1,4 +1,5 @@
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -19,9 +20,9 @@ public class PortraitRepoTests : IntegrationTestBase
 
         var portraits = await portraitRepository.LoadPortraitDefinitions();
 
-        Assert.AreEqual(4, portraits.Count);
-        Assert.AreEqual(3, portraits.First().Groups.Count());
-        Assert.AreEqual(portraits.First().Id, portraitIds.First().ToString());
+        ClassicAssert.AreEqual(4, portraits.Count);
+        ClassicAssert.AreEqual(3, portraits.First().Groups.Count());
+        ClassicAssert.AreEqual(portraits.First().Id, portraitIds.First().ToString());
     }
 
     [Test]
@@ -37,7 +38,7 @@ public class PortraitRepoTests : IntegrationTestBase
 
         var portraits = await portraitRepository.LoadPortraitDefinitions();
 
-        Assert.AreEqual(4, portraits.Count);
+        ClassicAssert.AreEqual(4, portraits.Count);
     }
 
     [Test]
@@ -53,7 +54,7 @@ public class PortraitRepoTests : IntegrationTestBase
 
         var portraits = await portraitRepository.LoadPortraitDefinitions();
 
-        Assert.AreEqual(2, portraits.Count);
+        ClassicAssert.AreEqual(2, portraits.Count);
     }
 
     [Test]
@@ -66,8 +67,8 @@ public class PortraitRepoTests : IntegrationTestBase
 
         var portraits = await portraitRepository.LoadPortraitDefinitions();
 
-        Assert.AreEqual(1, portraits.Count);
-        Assert.AreEqual(1.ToString(), portraits[0].Id);
+        ClassicAssert.AreEqual(1, portraits.Count);
+        ClassicAssert.AreEqual(1.ToString(), portraits[0].Id);
     }
 
     [Test]
@@ -88,10 +89,10 @@ public class PortraitRepoTests : IntegrationTestBase
         // assert
         var portraits = await portraitRepository.LoadPortraitDefinitions();
 
-        Assert.AreEqual(3, portraits.Count);
-        Assert.AreEqual(2, portraits[0].Groups.Count);
-        Assert.Contains("bronze", portraits[0].Groups);
-        Assert.Contains("silver", portraits[0].Groups);
+        ClassicAssert.AreEqual(3, portraits.Count);
+        ClassicAssert.AreEqual(2, portraits[0].Groups.Count);
+        ClassicAssert.Contains("bronze", portraits[0].Groups);
+        ClassicAssert.Contains("silver", portraits[0].Groups);
     }
 
     [Test]
@@ -112,10 +113,10 @@ public class PortraitRepoTests : IntegrationTestBase
         // assert
         var portraits = await portraitRepository.LoadPortraitDefinitions();
 
-        Assert.AreEqual(3, portraits.Count);
-        Assert.AreEqual(2, portraits[0].Groups.Count);
-        Assert.Contains("gold", portraits[0].Groups);
-        Assert.Contains("platinum", portraits[0].Groups);
+        ClassicAssert.AreEqual(3, portraits.Count);
+        ClassicAssert.AreEqual(2, portraits[0].Groups.Count);
+        ClassicAssert.Contains("gold", portraits[0].Groups);
+        ClassicAssert.Contains("platinum", portraits[0].Groups);
     }
 
     [Test]
@@ -132,7 +133,7 @@ public class PortraitRepoTests : IntegrationTestBase
 
         var portraits = await portraitRepository.LoadPortraitDefinitions();
 
-        Assert.AreEqual(4, portraits.Count);
+        ClassicAssert.AreEqual(4, portraits.Count);
     }
     [Test]
     public async Task LoadDistinctPortraitGroups_ProperlyMapped()
@@ -145,10 +146,10 @@ public class PortraitRepoTests : IntegrationTestBase
         var portraitGroups = await portraitRepository.LoadDistinctPortraitGroups();
 
         //assert
-        Assert.AreEqual(3, portraitGroups.Count());
-        Assert.IsTrue(portraitGroups.Select(x => x.Group).Contains("factorOf12"));
-        Assert.IsTrue(portraitGroups.Select(x => x.Group).Contains("even"));
-        Assert.IsTrue(portraitGroups.Select(x => x.Group).Contains("prime"));
+        ClassicAssert.AreEqual(3, portraitGroups.Count());
+        ClassicAssert.IsTrue(portraitGroups.Select(x => x.Group).Contains("factorOf12"));
+        ClassicAssert.IsTrue(portraitGroups.Select(x => x.Group).Contains("even"));
+        ClassicAssert.IsTrue(portraitGroups.Select(x => x.Group).Contains("prime"));
     }
 
     [Test]
@@ -166,9 +167,9 @@ public class PortraitRepoTests : IntegrationTestBase
         var primeGroup = allPortraitGroups.First(x => x.Group == "prime");
         var factorOf12Group = allPortraitGroups.First(x => x.Group == "factorOf12");
 
-        Assert.AreEqual(10, evenGroup.PortraitIds.Count());
-        Assert.AreEqual(7, primeGroup.PortraitIds.Count());
-        Assert.AreEqual(6, factorOf12Group.PortraitIds.Count());
+        ClassicAssert.AreEqual(10, evenGroup.PortraitIds.Count());
+        ClassicAssert.AreEqual(7, primeGroup.PortraitIds.Count());
+        ClassicAssert.AreEqual(6, factorOf12Group.PortraitIds.Count());
     }
 
     private async Task AddTestPortraitDefinitionsWithGroups(PortraitRepository repo)

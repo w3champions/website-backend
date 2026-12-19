@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using W3ChampionsStatisticService.NetworkDiagnostics.Delivery;
 
 namespace WC3ChampionsStatisticService.Tests.NetworkDiagnostics;
@@ -30,8 +31,8 @@ public class NetworkDiagnosticsDispatcherTests
         var finished = await Task.WhenAny(secondTick.Task, Task.Delay(TimeSpan.FromSeconds(5)));
         await dispatcher.StopAsync(CancellationToken.None);
 
-        Assert.AreSame(secondTick.Task, finished, "the dispatcher must survive a throwing tick");
-        Assert.IsTrue(dispatcher.ExecuteTask!.IsCompletedSuccessfully);
+        ClassicAssert.AreSame(secondTick.Task, finished, "the dispatcher must survive a throwing tick");
+        ClassicAssert.IsTrue(dispatcher.ExecuteTask!.IsCompletedSuccessfully);
     }
 
     [Test]
@@ -52,6 +53,6 @@ public class NetworkDiagnosticsDispatcherTests
         await started.Task.WaitAsync(TimeSpan.FromSeconds(5));
         await dispatcher.StopAsync(CancellationToken.None);
 
-        Assert.IsTrue(dispatcher.ExecuteTask!.IsCompletedSuccessfully);
+        ClassicAssert.IsTrue(dispatcher.ExecuteTask!.IsCompletedSuccessfully);
     }
 }

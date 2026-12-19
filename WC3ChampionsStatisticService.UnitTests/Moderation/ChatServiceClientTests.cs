@@ -221,14 +221,14 @@ public class ChatServiceClientTests
 
     [TestCase(true)]
     [TestCase(false)]
-    public void GetModerationChannels_NonSuccess_ThrowsHttpRequestExceptionWithStatus(bool callChannelsEndpoint)
+    public async Task GetModerationChannels_NonSuccess_ThrowsHttpRequestExceptionWithStatus(bool callChannelsEndpoint)
     {
         var (factory, _) = CreateFactory(HttpStatusCode.ServiceUnavailable, "service unavailable");
         var client = new ChatServiceClient(factory.Object);
 
         var exception = callChannelsEndpoint
-            ? Assert.ThrowsAsync<HttpRequestException>(async () => await client.GetModerationChannels("token-abc"))
-            : Assert.ThrowsAsync<HttpRequestException>(async () => await client.GetModerationChannelMessages("abc123", "token-abc"));
+            ? await Assert.ThrowsAsync<HttpRequestException>(async () => await client.GetModerationChannels("token-abc"))
+            : await Assert.ThrowsAsync<HttpRequestException>(async () => await client.GetModerationChannelMessages("abc123", "token-abc"));
 
         Assert.That(exception!.StatusCode, Is.EqualTo(HttpStatusCode.ServiceUnavailable));
     }
@@ -475,7 +475,7 @@ public class ChatServiceClientTests
     }
 
     [Test]
-    public void GetChatRoomMessages_MessagesFetchNonNotFoundError_PropagatesWithoutRetry()
+    public async Task GetChatRoomMessages_MessagesFetchNonNotFoundError_PropagatesWithoutRetry()
     {
         const string channelsJson = """[ { "id": "ch1", "name": "W3C Lounge", "type": 0 } ]""";
 
@@ -486,7 +486,7 @@ public class ChatServiceClientTests
 
         var client = new ChatServiceClient(factory.Object);
 
-        var exception = Assert.ThrowsAsync<HttpRequestException>(async () => await client.GetChatRoomMessages("W3C Lounge", "token-abc"));
+        var exception = await Assert.ThrowsAsync<HttpRequestException>(async () => await client.GetChatRoomMessages("W3C Lounge", "token-abc"));
 
         Assert.That(exception!.StatusCode, Is.EqualTo(HttpStatusCode.ServiceUnavailable));
         Assert.That(requests, Has.Count.EqualTo(2)); // channels list + exactly one messages attempt -- no retry loop

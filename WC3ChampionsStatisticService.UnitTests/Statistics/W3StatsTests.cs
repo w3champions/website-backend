@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using W3C.Domain.CommonValueObjects;
 using W3ChampionsStatisticService.Matches;
 using W3C.Domain.MatchmakingService;
@@ -66,7 +67,7 @@ public class W3Stats : IntegrationTestBase
 
         var gamesReloaded = await w3StatsRepo.LoadGamesPerDay(new DateTime(2020, 4, 1), GameMode.Undefined, GateWay.Europe);
 
-        Assert.AreEqual(2, gamesReloaded.GamesPlayed);
+        ClassicAssert.AreEqual(2, gamesReloaded.GamesPlayed);
     }
 
     [Test]
@@ -93,12 +94,12 @@ public class W3Stats : IntegrationTestBase
         var gamesReloaded2 = await w3StatsRepo.LoadGamesPerDay(new DateTime(2020, 4, 1), GameMode.GM_1v1, GateWay.Europe);
         var gamesReloaded3 = await w3StatsRepo.LoadGamesPerDay(new DateTime(2020, 4, 1), GameMode.GM_2v2, GateWay.Europe);
 
-        Assert.AreEqual(3, gamesReloaded1.GamesPlayed);
-        Assert.AreEqual(GameMode.Undefined, gamesReloaded1.GameMode);
-        Assert.AreEqual(2, gamesReloaded2.GamesPlayed);
-        Assert.AreEqual(GameMode.GM_1v1, gamesReloaded2.GameMode);
-        Assert.AreEqual(1, gamesReloaded3.GamesPlayed);
-        Assert.AreEqual(GameMode.GM_2v2, gamesReloaded3.GameMode);
+        ClassicAssert.AreEqual(3, gamesReloaded1.GamesPlayed);
+        ClassicAssert.AreEqual(GameMode.Undefined, gamesReloaded1.GameMode);
+        ClassicAssert.AreEqual(2, gamesReloaded2.GamesPlayed);
+        ClassicAssert.AreEqual(GameMode.GM_1v1, gamesReloaded2.GameMode);
+        ClassicAssert.AreEqual(1, gamesReloaded3.GamesPlayed);
+        ClassicAssert.AreEqual(GameMode.GM_2v2, gamesReloaded3.GameMode);
     }
 
     [Test]
@@ -129,12 +130,12 @@ public class W3Stats : IntegrationTestBase
         var gamesReloaded3 = await w3StatsRepo.LoadGamesPerDay(new DateTime(2020, 4, 1), GameMode.GM_4v4, GateWay.Europe);
         var gamesReloaded4 = await w3StatsRepo.LoadGamesPerDay(new DateTime(2020, 4, 1), GameMode.Undefined, GateWay.Undefined);
 
-        Assert.AreEqual(2, gamesReloaded1.GamesPlayed);
-        Assert.AreEqual(1, gamesReloaded2.GamesPlayed);
-        Assert.AreEqual(GateWay.Europe, gamesReloaded2.GateWay);
-        Assert.AreEqual(GameMode.GM_2v2, gamesReloaded2.GameMode);
-        Assert.AreEqual(0, gamesReloaded3.GamesPlayed);
-        Assert.AreEqual(3, gamesReloaded4.GamesPlayed);
+        ClassicAssert.AreEqual(2, gamesReloaded1.GamesPlayed);
+        ClassicAssert.AreEqual(1, gamesReloaded2.GamesPlayed);
+        ClassicAssert.AreEqual(GateWay.Europe, gamesReloaded2.GateWay);
+        ClassicAssert.AreEqual(GameMode.GM_2v2, gamesReloaded2.GameMode);
+        ClassicAssert.AreEqual(0, gamesReloaded3.GamesPlayed);
+        ClassicAssert.AreEqual(3, gamesReloaded4.GamesPlayed);
     }
 
     [Test]
@@ -155,12 +156,12 @@ public class W3Stats : IntegrationTestBase
         var gamesReloaded1 = await w3StatsRepo.LoadPlayersPerDay(time1);
         var gamesReloaded2 = await w3StatsRepo.LoadPlayersPerDay(time2);
 
-        Assert.AreEqual(2, gamesReloaded1.DistinctPlayers);
-        Assert.AreEqual(2, gamesReloaded1.DistinctPlayers);
-        Assert.AreEqual(1, gamesReloaded2.DistinctPlayers);
-        Assert.AreEqual("peter", gamesReloaded1.Players[0]);
-        Assert.AreEqual("wolf", gamesReloaded1.Players[1]);
-        Assert.AreEqual("peter", gamesReloaded2.Players[0]);
+        ClassicAssert.AreEqual(2, gamesReloaded1.DistinctPlayers);
+        ClassicAssert.AreEqual(2, gamesReloaded1.DistinctPlayers);
+        ClassicAssert.AreEqual(1, gamesReloaded2.DistinctPlayers);
+        ClassicAssert.AreEqual("peter", gamesReloaded1.Players[0]);
+        ClassicAssert.AreEqual("wolf", gamesReloaded1.Players[1]);
+        ClassicAssert.AreEqual("peter", gamesReloaded2.Players[0]);
     }
 
     [Test]
@@ -202,11 +203,11 @@ public class W3Stats : IntegrationTestBase
 
         var result = await w3StatsRepo.LoadRaceVsRaceStats();
 
-        Assert.AreEqual(3, result.Count);
+        ClassicAssert.AreEqual(3, result.Count);
 
-        Assert.AreEqual(0, result[0].MmrRange);
-        Assert.AreEqual(1200, result[1].MmrRange);
-        Assert.AreEqual(1800, result[2].MmrRange);
+        ClassicAssert.AreEqual(0, result[0].MmrRange);
+        ClassicAssert.AreEqual(1200, result[1].MmrRange);
+        ClassicAssert.AreEqual(1800, result[2].MmrRange);
     }
 
     [Test]
@@ -240,11 +241,11 @@ public class W3Stats : IntegrationTestBase
         var loadMapsPerSeason2 = await w3StatsRepo.LoadMapsPerSeason(1);
         var loadMapsPerSeason3 = await w3StatsRepo.LoadMapsPerSeason(2);
 
-        Assert.AreEqual(2, loadMapsPerSeasonOverall.MatchesOnMapPerModes[0].Maps.Single(m => m.Map == "Map1").Count);
-        Assert.AreEqual(1, loadMapsPerSeason1.MatchesOnMapPerModes[0].Maps.Single(m => m.Map == "Map1").Count);
-        Assert.AreEqual(1, loadMapsPerSeason2.MatchesOnMapPerModes[0].Maps.Single(m => m.Map == "Map1").Count);
-        Assert.AreEqual(1, loadMapsPerSeason2.MatchesOnMapPerModes[0].Maps.Single(m => m.Map == "Map2").Count);
-        Assert.IsNull(loadMapsPerSeason3);
+        ClassicAssert.AreEqual(2, loadMapsPerSeasonOverall.MatchesOnMapPerModes[0].Maps.Single(m => m.Map == "Map1").Count);
+        ClassicAssert.AreEqual(1, loadMapsPerSeason1.MatchesOnMapPerModes[0].Maps.Single(m => m.Map == "Map1").Count);
+        ClassicAssert.AreEqual(1, loadMapsPerSeason2.MatchesOnMapPerModes[0].Maps.Single(m => m.Map == "Map1").Count);
+        ClassicAssert.AreEqual(1, loadMapsPerSeason2.MatchesOnMapPerModes[0].Maps.Single(m => m.Map == "Map2").Count);
+        ClassicAssert.IsNull(loadMapsPerSeason3);
     }
 
     [Test]
@@ -259,7 +260,7 @@ public class W3Stats : IntegrationTestBase
     public void MapName(string input, string expected)
     {
         var mapName = new MapName(input);
-        Assert.AreEqual(expected, mapName.Name);
+        ClassicAssert.AreEqual(expected, mapName.Name);
     }
 
     [Test]
@@ -268,7 +269,7 @@ public class W3Stats : IntegrationTestBase
         var w3CAuthenticationService = new W3CAuthenticationService();
         var userByToken1 = w3CAuthenticationService.GetUserByToken(_jwt, false);
 
-        Assert.AreEqual("modmoto#2809", userByToken1.BattleTag);
+        ClassicAssert.AreEqual("modmoto#2809", userByToken1.BattleTag);
     }
 
     [Test]
@@ -299,22 +300,22 @@ public class W3Stats : IntegrationTestBase
         var ffaStats = await w3StatsRepo.LoadGamesPerDay(date, GameMode.FFA, GateWay.Europe);
 
         // Active modes should have stats created (even with 0 games)
-        Assert.IsNotNull(gm1v1Stats, "GM_1v1 should have stats created as it's active");
-        Assert.IsNotNull(gm2v2Stats, "GM_2v2 should have stats created as it's active");
-        Assert.AreEqual(0, gm1v1Stats.GamesPlayed, "GM_1v1 should have 0 games played (pre-created)");
-        Assert.AreEqual(0, gm2v2Stats.GamesPlayed, "GM_2v2 should have 0 games played (pre-created)");
+        ClassicAssert.IsNotNull(gm1v1Stats, "GM_1v1 should have stats created as it's active");
+        ClassicAssert.IsNotNull(gm2v2Stats, "GM_2v2 should have stats created as it's active");
+        ClassicAssert.AreEqual(0, gm1v1Stats.GamesPlayed, "GM_1v1 should have 0 games played (pre-created)");
+        ClassicAssert.AreEqual(0, gm2v2Stats.GamesPlayed, "GM_2v2 should have 0 games played (pre-created)");
 
         // The actual match mode (GM_3v3) should have stats because a match happened, even though it's inactive
-        Assert.IsNotNull(gm3v3Stats, "GM_3v3 should have stats created because a match occurred");
-        Assert.AreEqual(1, gm3v3Stats.GamesPlayed, "GM_3v3 should have 1 game played from the actual match");
+        ClassicAssert.IsNotNull(gm3v3Stats, "GM_3v3 should have stats created because a match occurred");
+        ClassicAssert.AreEqual(1, gm3v3Stats.GamesPlayed, "GM_3v3 should have 1 game played from the actual match");
 
         // Other inactive modes should not have stats created since no matches occurred
-        Assert.IsNull(gm4v4Stats, "GM_4v4 should not have stats created as it's inactive and no match occurred");
-        Assert.IsNull(ffaStats, "FFA should not have stats created as it's inactive and no match occurred");
+        ClassicAssert.IsNull(gm4v4Stats, "GM_4v4 should not have stats created as it's inactive and no match occurred");
+        ClassicAssert.IsNull(ffaStats, "FFA should not have stats created as it's inactive and no match occurred");
 
         // The overall stats should still be created regardless of game mode activity
         var overallStats = await w3StatsRepo.LoadGamesPerDay(date, GameMode.Undefined, GateWay.Europe);
-        Assert.IsNotNull(overallStats, "Overall stats should be created regardless of game mode activity");
-        Assert.AreEqual(1, overallStats.GamesPlayed, "Overall stats should count the GM_3v3 game");
+        ClassicAssert.IsNotNull(overallStats, "Overall stats should be created regardless of game mode activity");
+        ClassicAssert.AreEqual(1, overallStats.GamesPlayed, "Overall stats should count the GM_3v3 game");
     }
 }

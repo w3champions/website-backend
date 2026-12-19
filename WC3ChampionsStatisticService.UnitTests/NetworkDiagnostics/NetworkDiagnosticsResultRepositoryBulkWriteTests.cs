@@ -8,6 +8,7 @@ using MongoDB.Driver.Core.Clusters;
 using MongoDB.Driver.Core.Connections;
 using MongoDB.Driver.Core.Servers;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using W3ChampionsStatisticService.NetworkDiagnostics.Persistence;
 using W3ChampionsStatisticService.NetworkDiagnostics.Results;
 
@@ -38,7 +39,7 @@ public class NetworkDiagnosticsResultRepositoryBulkWriteTests
     [Test]
     public void EveryWriteErrorIsADuplicateKey_IsTheLostRace()
     {
-        Assert.IsTrue(NetworkDiagnosticsResultRepository.OnlyDuplicateKeys(Failure([WriteError(0, DuplicateKeyCode), WriteError(2, DuplicateKeyCode)], writeConcernError: false)));
+        ClassicAssert.IsTrue(NetworkDiagnosticsResultRepository.OnlyDuplicateKeys(Failure([WriteError(0, DuplicateKeyCode), WriteError(2, DuplicateKeyCode)], writeConcernError: false)));
     }
 
     // A bulk write that failed on its write concern alone has no write errors at all: "all of none" must not make
@@ -46,18 +47,18 @@ public class NetworkDiagnosticsResultRepositoryBulkWriteTests
     [Test]
     public void OnlyAWriteConcernError_IsNotADuplicate()
     {
-        Assert.IsFalse(NetworkDiagnosticsResultRepository.OnlyDuplicateKeys(Failure([], writeConcernError: true)));
+        ClassicAssert.IsFalse(NetworkDiagnosticsResultRepository.OnlyDuplicateKeys(Failure([], writeConcernError: true)));
     }
 
     [Test]
     public void NoErrorsAtAll_IsNotADuplicate()
     {
-        Assert.IsFalse(NetworkDiagnosticsResultRepository.OnlyDuplicateKeys(Failure([], writeConcernError: false)));
+        ClassicAssert.IsFalse(NetworkDiagnosticsResultRepository.OnlyDuplicateKeys(Failure([], writeConcernError: false)));
     }
 
     [Test]
     public void ADuplicateKeyNextToAnotherWriteError_IsNotSwallowed()
     {
-        Assert.IsFalse(NetworkDiagnosticsResultRepository.OnlyDuplicateKeys(Failure([WriteError(0, DuplicateKeyCode), WriteError(1, 121)], writeConcernError: false)));
+        ClassicAssert.IsFalse(NetworkDiagnosticsResultRepository.OnlyDuplicateKeys(Failure([WriteError(0, DuplicateKeyCode), WriteError(1, 121)], writeConcernError: false)));
     }
 }

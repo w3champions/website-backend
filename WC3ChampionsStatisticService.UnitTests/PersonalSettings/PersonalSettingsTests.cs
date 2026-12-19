@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using System.Threading.Tasks;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using W3C.Contracts.GameObjects;
 using W3C.Domain.CommonValueObjects;
 using W3ChampionsStatisticService.PersonalSettings;
@@ -32,9 +33,9 @@ public class PersonalSettingsTests : IntegrationTestBase
         };
         var profilePicture = personalSetting.SetProfilePicture(cmd);
 
-        Assert.IsTrue(profilePicture);
-        Assert.AreEqual(AvatarCategory.HU, personalSetting.ProfilePicture.Race);
-        Assert.AreEqual(2, personalSetting.ProfilePicture.PictureId);
+        ClassicAssert.IsTrue(profilePicture);
+        ClassicAssert.AreEqual(AvatarCategory.HU, personalSetting.ProfilePicture.Race);
+        ClassicAssert.AreEqual(2, personalSetting.ProfilePicture.PictureId);
     }
 
     [Test]
@@ -63,9 +64,9 @@ public class PersonalSettingsTests : IntegrationTestBase
         };
         var profilePicture = personalSetting.SetProfilePicture(cmd2);
 
-        Assert.IsFalse(profilePicture);
-        Assert.AreEqual(AvatarCategory.HU, personalSetting.ProfilePicture.Race);
-        Assert.AreEqual(1, personalSetting.ProfilePicture.PictureId);
+        ClassicAssert.IsFalse(profilePicture);
+        ClassicAssert.AreEqual(AvatarCategory.HU, personalSetting.ProfilePicture.Race);
+        ClassicAssert.AreEqual(1, personalSetting.ProfilePicture.PictureId);
     }
 
     [Test]
@@ -80,7 +81,7 @@ public class PersonalSettingsTests : IntegrationTestBase
         }
 
         personalSetting.RaceWins = player;
-        Assert.AreEqual(2, personalSetting.PickablePictures.Single(r => r.AvatarType == AvatarCategory.HU).Max);
+        ClassicAssert.AreEqual(2, personalSetting.PickablePictures.Single(r => r.AvatarType == AvatarCategory.HU).Max);
     }
 
     [Test]
@@ -98,10 +99,10 @@ public class PersonalSettingsTests : IntegrationTestBase
         };
         Assert.DoesNotThrow(() => personalSetting.SetProfilePicture(cmd));
 
-        Assert.IsTrue(
+        ClassicAssert.IsTrue(
             personalSetting.ProfilePicture.PictureId >= 1 &&
             personalSetting.ProfilePicture.PictureId <= 5);
-        Assert.AreEqual(expectedProfilePic.Race, personalSetting.ProfilePicture.Race);
+        ClassicAssert.AreEqual(expectedProfilePic.Race, personalSetting.ProfilePicture.Race);
     }
 
     [Test]
@@ -113,7 +114,7 @@ public class PersonalSettingsTests : IntegrationTestBase
 
         var result = await personalSettingsRepository.LoadSince(personalSetting.LastUpdated);
 
-        Assert.AreEqual(0, result.Count);
+        ClassicAssert.AreEqual(0, result.Count);
     }
 
     [Test]
@@ -126,8 +127,8 @@ public class PersonalSettingsTests : IntegrationTestBase
         var personalSettingLastUpdated = personalSetting.LastUpdated.Subtract(TimeSpan.FromMilliseconds(1));
         var result = await personalSettingsRepository.LoadSince(personalSettingLastUpdated);
 
-        Assert.AreEqual(1, result.Count);
-        Assert.AreEqual("peter#123", result[0].Id);
+        ClassicAssert.AreEqual(1, result.Count);
+        ClassicAssert.AreEqual("peter#123", result[0].Id);
     }
 
     [Test]
@@ -148,7 +149,7 @@ public class PersonalSettingsTests : IntegrationTestBase
 
         var loaded = await settingsRepo.LoadOrCreate("peter#123");
 
-        Assert.AreEqual(20, loaded.RaceWins.GetWinsPerRace(Race.HU));
+        ClassicAssert.AreEqual(20, loaded.RaceWins.GetWinsPerRace(Race.HU));
     }
 
     [Test]
@@ -165,7 +166,7 @@ public class PersonalSettingsTests : IntegrationTestBase
 
         var loaded = await settingsRepo.LoadOrCreate("peter#123");
 
-        Assert.AreEqual(0, loaded.RaceWins.GetWinsPerRace(Race.HU));
+        ClassicAssert.AreEqual(0, loaded.RaceWins.GetWinsPerRace(Race.HU));
     }
 
     [Test]
@@ -187,10 +188,10 @@ public class PersonalSettingsTests : IntegrationTestBase
         var result = await portraitCommandHandler.UpdatePicture("modmoto#123",
             new SetPictureCommand { avatarCategory = AvatarCategory.NE, pictureId = 2 });
 
-        Assert.IsTrue(result);
+        ClassicAssert.IsTrue(result);
         var settings = await personalSettingsRepository.LoadOrCreate("modmoto#123");
 
-        Assert.AreEqual(2, settings.ProfilePicture.PictureId);
+        ClassicAssert.AreEqual(2, settings.ProfilePicture.PictureId);
     }
 
     [Test]
@@ -209,8 +210,8 @@ public class PersonalSettingsTests : IntegrationTestBase
         var settings = await personalSettingsRepository.LoadOrCreate("cepheid#1467");
 
         // assert
-        Assert.IsNotNull(settings.SpecialPictures);
-        Assert.IsEmpty(settings.SpecialPictures);
+        ClassicAssert.IsNotNull(settings.SpecialPictures);
+        ClassicAssert.IsEmpty(settings.SpecialPictures);
     }
 
     [Ignore("Removed update schema to reduce load on server")]
@@ -238,11 +239,11 @@ public class PersonalSettingsTests : IntegrationTestBase
         var settings = await personalSettingsRepository.LoadMany(players);
 
         // assert
-        Assert.IsNotNull(settings.Find(x => x.Id == players[0]).SpecialPictures);
-        Assert.IsEmpty(settings.Find(x => x.Id == players[0]).SpecialPictures);
-        Assert.IsNotNull(settings.Find(x => x.Id == players[1]).SpecialPictures);
-        Assert.IsEmpty(settings.Find(x => x.Id == players[1]).SpecialPictures);
-        Assert.IsNotNull(settings.Find(x => x.Id == players[2]).SpecialPictures);
-        Assert.IsEmpty(settings.Find(x => x.Id == players[2]).SpecialPictures);
+        ClassicAssert.IsNotNull(settings.Find(x => x.Id == players[0]).SpecialPictures);
+        ClassicAssert.IsEmpty(settings.Find(x => x.Id == players[0]).SpecialPictures);
+        ClassicAssert.IsNotNull(settings.Find(x => x.Id == players[1]).SpecialPictures);
+        ClassicAssert.IsEmpty(settings.Find(x => x.Id == players[1]).SpecialPictures);
+        ClassicAssert.IsNotNull(settings.Find(x => x.Id == players[2]).SpecialPictures);
+        ClassicAssert.IsEmpty(settings.Find(x => x.Id == players[2]).SpecialPictures);
     }
 }

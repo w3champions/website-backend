@@ -9,6 +9,7 @@ using MongoDB.Bson;
 using MongoDB.Driver;
 using Moq;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using W3C.Domain.Tracing;
 using W3ChampionsStatisticService.NetworkDiagnostics;
 using W3ChampionsStatisticService.NetworkDiagnostics.Api;
@@ -52,9 +53,9 @@ public class ObservationQueryServiceTests
     {
         var boundary = NetworkDiagnosticsQueryService.SettledBoundary(new DateTimeOffset(Now));
 
-        Assert.AreEqual(TimeSpan.FromSeconds(30), NetDiagConstants.ObservationSettleMargin);
-        Assert.AreEqual(Now.AddSeconds(-30), boundary.CreationTime);
-        Assert.AreEqual(new byte[8], boundary.ToByteArray()[4..]);
+        ClassicAssert.AreEqual(TimeSpan.FromSeconds(30), NetDiagConstants.ObservationSettleMargin);
+        ClassicAssert.AreEqual(Now.AddSeconds(-30), boundary.CreationTime);
+        ClassicAssert.AreEqual(new byte[8], boundary.ToByteArray()[4..]);
         Assert.That(boundary, Is.LessThan(ObjectId.GenerateNewId(Now.AddSeconds(-30))));
         Assert.That(boundary, Is.GreaterThan(ObjectId.GenerateNewId(Now.AddSeconds(-31))));
     }
@@ -83,8 +84,8 @@ public class ObservationQueryServiceTests
         var page = await _service.GetObservationsAsync(new NetDiagQuery(), cursor, limit);
         var stream = await _service.OpenObservationStreamAsync(new NetDiagQuery(), cursor, limit);
 
-        Assert.AreEqual((400, error), (page.StatusCode, ErrorOf(page)));
-        Assert.AreEqual((400, error), (stream.StatusCode, ErrorOf(stream)));
+        ClassicAssert.AreEqual((400, error), (page.StatusCode, ErrorOf(page)));
+        ClassicAssert.AreEqual((400, error), (stream.StatusCode, ErrorOf(stream)));
         _results.VerifyNoOtherCalls();
     }
 
@@ -105,7 +106,7 @@ public class ObservationQueryServiceTests
 
         foreach (var answer in answers)
         {
-            Assert.AreEqual((400, $"invalid query parameter: {key}"), (answer.StatusCode, ErrorOf(answer)));
+            ClassicAssert.AreEqual((400, $"invalid query parameter: {key}"), (answer.StatusCode, ErrorOf(answer)));
         }
         _results.VerifyNoOtherCalls();
     }
@@ -120,12 +121,12 @@ public class ObservationQueryServiceTests
         var result = await _service.GetObservationsAsync(new NetDiagQuery { NodeId = 12, BattleTag = "Name#1234" }, null, 2);
 
         var page = (ObservationPage)result.Body;
-        Assert.AreEqual(200, result.StatusCode);
-        Assert.AreEqual(new[] { "m0", "m1" }, page.Items.Select(o => o.MeasurementId));
-        Assert.AreEqual(rows[1].Id.ToString(), page.NextCursor);
-        Assert.IsFalse(result.Truncated);
+        ClassicAssert.AreEqual(200, result.StatusCode);
+        ClassicAssert.AreEqual(new[] { "m0", "m1" }, page.Items.Select(o => o.MeasurementId));
+        ClassicAssert.AreEqual(rows[1].Id.ToString(), page.NextCursor);
+        ClassicAssert.IsFalse(result.Truncated);
         // The shared filter builder (nodeId is asked through the target key), and only settled rows.
-        Assert.AreEqual(new BsonDocument { { "BattleTag", "Name#1234" }, { "TargetKey", "flo:12" }, { "_id", IdRange() } }, filter);
+        ClassicAssert.AreEqual(new BsonDocument { { "BattleTag", "Name#1234" }, { "TargetKey", "flo:12" }, { "_id", IdRange() } }, filter);
         StringAssert.StartsWith("""{"items":[{"measurementId":"m0",""", JsonSerializer.Serialize(page, new JsonSerializerOptions(JsonSerializerDefaults.Web)));
     }
 
@@ -140,9 +141,9 @@ public class ObservationQueryServiceTests
 
         var page = (ObservationPage)(await _service.GetObservationsAsync(new NetDiagQuery(), cursor.ToString(), 2)).Body;
 
-        Assert.AreEqual(new[] { "m2", "m3" }, page.Items.Select(o => o.MeasurementId));
-        Assert.IsNull(page.NextCursor);
-        Assert.AreEqual(new BsonDocument("_id", IdRange(after: cursor)), filter);
+        ClassicAssert.AreEqual(new[] { "m2", "m3" }, page.Items.Select(o => o.MeasurementId));
+        ClassicAssert.IsNull(page.NextCursor);
+        ClassicAssert.AreEqual(new BsonDocument("_id", IdRange(after: cursor)), filter);
         StringAssert.EndsWith("""],"nextCursor":null}""", JsonSerializer.Serialize(page, new JsonSerializerOptions(JsonSerializerDefaults.Web)));
     }
 
@@ -153,8 +154,8 @@ public class ObservationQueryServiceTests
 
         var result = await _service.GetObservationsAsync(null, "", NetworkDiagnosticsQueryService.MaxObservationLimit);
 
-        Assert.AreEqual(200, result.StatusCode);
-        Assert.IsEmpty(((ObservationPage)result.Body).Items);
+        ClassicAssert.AreEqual(200, result.StatusCode);
+        ClassicAssert.IsEmpty(((ObservationPage)result.Body).Items);
     }
 
     // The next cursor travels in a response header, so it is known before the first row is read: the page end is
@@ -177,12 +178,12 @@ public class ObservationQueryServiceTests
         var result = await _service.OpenObservationStreamAsync(new NetDiagQuery { RunId = ["r1"] }, after.ToString(), 50);
 
         var stream = (ObservationStream)result.Body;
-        Assert.AreEqual(200, result.StatusCode);
-        Assert.AreSame(rows, stream.Rows);
-        Assert.AreEqual(pageEnd.ToString(), stream.NextCursor);
+        ClassicAssert.AreEqual(200, result.StatusCode);
+        ClassicAssert.AreSame(rows, stream.Rows);
+        ClassicAssert.AreEqual(pageEnd.ToString(), stream.NextCursor);
         var runs = new BsonDocument("$in", new BsonArray { "r1" });
-        Assert.AreEqual(new BsonDocument { { "RunId", runs }, { "_id", IdRange(after: after) } }, probed);
-        Assert.AreEqual(new BsonDocument { { "RunId", runs }, { "_id", IdRange(after: after, upTo: pageEnd) } }, opened);
+        ClassicAssert.AreEqual(new BsonDocument { { "RunId", runs }, { "_id", IdRange(after: after) } }, probed);
+        ClassicAssert.AreEqual(new BsonDocument { { "RunId", runs }, { "_id", IdRange(after: after, upTo: pageEnd) } }, opened);
     }
 
     [Test]
@@ -198,9 +199,9 @@ public class ObservationQueryServiceTests
 
         var stream = (ObservationStream)(await _service.OpenObservationStreamAsync(new NetDiagQuery(), null, 50)).Body;
 
-        Assert.AreSame(rows, stream.Rows);
-        Assert.IsNull(stream.NextCursor);
-        Assert.AreEqual(new BsonDocument("_id", IdRange()), opened);
+        ClassicAssert.AreSame(rows, stream.Rows);
+        ClassicAssert.IsNull(stream.NextCursor);
+        ClassicAssert.AreEqual(new BsonDocument("_id", IdRange()), opened);
     }
 
     [Test]
@@ -232,7 +233,7 @@ public class ObservationQueryServiceTests
     {
         var result = await _service.AggregateAsync(new NetDiagQuery(), groupBy);
 
-        Assert.AreEqual((400, "invalid query parameter: groupBy"), (result.StatusCode, ErrorOf(result)));
+        ClassicAssert.AreEqual((400, "invalid query parameter: groupBy"), (result.StatusCode, ErrorOf(result)));
         _results.VerifyNoOtherCalls();
     }
 
@@ -266,12 +267,12 @@ public class ObservationQueryServiceTests
         var result = await _service.AggregateAsync(new NetDiagQuery { TargetKey = "flo:12" }, " path ");
 
         var body = (AggregateResponseDto)result.Body;
-        Assert.AreEqual(200, result.StatusCode);
-        Assert.IsFalse(result.Truncated);
-        Assert.AreEqual(new[] { "path" }, body.GroupBy);
-        Assert.AreEqual(new[] { 3, 1 }, body.Rows.Select(r => r.Count));
-        Assert.AreEqual(new BsonDocument("TargetKey", "flo:12"), filter);
-        Assert.AreEqual(AggregateBuilder.GroupStages(["path"]), stages);
+        ClassicAssert.AreEqual(200, result.StatusCode);
+        ClassicAssert.IsFalse(result.Truncated);
+        ClassicAssert.AreEqual(new[] { "path" }, body.GroupBy);
+        ClassicAssert.AreEqual(new[] { 3, 1 }, body.Rows.Select(r => r.Count));
+        ClassicAssert.AreEqual(new BsonDocument("TargetKey", "flo:12"), filter);
+        ClassicAssert.AreEqual(AggregateBuilder.GroupStages(["path"]), stages);
         StringAssert.StartsWith(
             """{"groupBy":["path"],"rows":[{"key":{"path":"direct"},"count":3,"p50MsMedian":10,"p50MsP90":10,"lossPctMedian":0,"shareLossOver1Pct":0,"shareUnreachable":0,"asnOrg":null,"lat":null,"lon":null},""",
             JsonSerializer.Serialize(body, new JsonSerializerOptions(JsonSerializerDefaults.Web)));
@@ -285,7 +286,7 @@ public class ObservationQueryServiceTests
 
         var result = await _service.AggregateAsync(new NetDiagQuery(), "path");
 
-        Assert.IsTrue(result.Truncated);
+        ClassicAssert.IsTrue(result.Truncated);
     }
 
     [Test]
@@ -295,7 +296,7 @@ public class ObservationQueryServiceTests
 
         var result = await _service.AggregateAsync(new NetDiagQuery(), "path");
 
-        Assert.IsFalse(result.Truncated);
+        ClassicAssert.IsFalse(result.Truncated);
         _results.Verify(r => r.CountObservationsAsync(It.IsAny<FilterDefinition<NetworkDiagnosticObservation>>(), It.IsAny<int>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
@@ -313,9 +314,9 @@ public class ObservationQueryServiceTests
 
         var result = await _service.AggregateAsync(new NetDiagQuery { Os = "windows" }, "runId");
 
-        Assert.AreEqual(truncated, result.Truncated);
-        Assert.AreEqual(AggregateBuilder.MaxRows, ((AggregateResponseDto)result.Body).Rows.Count);
-        Assert.AreEqual(new BsonDocument("Os", "windows"), counted);
+        ClassicAssert.AreEqual(truncated, result.Truncated);
+        ClassicAssert.AreEqual(AggregateBuilder.MaxRows, ((AggregateResponseDto)result.Body).Rows.Count);
+        ClassicAssert.AreEqual(new BsonDocument("Os", "windows"), counted);
     }
 
     // The filter set names a player and IPs: it stays out of trace tags. The tracing proxy reads the attribute from
@@ -327,7 +328,7 @@ public class ObservationQueryServiceTests
     {
         var parameter = typeof(INetworkDiagnosticsQueryService).GetMethod(method)!.GetParameters().Single(p => p.ParameterType == typeof(NetDiagQuery));
 
-        Assert.IsNotNull(parameter.GetCustomAttribute<NoTraceAttribute>());
+        ClassicAssert.IsNotNull(parameter.GetCustomAttribute<NoTraceAttribute>());
     }
 
     [TestCase(nameof(INetworkDiagnosticsResultRepository.ObservationsAsync))]
@@ -339,7 +340,7 @@ public class ObservationQueryServiceTests
     {
         var parameter = typeof(INetworkDiagnosticsResultRepository).GetMethod(method)!.GetParameters().Single(p => p.Name == "filter");
 
-        Assert.IsNotNull(parameter.GetCustomAttribute<NoTraceAttribute>());
+        ClassicAssert.IsNotNull(parameter.GetCustomAttribute<NoTraceAttribute>());
     }
 
     // A10 / Review Focus 7: nothing these endpoints answer has a token-like property.

@@ -1,6 +1,7 @@
 using System.Linq;
 using System.Text.Json;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using W3ChampionsStatisticService.LagReports;
 
 namespace WC3ChampionsStatisticService.Tests.LagReports;
@@ -39,22 +40,22 @@ public class FloStatsPingParsingTests
     {
         var result = FloStatsService.ParsePingData(Parse(Snapshot));
 
-        Assert.AreEqual(2, result.Count);
+        ClassicAssert.AreEqual(2, result.Count);
         var alice = result.Single(p => p.PlayerId == 1);
-        Assert.AreEqual("Alice#1234", alice.PlayerName);
-        Assert.AreEqual(2, alice.Samples.Count);
-        Assert.AreEqual(12.5, alice.Samples[0].Time);
-        Assert.AreEqual(80, alice.Samples[0].Min);
-        Assert.AreEqual(95, alice.Samples[0].Max);
-        Assert.AreEqual(87.33, alice.Samples[0].Avg!.Value, 1e-9);
-        Assert.IsNull(alice.Samples[1].Min);
-        Assert.AreEqual(88.5, alice.Samples[1].Avg!.Value, 1e-9);
+        ClassicAssert.AreEqual("Alice#1234", alice.PlayerName);
+        ClassicAssert.AreEqual(2, alice.Samples.Count);
+        ClassicAssert.AreEqual(12.5, alice.Samples[0].Time);
+        ClassicAssert.AreEqual(80, alice.Samples[0].Min);
+        ClassicAssert.AreEqual(95, alice.Samples[0].Max);
+        ClassicAssert.AreEqual(87.33, alice.Samples[0].Avg!.Value, 1e-9);
+        ClassicAssert.IsNull(alice.Samples[1].Min);
+        ClassicAssert.AreEqual(88.5, alice.Samples[1].Avg!.Value, 1e-9);
 
         var bob = result.Single(p => p.PlayerId == 2);
-        Assert.AreEqual(40.0, bob.Samples[0].Avg!.Value, 1e-9);
-        Assert.IsNull(bob.Samples[1].Min);
-        Assert.AreEqual(45, bob.Samples[1].Max);
-        Assert.IsNull(bob.Samples[1].Avg);
+        ClassicAssert.AreEqual(40.0, bob.Samples[0].Avg!.Value, 1e-9);
+        ClassicAssert.IsNull(bob.Samples[1].Min);
+        ClassicAssert.AreEqual(45, bob.Samples[1].Max);
+        ClassicAssert.IsNull(bob.Samples[1].Avg);
     }
 
     [Test]
@@ -66,9 +67,9 @@ public class FloStatsPingParsingTests
 
         var sample = FloStatsService.ParsePingData(Parse(json)).Single().Samples.Single();
 
-        Assert.AreEqual(80, sample.Min);
-        Assert.AreEqual(101, sample.Max);
-        Assert.AreEqual(90.0, sample.Avg!.Value, 1e-9);
+        ClassicAssert.AreEqual(80, sample.Min);
+        ClassicAssert.AreEqual(101, sample.Max);
+        ClassicAssert.AreEqual(90.0, sample.Avg!.Value, 1e-9);
     }
 
     [Test]
@@ -76,8 +77,8 @@ public class FloStatsPingParsingTests
     {
         var result = FloStatsService.ParsePingData(Parse("""{ "stats": { "ping": [] }, "game": { "players": [] } }"""));
 
-        Assert.IsNotNull(result);
-        Assert.IsEmpty(result);
+        ClassicAssert.IsNotNull(result);
+        ClassicAssert.IsEmpty(result);
     }
 
     [Test]

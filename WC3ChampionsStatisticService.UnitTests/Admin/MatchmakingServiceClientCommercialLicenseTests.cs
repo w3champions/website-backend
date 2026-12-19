@@ -157,11 +157,11 @@ public class MatchmakingServiceClientCommercialLicenseTests
     }
 
     [Test]
-    public void UpsertSurfacesMatchmakingValidationErrorMessage()
+    public async Task UpsertSurfacesMatchmakingValidationErrorMessage()
     {
         var handler = new StubMatchmakingHandler(HttpStatusCode.BadRequest, "{\"error\":\"note must be at most 500 characters\"}");
 
-        var ex = Assert.ThrowsAsync<HttpRequestException>(async () =>
+        var ex = await Assert.ThrowsAsync<HttpRequestException>(async () =>
             await CreateClient(handler).UpsertCommercialLicenseTaggedPlayer("Grubby#1234", new CommercialLicenseTaggedPlayerRequest
             {
                 note = new string('x', 501),
@@ -174,11 +174,11 @@ public class MatchmakingServiceClientCommercialLicenseTests
     }
 
     [Test]
-    public void ServerErrorMessageFromMatchmakingIsNotForwarded()
+    public async Task ServerErrorMessageFromMatchmakingIsNotForwarded()
     {
         var handler = new StubMatchmakingHandler(HttpStatusCode.InternalServerError, "{\"error\":\"connect ECONNREFUSED mongo-internal:27017\"}");
 
-        var ex = Assert.ThrowsAsync<HttpRequestException>(async () =>
+        var ex = await Assert.ThrowsAsync<HttpRequestException>(async () =>
             await CreateClient(handler).GetCommercialLicenseTaggedPlayers());
 
         Assert.That(ex!.StatusCode, Is.EqualTo(HttpStatusCode.InternalServerError));
@@ -199,11 +199,11 @@ public class MatchmakingServiceClientCommercialLicenseTests
     }
 
     [Test]
-    public void ServerErrorWithLegacyErrorsArrayIsNotForwarded()
+    public async Task ServerErrorWithLegacyErrorsArrayIsNotForwarded()
     {
         var handler = new StubMatchmakingHandler(HttpStatusCode.InternalServerError, "{\"errors\":[{\"msg\":\"Admin API is not configured\",\"param\":\"p\"}]}");
 
-        var ex = Assert.ThrowsAsync<HttpRequestException>(async () =>
+        var ex = await Assert.ThrowsAsync<HttpRequestException>(async () =>
             await CreateClient(handler).GetCommercialLicenseTaggedPlayers());
 
         Assert.That(ex!.StatusCode, Is.EqualTo(HttpStatusCode.InternalServerError));
@@ -211,11 +211,11 @@ public class MatchmakingServiceClientCommercialLicenseTests
     }
 
     [Test]
-    public void DeleteOfUntaggedPlayerThrowsNotFoundEvenWithEmptyBody()
+    public async Task DeleteOfUntaggedPlayerThrowsNotFoundEvenWithEmptyBody()
     {
         var handler = new StubMatchmakingHandler(HttpStatusCode.NotFound);
 
-        var ex = Assert.ThrowsAsync<HttpRequestException>(async () =>
+        var ex = await Assert.ThrowsAsync<HttpRequestException>(async () =>
             await CreateClient(handler).DeleteCommercialLicenseTaggedPlayer("Nobody#1"));
 
         Assert.That(ex!.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
@@ -225,22 +225,22 @@ public class MatchmakingServiceClientCommercialLicenseTests
     [TestCase(HttpStatusCode.InternalServerError, "plain text failure")]
     [TestCase(HttpStatusCode.BadRequest, "{\"error\":{\"code\":1}}")]
     [TestCase(HttpStatusCode.BadRequest, "[1,2]")]
-    public void NonStandardErrorBodiesStillThrowHttpRequestExceptionWithStatusCode(HttpStatusCode status, string body)
+    public async Task NonStandardErrorBodiesStillThrowHttpRequestExceptionWithStatusCode(HttpStatusCode status, string body)
     {
         var handler = new StubMatchmakingHandler(status, body);
 
-        var ex = Assert.ThrowsAsync<HttpRequestException>(async () =>
+        var ex = await Assert.ThrowsAsync<HttpRequestException>(async () =>
             await CreateClient(handler).DeleteCommercialLicenseTaggedPlayer("Grubby#1234"));
 
         Assert.That(ex!.StatusCode, Is.EqualTo(status));
     }
 
     [Test]
-    public void LegacyErrorsArrayShapeIsStillFormattedAsParamAndMessage()
+    public async Task LegacyErrorsArrayShapeIsStillFormattedAsParamAndMessage()
     {
         var handler = new StubMatchmakingHandler(HttpStatusCode.BadRequest, "{\"errors\":[{\"msg\":\"m\",\"param\":\"p\"}]}");
 
-        var ex = Assert.ThrowsAsync<HttpRequestException>(async () =>
+        var ex = await Assert.ThrowsAsync<HttpRequestException>(async () =>
             await CreateClient(handler).GetCommercialLicenseTaggedPlayers());
 
         Assert.That(ex!.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
@@ -248,11 +248,11 @@ public class MatchmakingServiceClientCommercialLicenseTests
     }
 
     [Test]
-    public void ErrorBodyWithNeitherErrorsNorErrorStillThrowsWithStatusCode()
+    public async Task ErrorBodyWithNeitherErrorsNorErrorStillThrowsWithStatusCode()
     {
         var handler = new StubMatchmakingHandler(HttpStatusCode.Forbidden, "{}");
 
-        var ex = Assert.ThrowsAsync<HttpRequestException>(async () =>
+        var ex = await Assert.ThrowsAsync<HttpRequestException>(async () =>
             await CreateClient(handler).GetCommercialLicenseTaggedPlayers());
 
         Assert.That(ex!.StatusCode, Is.EqualTo(HttpStatusCode.Forbidden));

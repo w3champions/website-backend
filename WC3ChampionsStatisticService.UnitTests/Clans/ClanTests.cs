@@ -5,6 +5,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using MongoDB.Bson;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using W3ChampionsStatisticService.Clans;
 using W3C.Domain.CommonValueObjects;
 using W3ChampionsStatisticService.Ladder;
@@ -30,9 +31,9 @@ public class ClanTests : IntegrationTestBase
     }
 
     [Test]
-    public void InvitePlayer_ClanNotPresent()
+    public async Task InvitePlayer_ClanNotPresent()
     {
-        Assert.ThrowsAsync<ValidationException>(async () =>
+        await Assert.ThrowsAsync<ValidationException>(async () =>
             await _handler.InviteToClan("peter#123", ObjectId.GenerateNewId().ToString(), "doesNotMatter"));
     }
 
@@ -41,7 +42,7 @@ public class ClanTests : IntegrationTestBase
     {
         var clan = await _handler.CreateClan("egal", "CS", "Peter#123");
 
-        Assert.ThrowsAsync<ValidationException>(async () => await _handler.InviteToClan("Peter#123", clan.ClanId, "Peter#123"));
+        await Assert.ThrowsAsync<ValidationException>(async () => await _handler.InviteToClan("Peter#123", clan.ClanId, "Peter#123"));
     }
 
     [Test]
@@ -53,7 +54,7 @@ public class ClanTests : IntegrationTestBase
 
         var clanLoaded = await _clanRepository.LoadClan(clan.ClanId);
 
-        Assert.AreEqual(clan.Members[2], clanLoaded.Shamans.Single());
+        ClassicAssert.AreEqual(clan.Members[2], clanLoaded.Shamans.Single());
     }
 
     [Test]
@@ -61,7 +62,7 @@ public class ClanTests : IntegrationTestBase
     {
         var clan = await CreateFoundedClanForTest();
 
-        Assert.ThrowsAsync<ValidationException>(async () =>
+        await Assert.ThrowsAsync<ValidationException>(async () =>
             await _handler.LeaveClan(clan.ClanId, clan.ChiefTain));
     }
 
@@ -76,9 +77,9 @@ public class ClanTests : IntegrationTestBase
 
         var clanLoaded = await _clanRepository.LoadClan(clan.ClanId);
 
-        Assert.AreEqual(clanLoaded.Shamans[0], clan.ChiefTain);
-        Assert.AreEqual(clanLoaded.ChiefTain, newChieftain);
-        Assert.IsFalse(clanLoaded.Members.Contains(newChieftain));
+        ClassicAssert.AreEqual(clanLoaded.Shamans[0], clan.ChiefTain);
+        ClassicAssert.AreEqual(clanLoaded.ChiefTain, newChieftain);
+        ClassicAssert.IsFalse(clanLoaded.Members.Contains(newChieftain));
     }
 
     [Test]
@@ -91,8 +92,8 @@ public class ClanTests : IntegrationTestBase
 
         var clanLoaded = await _clanRepository.LoadClan(clan.ClanId);
 
-        Assert.AreEqual(clan.Members[1], clanLoaded.ChiefTain);
-        Assert.IsEmpty(clan.Shamans);
+        ClassicAssert.AreEqual(clan.Members[1], clanLoaded.ChiefTain);
+        ClassicAssert.IsEmpty(clan.Shamans);
     }
 
     [Test]
@@ -100,7 +101,7 @@ public class ClanTests : IntegrationTestBase
     {
         var clan = await CreateFoundedClanForTest();
 
-        Assert.ThrowsAsync<ValidationException>(async () => await _handler.SwitchChieftain(
+        await Assert.ThrowsAsync<ValidationException>(async () => await _handler.SwitchChieftain(
             clan.Members[1],
             clan.ClanId,
             clan.Members[1]));
@@ -111,7 +112,7 @@ public class ClanTests : IntegrationTestBase
     {
         var clan = await CreateFoundedClanForTest();
 
-        Assert.ThrowsAsync<ValidationException>(async () => await _handler.SwitchChieftain(
+        await Assert.ThrowsAsync<ValidationException>(async () => await _handler.SwitchChieftain(
             "NotInClan#123",
             clan.ClanId,
             clan.ChiefTain));
@@ -127,7 +128,7 @@ public class ClanTests : IntegrationTestBase
 
         var clanLoaded = await _clanRepository.LoadClan(clan.ClanId);
 
-        Assert.IsEmpty(clanLoaded.Shamans);
+        ClassicAssert.IsEmpty(clanLoaded.Shamans);
     }
 
     [Test]
@@ -135,7 +136,7 @@ public class ClanTests : IntegrationTestBase
     {
         var clan = await CreateFoundedClanForTest();
 
-        Assert.ThrowsAsync<ValidationException>(async () => await _handler.AddShamanToClan("NotInChal#123", clan.ClanId, clan.ChiefTain));
+        await Assert.ThrowsAsync<ValidationException>(async () => await _handler.AddShamanToClan("NotInChal#123", clan.ClanId, clan.ChiefTain));
     }
 
     [Test]
@@ -143,7 +144,7 @@ public class ClanTests : IntegrationTestBase
     {
         var clan = await CreateFoundedClanForTest();
 
-        Assert.ThrowsAsync<ValidationException>(async () => await _handler.AddShamanToClan(clan.ChiefTain, clan.ClanId, clan.ChiefTain));
+        await Assert.ThrowsAsync<ValidationException>(async () => await _handler.AddShamanToClan(clan.ChiefTain, clan.ClanId, clan.ChiefTain));
     }
 
     [Test]
@@ -155,8 +156,8 @@ public class ClanTests : IntegrationTestBase
 
         var clanLoaded = await _clanRepository.LoadClan(clan.ClanId);
 
-        Assert.AreEqual(1, clanLoaded.FoundingFathers.Count);
-        Assert.AreEqual("Peter#123", clanLoaded.FoundingFathers[0]);
+        ClassicAssert.AreEqual(1, clanLoaded.FoundingFathers.Count);
+        ClassicAssert.AreEqual("Peter#123", clanLoaded.FoundingFathers[0]);
     }
 
     [Test]
@@ -166,7 +167,7 @@ public class ClanTests : IntegrationTestBase
         await _handler.InviteToClan("NewGUY#123", clan.ClanId, "Peter#123");
         await _handler.AcceptInvite("NewGUY#123", clan.ClanId);
 
-        Assert.ThrowsAsync<ValidationException>(async () => await _handler.InviteToClan("NewGUY#123", clan.ClanId, "Peter#123"));
+        await Assert.ThrowsAsync<ValidationException>(async () => await _handler.InviteToClan("NewGUY#123", clan.ClanId, "Peter#123"));
     }
 
     [Test]
@@ -178,9 +179,9 @@ public class ClanTests : IntegrationTestBase
         var member = await _clanRepository.LoadMemberShip("peter#123");
         var clanLoaded = await _clanRepository.LoadClan(clan.ClanId);
 
-        Assert.AreEqual("peter#123", member.BattleTag);
-        Assert.AreEqual(clanLoaded.ClanId, member.PendingInviteFromClan);
-        Assert.AreEqual(clanLoaded.PendingInvites.Single(), member.BattleTag);
+        ClassicAssert.AreEqual("peter#123", member.BattleTag);
+        ClassicAssert.AreEqual(clanLoaded.ClanId, member.PendingInviteFromClan);
+        ClassicAssert.AreEqual(clanLoaded.PendingInvites.Single(), member.BattleTag);
     }
 
     [Test]
@@ -194,9 +195,9 @@ public class ClanTests : IntegrationTestBase
         var member = await _clanRepository.LoadMemberShip("peter#123");
         var clanLoaded = await _clanRepository.LoadClan(clan.ClanId);
 
-        Assert.AreEqual("peter#123", member.BattleTag);
-        Assert.IsNull(member.PendingInviteFromClan);
-        Assert.IsEmpty(clanLoaded.PendingInvites);
+        ClassicAssert.AreEqual("peter#123", member.BattleTag);
+        ClassicAssert.IsNull(member.PendingInviteFromClan);
+        ClassicAssert.IsEmpty(clanLoaded.PendingInvites);
     }
 
     [Test]
@@ -211,11 +212,11 @@ public class ClanTests : IntegrationTestBase
         var member = await _clanRepository.LoadMemberShip("peter#123");
         var clanLoaded = await _clanRepository.LoadClan(clan.ClanId);
 
-        Assert.AreEqual("peter#123", member.BattleTag);
-        Assert.IsNull(member.PendingInviteFromClan);
-        Assert.AreEqual(clanLoaded.ClanId, member.ClanId);
-        Assert.IsEmpty(clanLoaded.PendingInvites);
-        Assert.AreEqual("peter#123", clanLoaded.FoundingFathers[1]);
+        ClassicAssert.AreEqual("peter#123", member.BattleTag);
+        ClassicAssert.IsNull(member.PendingInviteFromClan);
+        ClassicAssert.AreEqual(clanLoaded.ClanId, member.ClanId);
+        ClassicAssert.IsEmpty(clanLoaded.PendingInvites);
+        ClassicAssert.AreEqual("peter#123", clanLoaded.FoundingFathers[1]);
     }
 
     [Test]
@@ -226,9 +227,9 @@ public class ClanTests : IntegrationTestBase
 
         var clanLoaded = await _clanRepository.LoadClan(clan.ClanId);
 
-        Assert.AreEqual(clan.ClanName, clanNameExpected);
-        Assert.AreEqual(clan.ClanName, clanNameExpected);
-        Assert.AreNotEqual(clanLoaded.ClanId, ObjectId.Empty);
+        ClassicAssert.AreEqual(clan.ClanName, clanNameExpected);
+        ClassicAssert.AreEqual(clan.ClanName, clanNameExpected);
+        ClassicAssert.AreNotEqual(clanLoaded.ClanId, ObjectId.Empty);
     }
 
     [Test]
@@ -236,7 +237,7 @@ public class ClanTests : IntegrationTestBase
     {
         var clan = await CreateFoundedClanForTest();
 
-        Assert.ThrowsAsync<ValidationException>(async () => await _handler.KickPlayer(
+        await Assert.ThrowsAsync<ValidationException>(async () => await _handler.KickPlayer(
             "NotInClan#123",
             clan.ClanId,
             clan.ChiefTain));
@@ -247,7 +248,7 @@ public class ClanTests : IntegrationTestBase
     {
         var clan = await CreateFoundedClanForTest();
 
-        Assert.ThrowsAsync<ValidationException>(async () => await _handler.KickPlayer(
+        await Assert.ThrowsAsync<ValidationException>(async () => await _handler.KickPlayer(
             clan.Members[3],
             clan.ClanId,
             clan.Members[2]));
@@ -265,8 +266,8 @@ public class ClanTests : IntegrationTestBase
 
         var clanLoaded = await _clanRepository.LoadClan(clan.ClanId);
 
-        Assert.AreEqual(5, clanLoaded.Members.Count);
-        Assert.IsFalse(clanLoaded.Members.Contains(clan.Members[1]));
+        ClassicAssert.AreEqual(5, clanLoaded.Members.Count);
+        ClassicAssert.IsFalse(clanLoaded.Members.Contains(clan.Members[1]));
     }
 
     [Test]
@@ -274,7 +275,7 @@ public class ClanTests : IntegrationTestBase
     {
         var clan = await CreateFoundedClanForTest();
 
-        Assert.ThrowsAsync<ValidationException>(async () => await _handler.KickPlayer(
+        await Assert.ThrowsAsync<ValidationException>(async () => await _handler.KickPlayer(
             clan.ChiefTain,
             clan.ClanId,
             clan.ChiefTain));
@@ -297,8 +298,8 @@ public class ClanTests : IntegrationTestBase
 
         var clanLoaded = await _clanRepository.LoadClan(clan.ClanId);
 
-        Assert.AreEqual(0, clanLoaded.Shamans.Count);
-        Assert.IsFalse(clanLoaded.Shamans.Contains(clanLoaded.Members[1]));
+        ClassicAssert.AreEqual(0, clanLoaded.Shamans.Count);
+        ClassicAssert.IsFalse(clanLoaded.Shamans.Contains(clanLoaded.Members[1]));
     }
 
     [Test]
@@ -307,7 +308,7 @@ public class ClanTests : IntegrationTestBase
         var clanNameExpected = "Cool Shit";
         await _handler.CreateClan(clanNameExpected, "CS", "Peter#123");
 
-        Assert.ThrowsAsync<ValidationException>(async () =>
+        await Assert.ThrowsAsync<ValidationException>(async () =>
             await _handler.CreateClan(clanNameExpected, "CS", "Peter#123"));
     }
 
@@ -319,8 +320,8 @@ public class ClanTests : IntegrationTestBase
 
         var founder = await _clanRepository.LoadMemberShip("Peter#123");
 
-        Assert.AreEqual(founder.ClanId, clan.ClanId);
-        Assert.AreEqual(founder.BattleTag, "Peter#123");
+        ClassicAssert.AreEqual(founder.ClanId, clan.ClanId);
+        ClassicAssert.AreEqual(founder.BattleTag, "Peter#123");
     }
 
     [Test]
@@ -328,7 +329,7 @@ public class ClanTests : IntegrationTestBase
     {
         await _handler.CreateClan("Cool Shit", "CS", "Peter#123");
 
-        Assert.ThrowsAsync<ValidationException>(async () => await _handler.CreateClan("Cool Shit NEW", "CS", "Peter#123"));
+        await Assert.ThrowsAsync<ValidationException>(async () => await _handler.CreateClan("Cool Shit NEW", "CS", "Peter#123"));
     }
 
     [Test]
@@ -339,16 +340,16 @@ public class ClanTests : IntegrationTestBase
         await _handler.DeleteClan(clan.ClanId, clan.ChiefTain);
 
         var clanLoaded = await _clanRepository.LoadClan(clan.ClanId);
-        Assert.IsNull(clanLoaded);
+        ClassicAssert.IsNull(clanLoaded);
 
 
         var chieftain = await _clanRepository.LoadMemberShip(clan.ChiefTain);
-        Assert.IsNull(chieftain.ClanId);
+        ClassicAssert.IsNull(chieftain.ClanId);
 
         foreach (var clanMember in clan.Members)
         {
             var member = await _clanRepository.LoadMemberShip(clanMember);
-            Assert.IsNull(member.ClanId);
+            ClassicAssert.IsNull(member.ClanId);
         }
     }
 
@@ -363,8 +364,8 @@ public class ClanTests : IntegrationTestBase
 
         var clan2 = await _handler.CreateClan("Cool Shit", "CS", "Wolf#456");
 
-        Assert.AreEqual("CS", clan2.ClanId);
-        Assert.AreEqual("Wolf#456", clan2.ChiefTain);
+        ClassicAssert.AreEqual("CS", clan2.ClanId);
+        ClassicAssert.AreEqual("Wolf#456", clan2.ChiefTain);
     }
 
     [Test]
@@ -377,8 +378,8 @@ public class ClanTests : IntegrationTestBase
 
         var clan2 = await _handler.CreateClan("Cool Shit", "CS", "Wolf#456");
 
-        Assert.AreEqual("CS", clan2.ClanId);
-        Assert.AreEqual("Wolf#456", clan2.ChiefTain);
+        ClassicAssert.AreEqual("CS", clan2.ClanId);
+        ClassicAssert.AreEqual("Wolf#456", clan2.ChiefTain);
     }
 
     [Test]
@@ -394,15 +395,15 @@ public class ClanTests : IntegrationTestBase
 
         var member1 = await _clanRepository.LoadMemberShip("Wolf#456");
 
-        Assert.AreEqual(null, member1.ClanId);
-        Assert.AreEqual("CS", member1.PendingInviteFromClan);
+        ClassicAssert.AreEqual(null, member1.ClanId);
+        ClassicAssert.AreEqual("CS", member1.PendingInviteFromClan);
 
         await _handler.AcceptInvite("Wolf#456", "CS");
 
         var member = await _clanRepository.LoadMemberShip("Wolf#456");
 
-        Assert.AreEqual("CS", member.ClanId);
-        Assert.AreEqual(null, member.PendingInviteFromClan);
+        ClassicAssert.AreEqual("CS", member.ClanId);
+        ClassicAssert.AreEqual(null, member.PendingInviteFromClan);
     }
 
     [Test]
@@ -418,15 +419,15 @@ public class ClanTests : IntegrationTestBase
 
         var member1 = await _clanRepository.LoadMemberShip("Wolf#456");
 
-        Assert.AreEqual(null, member1.ClanId);
-        Assert.AreEqual("CS", member1.PendingInviteFromClan);
+        ClassicAssert.AreEqual(null, member1.ClanId);
+        ClassicAssert.AreEqual("CS", member1.PendingInviteFromClan);
 
         await _handler.AcceptInvite("Wolf#456", "CS");
 
         var member = await _clanRepository.LoadMemberShip("Wolf#456");
 
-        Assert.AreEqual("CS", member.ClanId);
-        Assert.AreEqual(null, member.PendingInviteFromClan);
+        ClassicAssert.AreEqual("CS", member.ClanId);
+        ClassicAssert.AreEqual(null, member.PendingInviteFromClan);
     }
 
     [Test]
@@ -436,21 +437,21 @@ public class ClanTests : IntegrationTestBase
         await CreateFoundedClanForTest("CD1", "CD", "Wolf#456");
 
         await _handler.InviteToClan("Merlin#123", "AB", "Crank#123");
-        var exception = Assert.ThrowsAsync<ValidationException>(async () =>
+        var exception = await Assert.ThrowsAsync<ValidationException>(async () =>
             await _handler.InviteToClan(
                 "Merlin#123",
                 "CD",
                 "Wolf#456"));
 
-        Assert.AreEqual("Player already invited to different clan", exception.Message);
+        ClassicAssert.AreEqual("Player already invited to different clan", exception.Message);
 
         var loadMemberShip = await _clanRepository.LoadMemberShip("Merlin#123");
         var clanWithMember = await _clanRepository.LoadClan("AB");
         var clanNotWithMember = await _clanRepository.LoadClan("CD");
 
-        Assert.AreEqual("AB", loadMemberShip.PendingInviteFromClan);
-        Assert.AreEqual("Merlin#123", clanWithMember.PendingInvites.Single());
-        Assert.AreEqual(0, clanNotWithMember.PendingInvites.Count);
+        ClassicAssert.AreEqual("AB", loadMemberShip.PendingInviteFromClan);
+        ClassicAssert.AreEqual("Merlin#123", clanWithMember.PendingInvites.Single());
+        ClassicAssert.AreEqual(0, clanNotWithMember.PendingInvites.Count);
     }
 
     [Test]
@@ -461,21 +462,21 @@ public class ClanTests : IntegrationTestBase
 
         await _handler.InviteToClan("Merlin#123", "AB", "Crank#123");
         await _handler.AcceptInvite("Merlin#123", "AB");
-        var exception = Assert.ThrowsAsync<ValidationException>(async () =>
+        var exception = await Assert.ThrowsAsync<ValidationException>(async () =>
             await _handler.InviteToClan(
                 "Merlin#123",
                 "CD",
                 "Wolf#456"));
 
-        Assert.AreEqual("Player already part of a different clan", exception.Message);
+        ClassicAssert.AreEqual("Player already part of a different clan", exception.Message);
 
         var loadMemberShip = await _clanRepository.LoadMemberShip("Merlin#123");
         var clanWithMember = await _clanRepository.LoadClan("AB");
         var clanNotWithMember = await _clanRepository.LoadClan("CD");
 
-        Assert.IsNull(loadMemberShip.PendingInviteFromClan);
-        Assert.AreEqual(0, clanWithMember.PendingInvites.Count);
-        Assert.AreEqual(0, clanNotWithMember.PendingInvites.Count);
+        ClassicAssert.IsNull(loadMemberShip.PendingInviteFromClan);
+        ClassicAssert.AreEqual(0, clanWithMember.PendingInvites.Count);
+        ClassicAssert.AreEqual(0, clanNotWithMember.PendingInvites.Count);
     }
 
     [Test]
@@ -509,10 +510,10 @@ public class ClanTests : IntegrationTestBase
 
         var clanLoaded = await _handler.LoadClan(clan.ClanId);
 
-        Assert.AreEqual(1, clanLoaded.Ranks.First().League);
-        Assert.AreEqual(2, clanLoaded.Ranks.First().LeagueOrder);
-        Assert.AreEqual("Wood", clanLoaded.Ranks.First().LeagueName);
-        Assert.AreEqual(5, clanLoaded.Ranks.First().LeagueDivision);
+        ClassicAssert.AreEqual(1, clanLoaded.Ranks.First().League);
+        ClassicAssert.AreEqual(2, clanLoaded.Ranks.First().LeagueOrder);
+        ClassicAssert.AreEqual("Wood", clanLoaded.Ranks.First().LeagueName);
+        ClassicAssert.AreEqual(5, clanLoaded.Ranks.First().LeagueDivision);
     }
     [Test]
     public async Task LeaveClanAsShaman()
@@ -525,12 +526,12 @@ public class ClanTests : IntegrationTestBase
 
         var clanLoaded = await _clanRepository.LoadClan("CS");
 
-        Assert.AreEqual("Wolf#456", clanLoaded.Shamans.Single());
+        ClassicAssert.AreEqual("Wolf#456", clanLoaded.Shamans.Single());
         var clan = await _handler.LeaveClan("CS", "Wolf#456");
         var result = clan.Shamans.Contains("Wolf#456");
-        Assert.IsFalse(result);
+        ClassicAssert.IsFalse(result);
         result = clan.Members.Contains("Wolf#456");
-        Assert.IsFalse(result);
+        ClassicAssert.IsFalse(result);
     }
 
     private async Task<Clan> CreateFoundedClanForTest(string clanName = "Cool Stuff", string clanId = "CS", string warchief = "Peter#123")

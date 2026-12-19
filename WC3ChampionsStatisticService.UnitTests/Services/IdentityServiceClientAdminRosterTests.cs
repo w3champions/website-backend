@@ -7,6 +7,7 @@ using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using W3C.Domain;
 using W3ChampionsStatisticService.Services;
 using WC3ChampionsStatisticService.Tests.Admin;
@@ -58,10 +59,10 @@ public class IdentityServiceClientAdminRosterTests
         var result = await client.GetAdminBattleTags();
 
         var request = handler.Requests.Single();
-        Assert.AreEqual(HttpMethod.Get, request.Method);
-        Assert.AreEqual("/api/permissions/admin-battletags", request.RequestUri.AbsolutePath);
-        Assert.AreEqual("id-secret", request.Headers.GetValues(SecretHeader).Single());
-        Assert.IsNull(request.Headers.Authorization);
+        ClassicAssert.AreEqual(HttpMethod.Get, request.Method);
+        ClassicAssert.AreEqual("/api/permissions/admin-battletags", request.RequestUri.AbsolutePath);
+        ClassicAssert.AreEqual("id-secret", request.Headers.GetValues(SecretHeader).Single());
+        ClassicAssert.IsNull(request.Headers.Authorization);
         CollectionAssert.AreEqual(new[] { "Admin#1", "Mod#2" }, result);
     }
 
@@ -75,28 +76,28 @@ public class IdentityServiceClientAdminRosterTests
 
         await client.GetAdminBattleTags();
 
-        Assert.IsFalse(handler.Requests.Single().Headers.Contains(SecretHeader));
-        Assert.IsFalse(IdentificationInternalSecretProvider.IsConfigured);
+        ClassicAssert.IsFalse(handler.Requests.Single().Headers.Contains(SecretHeader));
+        ClassicAssert.IsFalse(IdentificationInternalSecretProvider.IsConfigured);
     }
 
     [TestCase(HttpStatusCode.Unauthorized)]
     [TestCase(HttpStatusCode.InternalServerError)]
-    public void GetAdminBattleTags_NonOk_ThrowsHttpRequestException(HttpStatusCode status)
+    public async Task GetAdminBattleTags_NonOk_ThrowsHttpRequestException(HttpStatusCode status)
     {
         var (client, _, _) = Create("", status);
 
-        var ex = Assert.ThrowsAsync<HttpRequestException>(() => client.GetAdminBattleTags());
+        var ex = await Assert.ThrowsAsync<HttpRequestException>(() => client.GetAdminBattleTags());
 
-        Assert.AreEqual(status, ex.StatusCode);
+        ClassicAssert.AreEqual(status, ex.StatusCode);
     }
 
     [TestCase("{}")]
     [TestCase("{\"battleTags\":null}")]
-    public void GetAdminBattleTags_MissingBattleTags_ThrowsInvalidDataException(string body)
+    public async Task GetAdminBattleTags_MissingBattleTags_ThrowsInvalidDataException(string body)
     {
         var (client, _, _) = Create(body);
 
-        Assert.ThrowsAsync<InvalidDataException>(() => client.GetAdminBattleTags());
+        await Assert.ThrowsAsync<InvalidDataException>(() => client.GetAdminBattleTags());
     }
 
     [Test]

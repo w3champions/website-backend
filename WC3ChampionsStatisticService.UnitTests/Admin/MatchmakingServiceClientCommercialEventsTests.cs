@@ -172,11 +172,11 @@ public class MatchmakingServiceClientCommercialEventsTests
     }
 
     [Test]
-    public void ClientErrorsThrowPassthroughWithTheVerbatimBody()
+    public async Task ClientErrorsThrowPassthroughWithTheVerbatimBody()
     {
         var handler = new StubMatchmakingHandler(HttpStatusCode.Conflict, CommercialEventsTestJson.AllocationInUseError);
 
-        var ex = Assert.ThrowsAsync<MatchmakingPassthroughException>(async () =>
+        var ex = await Assert.ThrowsAsync<MatchmakingPassthroughException>(async () =>
             await CreateClient(handler).DeleteCommercialEventAllocation("alloc-1", "Admin#1"));
 
         Assert.That(ex!.StatusCode, Is.EqualTo(HttpStatusCode.Conflict));
@@ -184,22 +184,22 @@ public class MatchmakingServiceClientCommercialEventsTests
     }
 
     [Test]
-    public void ServerErrorsThrowPassthroughWithTheStatus()
+    public async Task ServerErrorsThrowPassthroughWithTheStatus()
     {
         var handler = new StubMatchmakingHandler(HttpStatusCode.InternalServerError, "{\"error\":\"connect ECONNREFUSED mongo-internal:27017\"}");
 
-        var ex = Assert.ThrowsAsync<MatchmakingPassthroughException>(async () =>
+        var ex = await Assert.ThrowsAsync<MatchmakingPassthroughException>(async () =>
             await CreateClient(handler).GetCommercialEventAllocations());
 
         Assert.That(ex!.StatusCode, Is.EqualTo(HttpStatusCode.InternalServerError));
     }
 
     [Test]
-    public void UnreachableMatchmakingThrowsBadGatewayPassthrough()
+    public async Task UnreachableMatchmakingThrowsBadGatewayPassthrough()
     {
         var handler = new ThrowingMatchmakingHandler(new HttpRequestException("Connection refused (matchmaking-service:3000)"));
 
-        var ex = Assert.ThrowsAsync<MatchmakingPassthroughException>(async () =>
+        var ex = await Assert.ThrowsAsync<MatchmakingPassthroughException>(async () =>
             await CreateClient(handler).GetCommercialEventAllocations());
 
         Assert.That(ex!.StatusCode, Is.EqualTo(HttpStatusCode.BadGateway));
@@ -208,11 +208,11 @@ public class MatchmakingServiceClientCommercialEventsTests
     }
 
     [Test]
-    public void TimedOutMatchmakingThrowsGatewayTimeoutPassthrough()
+    public async Task TimedOutMatchmakingThrowsGatewayTimeoutPassthrough()
     {
         var handler = new ThrowingMatchmakingHandler(new TaskCanceledException("The request was canceled due to the configured HttpClient.Timeout."));
 
-        var ex = Assert.ThrowsAsync<MatchmakingPassthroughException>(async () =>
+        var ex = await Assert.ThrowsAsync<MatchmakingPassthroughException>(async () =>
             await CreateClient(handler).GetCommercialEventAllocations());
 
         Assert.That(ex!.StatusCode, Is.EqualTo(HttpStatusCode.GatewayTimeout));
@@ -221,11 +221,11 @@ public class MatchmakingServiceClientCommercialEventsTests
     }
 
     [Test]
-    public void PlainOperationCanceledExceptionAlsoThrowsGatewayTimeoutPassthrough()
+    public async Task PlainOperationCanceledExceptionAlsoThrowsGatewayTimeoutPassthrough()
     {
         var handler = new ThrowingMatchmakingHandler(new OperationCanceledException("timeout"));
 
-        var ex = Assert.ThrowsAsync<MatchmakingPassthroughException>(async () =>
+        var ex = await Assert.ThrowsAsync<MatchmakingPassthroughException>(async () =>
             await CreateClient(handler).GetCommercialEventAllocations());
 
         Assert.That(ex!.StatusCode, Is.EqualTo(HttpStatusCode.GatewayTimeout));
@@ -234,9 +234,9 @@ public class MatchmakingServiceClientCommercialEventsTests
 
     [TestCase("")]
     [TestCase("null")]
-    public void ObjectEndpointRejectsEmptyOrNullSuccessBodyWithBadGateway(string body)
+    public async Task ObjectEndpointRejectsEmptyOrNullSuccessBodyWithBadGateway(string body)
     {
-        var ex = Assert.ThrowsAsync<MatchmakingPassthroughException>(async () =>
+        var ex = await Assert.ThrowsAsync<MatchmakingPassthroughException>(async () =>
             await CreateClient(new StubMatchmakingHandler(HttpStatusCode.OK, body)).GetCommercialEvent("e1"));
 
         Assert.That(ex!.StatusCode, Is.EqualTo(HttpStatusCode.BadGateway));
@@ -245,9 +245,9 @@ public class MatchmakingServiceClientCommercialEventsTests
 
     [TestCase("{}")]
     [TestCase("""{"eventId":"e1","name":"Cup"}""")]
-    public void ObjectEndpointRejectsBodyMissingRequiredFieldsWithBadGateway(string body)
+    public async Task ObjectEndpointRejectsBodyMissingRequiredFieldsWithBadGateway(string body)
     {
-        var ex = Assert.ThrowsAsync<MatchmakingPassthroughException>(async () =>
+        var ex = await Assert.ThrowsAsync<MatchmakingPassthroughException>(async () =>
             await CreateClient(new StubMatchmakingHandler(HttpStatusCode.OK, body)).GetCommercialEvent("e1"));
 
         Assert.That(ex!.StatusCode, Is.EqualTo(HttpStatusCode.BadGateway));
@@ -256,9 +256,9 @@ public class MatchmakingServiceClientCommercialEventsTests
     }
 
     [Test]
-    public void ListEndpointRejectsItemMissingRequiredFieldsWithBadGateway()
+    public async Task ListEndpointRejectsItemMissingRequiredFieldsWithBadGateway()
     {
-        var ex = Assert.ThrowsAsync<MatchmakingPassthroughException>(async () =>
+        var ex = await Assert.ThrowsAsync<MatchmakingPassthroughException>(async () =>
             await CreateClient(new StubMatchmakingHandler(HttpStatusCode.OK, "[{}]")).GetCommercialEvents(null, null, null, null));
 
         Assert.That(ex!.StatusCode, Is.EqualTo(HttpStatusCode.BadGateway));
@@ -268,42 +268,42 @@ public class MatchmakingServiceClientCommercialEventsTests
     [TestCase("""[{"battleTag":"a#1","organizerOf":[],"delegateOf":[{"eventName":"Cup"}],"hostOf":[]}]""")]
     [TestCase("""[{"battleTag":"a#1","organizerOf":[],"delegateOf":[],"hostOf":[{}]}]""")]
     [TestCase("""[{"organizerOf":[],"delegateOf":[],"hostOf":[]}]""")]
-    public void RoleHintsRejectIncompleteNestedAndTopLevelFieldsWithBadGateway(string body)
+    public async Task RoleHintsRejectIncompleteNestedAndTopLevelFieldsWithBadGateway(string body)
     {
-        var ex = Assert.ThrowsAsync<MatchmakingPassthroughException>(async () =>
+        var ex = await Assert.ThrowsAsync<MatchmakingPassthroughException>(async () =>
             await CreateClient(new StubMatchmakingHandler(HttpStatusCode.OK, body)).GetCommercialEventRoleHints(["a#1"]));
 
         Assert.That(ex!.StatusCode, Is.EqualTo(HttpStatusCode.BadGateway));
     }
 
     [Test]
-    public void GamesPageRejectsGameMissingLobbyNameWithBadGateway()
+    public async Task GamesPageRejectsGameMissingLobbyNameWithBadGateway()
     {
         var body = CommercialEventsTestJson.GamesPage.Replace("\"lobbyName\":\"Showmatch 1\",", "");
 
-        var ex = Assert.ThrowsAsync<MatchmakingPassthroughException>(async () =>
+        var ex = await Assert.ThrowsAsync<MatchmakingPassthroughException>(async () =>
             await CreateClient(new StubMatchmakingHandler(HttpStatusCode.OK, body)).GetCommercialEventGames("e1", null, null));
 
         Assert.That(ex!.StatusCode, Is.EqualTo(HttpStatusCode.BadGateway));
     }
 
     [Test]
-    public void AuditRejectsEntryMissingDetailsWithBadGateway()
+    public async Task AuditRejectsEntryMissingDetailsWithBadGateway()
     {
         const string body = """[{"id":"x","at":"2026-10-01T00:00:00.000Z","actor":"a#1","actorRole":"admin","action":"event-closed"}]""";
 
-        var ex = Assert.ThrowsAsync<MatchmakingPassthroughException>(async () =>
+        var ex = await Assert.ThrowsAsync<MatchmakingPassthroughException>(async () =>
             await CreateClient(new StubMatchmakingHandler(HttpStatusCode.OK, body)).GetCommercialEventAudit(null, null));
 
         Assert.That(ex!.StatusCode, Is.EqualTo(HttpStatusCode.BadGateway));
     }
 
     [Test]
-    public void AllocationRejectsBodyMissingNullableCurrentPeriodKeyWithBadGateway()
+    public async Task AllocationRejectsBodyMissingNullableCurrentPeriodKeyWithBadGateway()
     {
         var body = CommercialEventsTestJson.Allocation.Replace("\"currentPeriod\"", "\"currentPeriodRenamed\"");
 
-        var ex = Assert.ThrowsAsync<MatchmakingPassthroughException>(async () =>
+        var ex = await Assert.ThrowsAsync<MatchmakingPassthroughException>(async () =>
             await CreateClient(new StubMatchmakingHandler(HttpStatusCode.OK, body)).CreateCommercialEventAllocation(new CommercialEventAllocationRequest(), "Admin#1"));
 
         Assert.That(ex!.StatusCode, Is.EqualTo(HttpStatusCode.BadGateway));
@@ -336,11 +336,11 @@ public class MatchmakingServiceClientCommercialEventsTests
     }
 
     [Test]
-    public void SuccessBodyThatDoesNotMatchTheDtoThrowsBadGatewayPassthrough()
+    public async Task SuccessBodyThatDoesNotMatchTheDtoThrowsBadGatewayPassthrough()
     {
         var handler = new StubMatchmakingHandler(HttpStatusCode.OK, """{"unexpected":"object instead of array"}""");
 
-        var ex = Assert.ThrowsAsync<MatchmakingPassthroughException>(async () =>
+        var ex = await Assert.ThrowsAsync<MatchmakingPassthroughException>(async () =>
             await CreateClient(handler).GetCommercialEventAllocations());
 
         Assert.That(ex!.StatusCode, Is.EqualTo(HttpStatusCode.BadGateway));

@@ -9,6 +9,7 @@ using System.Threading.Tasks;
 using Moq;
 using Moq.Protected;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using W3C.Domain.UpdateService;
 
 namespace WC3ChampionsStatisticService.Tests.Replay;
@@ -44,12 +45,12 @@ public class ReplayServiceClientTests
 
     private static void AssertSecretInHeaderAndNotInUrl(Uri uri, string[] secretHeader, string expectedPath)
     {
-        Assert.AreEqual(expectedPath, uri.AbsolutePath);
-        Assert.AreEqual(string.Empty, uri.Query);
-        Assert.IsFalse(uri.ToString().Contains("secret", StringComparison.OrdinalIgnoreCase));
-        Assert.AreEqual(1, secretHeader.Length, "x-admin-secret header is missing");
-        Assert.AreEqual(ConfiguredSecret, secretHeader[0]);
-        Assert.IsFalse(uri.ToString().Contains(secretHeader[0]));
+        ClassicAssert.AreEqual(expectedPath, uri.AbsolutePath);
+        ClassicAssert.AreEqual(string.Empty, uri.Query);
+        ClassicAssert.IsFalse(uri.ToString().Contains("secret", StringComparison.OrdinalIgnoreCase));
+        ClassicAssert.AreEqual(1, secretHeader.Length, "x-admin-secret header is missing");
+        ClassicAssert.AreEqual(ConfiguredSecret, secretHeader[0]);
+        ClassicAssert.IsFalse(uri.ToString().Contains(secretHeader[0]));
     }
 
     [Test]
@@ -67,22 +68,22 @@ public class ReplayServiceClientTests
     }
 
     [Test]
-    public void GenerateReplay_NonSuccessStatus_ThrowsHttpRequestException()
+    public async Task GenerateReplay_NonSuccessStatus_ThrowsHttpRequestException()
     {
         var (client, _, _) = CreateCapturingClient(HttpStatusCode.NotFound, []);
 
-        var ex = Assert.ThrowsAsync<HttpRequestException>(async () => await client.GenerateReplay(42));
-        Assert.AreEqual(HttpStatusCode.NotFound, ex.StatusCode);
+        var ex = await Assert.ThrowsAsync<HttpRequestException>(async () => await client.GenerateReplay(42));
+        ClassicAssert.AreEqual(HttpStatusCode.NotFound, ex.StatusCode);
     }
 
     [TestCase(HttpStatusCode.NotFound)]
     [TestCase(HttpStatusCode.Gone)]
-    public void GenerateReplay_AbsentOrArchivedReplay_PropagatesUpstreamStatus(HttpStatusCode status)
+    public async Task GenerateReplay_AbsentOrArchivedReplay_PropagatesUpstreamStatus(HttpStatusCode status)
     {
         var (client, _, _) = CreateCapturingClient(status, []);
 
-        var ex = Assert.ThrowsAsync<HttpRequestException>(async () => await client.GenerateReplay(42));
-        Assert.AreEqual(status, ex.StatusCode);
+        var ex = await Assert.ThrowsAsync<HttpRequestException>(async () => await client.GenerateReplay(42));
+        ClassicAssert.AreEqual(status, ex.StatusCode);
     }
 
     [TestCase(HttpStatusCode.Unauthorized)]
@@ -91,12 +92,12 @@ public class ReplayServiceClientTests
     [TestCase(HttpStatusCode.TooManyRequests)]
     [TestCase(HttpStatusCode.InternalServerError)]
     [TestCase(HttpStatusCode.ServiceUnavailable)]
-    public void GenerateReplay_OtherUpstreamFailure_ThrowsBadGatewayKeepingUpstreamStatusInMessage(HttpStatusCode status)
+    public async Task GenerateReplay_OtherUpstreamFailure_ThrowsBadGatewayKeepingUpstreamStatusInMessage(HttpStatusCode status)
     {
         var (client, _, _) = CreateCapturingClient(status, "secret-upstream-body"u8.ToArray());
 
-        var ex = Assert.ThrowsAsync<HttpRequestException>(async () => await client.GenerateReplay(42));
-        Assert.AreEqual(HttpStatusCode.BadGateway, ex.StatusCode);
+        var ex = await Assert.ThrowsAsync<HttpRequestException>(async () => await client.GenerateReplay(42));
+        ClassicAssert.AreEqual(HttpStatusCode.BadGateway, ex.StatusCode);
         StringAssert.Contains($"{(int)status}", ex.Message);
         StringAssert.DoesNotContain("secret-upstream-body", ex.Message);
     }
@@ -110,7 +111,7 @@ public class ReplayServiceClientTests
         var result = await client.GetChatLogs(42);
 
         AssertSecretInHeaderAndNotInUrl(uris.Single(), secretHeaders.Single(), "/chats/42");
-        Assert.IsNotNull(result);
+        ClassicAssert.IsNotNull(result);
     }
 
     [Test]
@@ -121,19 +122,19 @@ public class ReplayServiceClientTests
 
         var result = await client.GetChatLogs(42);
 
-        Assert.IsNotNull(result);
-        Assert.IsEmpty(result.Messages);
+        ClassicAssert.IsNotNull(result);
+        ClassicAssert.IsEmpty(result.Messages);
     }
 
     [TestCase(HttpStatusCode.NotFound)]
     [TestCase(HttpStatusCode.Gone)]
-    public void GetChatLogs_AbsentOrArchivedReplay_ThrowsWithUpstreamStatus(HttpStatusCode status)
+    public async Task GetChatLogs_AbsentOrArchivedReplay_ThrowsWithUpstreamStatus(HttpStatusCode status)
     {
         var body = "{\"message\":\"replay not found\"}"u8.ToArray();
         var (client, _, _) = CreateCapturingClient(status, body);
 
-        var ex = Assert.ThrowsAsync<HttpRequestException>(async () => await client.GetChatLogs(42));
-        Assert.AreEqual(status, ex.StatusCode);
+        var ex = await Assert.ThrowsAsync<HttpRequestException>(async () => await client.GetChatLogs(42));
+        ClassicAssert.AreEqual(status, ex.StatusCode);
     }
 
     [TestCase(HttpStatusCode.Unauthorized)]
@@ -142,12 +143,12 @@ public class ReplayServiceClientTests
     [TestCase(HttpStatusCode.TooManyRequests)]
     [TestCase(HttpStatusCode.InternalServerError)]
     [TestCase(HttpStatusCode.ServiceUnavailable)]
-    public void GetChatLogs_OtherUpstreamFailure_ThrowsBadGatewayKeepingUpstreamStatusInMessage(HttpStatusCode status)
+    public async Task GetChatLogs_OtherUpstreamFailure_ThrowsBadGatewayKeepingUpstreamStatusInMessage(HttpStatusCode status)
     {
         var (client, _, _) = CreateCapturingClient(status, "secret-upstream-body"u8.ToArray());
 
-        var ex = Assert.ThrowsAsync<HttpRequestException>(async () => await client.GetChatLogs(42));
-        Assert.AreEqual(HttpStatusCode.BadGateway, ex.StatusCode);
+        var ex = await Assert.ThrowsAsync<HttpRequestException>(async () => await client.GetChatLogs(42));
+        ClassicAssert.AreEqual(HttpStatusCode.BadGateway, ex.StatusCode);
         StringAssert.Contains($"{(int)status}", ex.Message);
         StringAssert.DoesNotContain("secret-upstream-body", ex.Message);
     }

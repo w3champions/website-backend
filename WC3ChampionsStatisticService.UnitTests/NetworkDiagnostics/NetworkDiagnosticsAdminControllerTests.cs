@@ -13,6 +13,7 @@ using MongoDB.Bson;
 using MongoDB.Driver;
 using Moq;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using W3C.Contracts.Admin.Permission;
 using W3C.Domain.Tracing;
 using W3ChampionsStatisticService.NetworkDiagnostics;
@@ -67,14 +68,14 @@ public class NetworkDiagnosticsAdminControllerTests
 
         var result = (ObjectResult)await _controller.CreateRun("Admin#1");
 
-        Assert.AreEqual(201, result.StatusCode);
-        Assert.AreEqual("""{"id":"r1"}""", Json(result));
-        Assert.AreEqual(AudienceKind.SampleCount, seen.Audience.Kind);
-        Assert.AreEqual(5, seen.Audience.Count);
-        Assert.AreEqual(new[] { 12 }, seen.Targets.FloNodeIds);
-        Assert.AreEqual("10.0.0.5", seen.Targets.CustomTargets.Single().Ip);
-        Assert.AreEqual(new[] { "IcmpMtr" }, seen.Methods);
-        Assert.AreEqual(90, seen.WindowSeconds);
+        ClassicAssert.AreEqual(201, result.StatusCode);
+        ClassicAssert.AreEqual("""{"id":"r1"}""", Json(result));
+        ClassicAssert.AreEqual(AudienceKind.SampleCount, seen.Audience.Kind);
+        ClassicAssert.AreEqual(5, seen.Audience.Count);
+        ClassicAssert.AreEqual(new[] { 12 }, seen.Targets.FloNodeIds);
+        ClassicAssert.AreEqual("10.0.0.5", seen.Targets.CustomTargets.Single().Ip);
+        ClassicAssert.AreEqual(new[] { "IcmpMtr" }, seen.Methods);
+        ClassicAssert.AreEqual(90, seen.WindowSeconds);
     }
 
     // No [ApiController] and no [FromBody]: the content type never decides whether the body is read (no 415, no 500).
@@ -85,7 +86,7 @@ public class NetworkDiagnosticsAdminControllerTests
         _service.Setup(s => s.CreateRunAsync(It.Is<CreateRunRequest>(r => r.WindowSeconds == 90), "Admin#1")).ReturnsAsync(NetDiagResult.Created(new { }));
         Body(ValidBody, contentType);
 
-        Assert.AreEqual(201, ((ObjectResult)await _controller.CreateRun("Admin#1")).StatusCode);
+        ClassicAssert.AreEqual(201, ((ObjectResult)await _controller.CreateRun("Admin#1")).StatusCode);
     }
 
     [TestCase("{")]
@@ -104,8 +105,8 @@ public class NetworkDiagnosticsAdminControllerTests
 
         var result = (ObjectResult)await _controller.CreateRun("Admin#1");
 
-        Assert.AreEqual(400, result.StatusCode);
-        Assert.AreEqual("""{"error":"invalid_json"}""", Json(result));
+        ClassicAssert.AreEqual(400, result.StatusCode);
+        ClassicAssert.AreEqual("""{"error":"invalid_json"}""", Json(result));
     }
 
     [Test]
@@ -114,7 +115,7 @@ public class NetworkDiagnosticsAdminControllerTests
         // {"methods":["<0xFF>"]}
         Body(new MemoryStream([.. Encoding.ASCII.GetBytes("{\"methods\":[\""), 0xFF, .. Encoding.ASCII.GetBytes("\"]}")]));
 
-        Assert.AreEqual("""{"error":"invalid_json"}""", Json(await _controller.CreateRun("Admin#1")));
+        ClassicAssert.AreEqual("""{"error":"invalid_json"}""", Json(await _controller.CreateRun("Admin#1")));
     }
 
     // An absent body and a JSON null reach the service as null; its validator answers 400 "body is required".
@@ -127,8 +128,8 @@ public class NetworkDiagnosticsAdminControllerTests
 
         var result = (ObjectResult)await _controller.CreateRun("Admin#1");
 
-        Assert.AreEqual(400, result.StatusCode);
-        Assert.AreEqual("""{"error":"body is required"}""", Json(result));
+        ClassicAssert.AreEqual(400, result.StatusCode);
+        ClassicAssert.AreEqual("""{"error":"body is required"}""", Json(result));
     }
 
     [Test]
@@ -138,7 +139,7 @@ public class NetworkDiagnosticsAdminControllerTests
         var padding = new string(' ', AdminRequests.MaxBodyBytes - ValidBody.Length);
         Body(ValidBody + padding);
 
-        Assert.AreEqual(201, ((ObjectResult)await _controller.CreateRun("Admin#1")).StatusCode);
+        ClassicAssert.AreEqual(201, ((ObjectResult)await _controller.CreateRun("Admin#1")).StatusCode);
     }
 
     [Test]
@@ -149,8 +150,8 @@ public class NetworkDiagnosticsAdminControllerTests
 
         var result = (ObjectResult)await _controller.CreateRun("Admin#1");
 
-        Assert.AreEqual(400, result.StatusCode);
-        Assert.AreEqual("""{"error":"payload_too_large"}""", Json(result));
+        ClassicAssert.AreEqual(400, result.StatusCode);
+        ClassicAssert.AreEqual("""{"error":"payload_too_large"}""", Json(result));
         Assert.That(body.BytesRead, Is.LessThanOrEqualTo(AdminRequests.MaxBodyBytes + 1));
     }
 
@@ -161,8 +162,8 @@ public class NetworkDiagnosticsAdminControllerTests
         Body(body);
         _controller.Request.ContentLength = AdminRequests.MaxBodyBytes + 1;
 
-        Assert.AreEqual("""{"error":"payload_too_large"}""", Json(await _controller.CreateRun("Admin#1")));
-        Assert.AreEqual(0, body.BytesRead);
+        ClassicAssert.AreEqual("""{"error":"payload_too_large"}""", Json(await _controller.CreateRun("Admin#1")));
+        ClassicAssert.AreEqual(0, body.BytesRead);
     }
 
     // P8: a query value that does not bind (page=abc, from=yesterday) must not silently run with the default.
@@ -189,8 +190,8 @@ public class NetworkDiagnosticsAdminControllerTests
 
         foreach (var result in results)
         {
-            Assert.AreEqual(400, ((ObjectResult)result).StatusCode);
-            Assert.AreEqual(expected, Json(result));
+            ClassicAssert.AreEqual(400, ((ObjectResult)result).StatusCode);
+            ClassicAssert.AreEqual(expected, Json(result));
         }
     }
 
@@ -200,13 +201,13 @@ public class NetworkDiagnosticsAdminControllerTests
         // A bound value that carries no error is not a failure, whatever its validation state.
         var state = new ModelStateDictionary();
         state.SetModelValue("createdBy", "Admin#1", "Admin#1");
-        Assert.IsNull(AdminRequests.InvalidQuery(state));
+        ClassicAssert.IsNull(AdminRequests.InvalidQuery(state));
 
         state.AddModelError("to", "bad");
         state.AddModelError("from", "bad");
         state.AddModelError(new string('x', 500), "bad");
 
-        Assert.AreEqual("""{"error":"invalid query parameter: from"}""",
+        ClassicAssert.AreEqual("""{"error":"invalid query parameter: from"}""",
             JsonSerializer.Serialize(AdminRequests.InvalidQuery(state).Body, new JsonSerializerOptions(JsonSerializerDefaults.Web)));
 
         var longOnly = new ModelStateDictionary();
@@ -229,11 +230,11 @@ public class NetworkDiagnosticsAdminControllerTests
 
         var result = (ObjectResult)await _controller.ListRuns("Other#2", unspecified, local, 3, 50);
 
-        Assert.AreEqual(200, result.StatusCode);
-        Assert.AreEqual(utc, seenFrom);
-        Assert.AreEqual(DateTimeKind.Utc, seenFrom!.Value.Kind, "a value without offset is taken as UTC, whatever the server's time zone");
-        Assert.AreEqual(utc, seenTo);
-        Assert.AreEqual(DateTimeKind.Utc, seenTo!.Value.Kind);
+        ClassicAssert.AreEqual(200, result.StatusCode);
+        ClassicAssert.AreEqual(utc, seenFrom);
+        ClassicAssert.AreEqual(DateTimeKind.Utc, seenFrom!.Value.Kind, "a value without offset is taken as UTC, whatever the server's time zone");
+        ClassicAssert.AreEqual(utc, seenTo);
+        ClassicAssert.AreEqual(DateTimeKind.Utc, seenTo!.Value.Kind);
     }
 
     [Test]
@@ -241,7 +242,7 @@ public class NetworkDiagnosticsAdminControllerTests
     {
         _service.Setup(s => s.ListRunsAsync(null, null, null, 0, 25)).ReturnsAsync(NetDiagResult.Ok(new PageDto<RunDto>([], 0)));
 
-        Assert.AreEqual(200, ((ObjectResult)await _controller.ListRuns(null, null, null)).StatusCode);
+        ClassicAssert.AreEqual(200, ((ObjectResult)await _controller.ListRuns(null, null, null)).StatusCode);
     }
 
     [Test]
@@ -252,8 +253,8 @@ public class NetworkDiagnosticsAdminControllerTests
 
         var result = (ObjectResult)await _controller.ListMeasurements(filter, 3, 50);
 
-        Assert.AreEqual((200, """{"items":[],"total":7}"""), (result.StatusCode, Json(result)));
-        Assert.IsFalse(_controller.Response.Headers.ContainsKey("X-NetDiag-Truncated"));
+        ClassicAssert.AreEqual((200, """{"items":[],"total":7}"""), (result.StatusCode, Json(result)));
+        ClassicAssert.IsFalse(_controller.Response.Headers.ContainsKey("X-NetDiag-Truncated"));
     }
 
     private static readonly MongoDB.Driver.Core.Connections.ConnectionId Connection =
@@ -287,16 +288,16 @@ public class NetworkDiagnosticsAdminControllerTests
 
         foreach (var result in results)
         {
-            Assert.AreEqual((503, """{"error":"query_timeout"}"""), (((ObjectResult)result).StatusCode, Json(result)));
+            ClassicAssert.AreEqual((503, """{"error":"query_timeout"}"""), (((ObjectResult)result).StatusCode, Json(result)));
         }
-        Assert.IsFalse(_controller.Response.Headers.ContainsKey("X-NetDiag-Truncated"));
+        ClassicAssert.IsFalse(_controller.Response.Headers.ContainsKey("X-NetDiag-Truncated"));
 
         // One warning per timed-out request names the action, so a slow query shows up in the log. It carries neither
         // filter values nor a BattleTag, and not the driver's message (which can quote the command).
         var warnings = _log.AllText.Split('\n');
         string[] actions = ["ListMeasurements", "GetMeasurement", "GetRun", "ListRuns"];
-        Assert.AreEqual(actions.Length, _log.Count(LogLevel.Warning));
-        Assert.AreEqual(actions.Length, warnings.Length, "one line each: no exception text is attached");
+        ClassicAssert.AreEqual(actions.Length, _log.Count(LogLevel.Warning));
+        ClassicAssert.AreEqual(actions.Length, warnings.Length, "one line each: no exception text is attached");
         for (var i = 0; i < actions.Length; i++) StringAssert.Contains($" {actions[i]} ", warnings[i]);
         foreach (var leaked in new[] { "TcpPing", "Name#1234", "203.0.113.9", "command failed", "operation exceeded" })
         {
@@ -311,7 +312,7 @@ public class NetworkDiagnosticsAdminControllerTests
 
         await _controller.GetRun("r1");
 
-        Assert.AreEqual(0, _log.Count(LogLevel.Warning));
+        ClassicAssert.AreEqual(0, _log.Count(LogLevel.Warning));
     }
 
     // A caller that hung up is not a failure of the service: no unhandled exception, no query_timeout.
@@ -335,16 +336,16 @@ public class NetworkDiagnosticsAdminControllerTests
 
         foreach (var result in results)
         {
-            Assert.AreEqual(499, ((StatusCodeResult)result).StatusCode);
+            ClassicAssert.AreEqual(499, ((StatusCodeResult)result).StatusCode);
         }
     }
 
     [Test]
-    public void Cancellation_NotFromTheCaller_StaysAnError()
+    public async Task Cancellation_NotFromTheCaller_StaysAnError()
     {
         _queries.Setup(q => q.AggregateAsync(It.IsAny<NetDiagQuery>(), "path", It.IsAny<CancellationToken>())).ThrowsAsync(new OperationCanceledException());
 
-        Assert.ThrowsAsync<OperationCanceledException>(() => _controller.Aggregate(new NetDiagQuery(), "path"));
+        await Assert.ThrowsAsync<OperationCanceledException>(() => _controller.Aggregate(new NetDiagQuery(), "path"));
     }
 
     [Test]
@@ -356,20 +357,20 @@ public class NetworkDiagnosticsAdminControllerTests
 
         var result = await _controller.GetObservations(new NetDiagQuery(), "c", 7, "ndjson");
 
-        Assert.IsInstanceOf<ObservationStreamResult>(result);
-        Assert.AreEqual("next", _controller.Response.Headers["X-Next-Cursor"].ToString());
-        Assert.AreEqual("X-Next-Cursor", NetDiagConstants.NextCursorHeader);
+        ClassicAssert.IsInstanceOf<ObservationStreamResult>(result);
+        ClassicAssert.AreEqual("next", _controller.Response.Headers["X-Next-Cursor"].ToString());
+        ClassicAssert.AreEqual("X-Next-Cursor", NetDiagConstants.NextCursorHeader);
     }
 
     // Only the time limit is mapped: any other database error stays an error.
     [Test]
-    public void OtherMongoErrors_AreNotTurnedInto503()
+    public async Task OtherMongoErrors_AreNotTurnedInto503()
     {
         _queries.Setup(q => q.GetMeasurementAsync("m1", false)).ThrowsAsync(CommandError(13));
         _queries.Setup(q => q.GetMeasurementAsync("m2", false)).ThrowsAsync(new MongoException("connection lost"));
 
-        Assert.ThrowsAsync<MongoCommandException>(() => _controller.GetMeasurement("m1"));
-        Assert.ThrowsAsync<MongoException>(() => _controller.GetMeasurement("m2"));
+        await Assert.ThrowsAsync<MongoCommandException>(() => _controller.GetMeasurement("m1"));
+        await Assert.ThrowsAsync<MongoException>(() => _controller.GetMeasurement("m2"));
     }
 
     [Test]
@@ -377,7 +378,7 @@ public class NetworkDiagnosticsAdminControllerTests
     {
         _queries.Setup(q => q.ListMeasurementsAsync(It.IsAny<NetDiagQuery>(), 0, 25)).ReturnsAsync(NetDiagResult.Ok(new PageDto<MeasurementSummaryDto>([], 0)));
 
-        Assert.AreEqual(200, ((ObjectResult)await _controller.ListMeasurements(new NetDiagQuery())).StatusCode);
+        ClassicAssert.AreEqual(200, ((ObjectResult)await _controller.ListMeasurements(new NetDiagQuery())).StatusCode);
     }
 
     // P6: a bounded lookup that hit its limit is announced in a header; the body keeps its C6 shape.
@@ -389,9 +390,9 @@ public class NetworkDiagnosticsAdminControllerTests
 
         var result = (ObjectResult)await _controller.ListMeasurements(new NetDiagQuery { TargetKey = "flo:12" });
 
-        Assert.AreEqual((200, """{"items":[],"total":0}"""), (result.StatusCode, Json(result)));
-        Assert.AreEqual("true", _controller.Response.Headers["X-NetDiag-Truncated"].ToString());
-        Assert.AreEqual("X-NetDiag-Truncated", NetDiagConstants.TruncatedHeader);
+        ClassicAssert.AreEqual((200, """{"items":[],"total":0}"""), (result.StatusCode, Json(result)));
+        ClassicAssert.AreEqual("true", _controller.Response.Headers["X-NetDiag-Truncated"].ToString());
+        ClassicAssert.AreEqual("X-NetDiag-Truncated", NetDiagConstants.TruncatedHeader);
     }
 
     [TestCase(true)]
@@ -402,7 +403,7 @@ public class NetworkDiagnosticsAdminControllerTests
 
         var result = (ObjectResult)await _controller.GetMeasurement("m1", raw);
 
-        Assert.AreEqual((404, """{"error":"not_found"}"""), (result.StatusCode, Json(result)));
+        ClassicAssert.AreEqual((404, """{"error":"not_found"}"""), (result.StatusCode, Json(result)));
     }
 
     [Test]
@@ -410,7 +411,7 @@ public class NetworkDiagnosticsAdminControllerTests
     {
         _queries.Setup(q => q.GetMeasurementAsync("m1", false)).ReturnsAsync(NetDiagResult.Ok(new { }));
 
-        Assert.AreEqual(200, ((ObjectResult)await _controller.GetMeasurement("m1")).StatusCode);
+        ClassicAssert.AreEqual(200, ((ObjectResult)await _controller.GetMeasurement("m1")).StatusCode);
     }
 
     [Test]
@@ -424,9 +425,9 @@ public class NetworkDiagnosticsAdminControllerTests
         var run = (ObjectResult)await _controller.GetRun("r1");
         var cancel = (ObjectResult)await _controller.CancelRun("r1");
 
-        Assert.AreEqual((502, """{"error":"matchmaking_unavailable"}"""), (targets.StatusCode, Json(targets)));
-        Assert.AreEqual((404, """{"error":"not_found"}"""), (run.StatusCode, Json(run)));
-        Assert.AreEqual((409, """{"error":"already_cancelled"}"""), (cancel.StatusCode, Json(cancel)));
+        ClassicAssert.AreEqual((502, """{"error":"matchmaking_unavailable"}"""), (targets.StatusCode, Json(targets)));
+        ClassicAssert.AreEqual((404, """{"error":"not_found"}"""), (run.StatusCode, Json(run)));
+        ClassicAssert.AreEqual((409, """{"error":"already_cancelled"}"""), (cancel.StatusCode, Json(cancel)));
     }
 
     // Every action is admin-only with the Proxies permission.
@@ -437,20 +438,20 @@ public class NetworkDiagnosticsAdminControllerTests
             .Where(m => m.DeclaringType == typeof(NetworkDiagnosticsAdminController) && m.IsPublic && !m.IsStatic)
             .ToList();
 
-        Assert.AreEqual(9, actions.Count);
+        ClassicAssert.AreEqual(9, actions.Count);
         foreach (var action in actions)
         {
             var filter = action.GetCustomAttributes(typeof(BearerHasPermissionFilter), false).Cast<BearerHasPermissionFilter>().SingleOrDefault();
-            Assert.IsNotNull(filter, action.Name);
-            Assert.AreEqual(EPermission.Proxies, filter.Permission, action.Name);
+            ClassicAssert.IsNotNull(filter, action.Name);
+            ClassicAssert.AreEqual(EPermission.Proxies, filter.Permission, action.Name);
         }
         // The filter overwrites the "battleTag" argument with the acting admin: only CreateRun takes it, kept out of traces.
         var withBattleTag = actions.Where(a => a.GetParameters().Any(p => p.Name == "battleTag")).ToList();
-        Assert.AreEqual(new[] { nameof(NetworkDiagnosticsAdminController.CreateRun) }, withBattleTag.Select(a => a.Name));
-        Assert.IsNotEmpty(withBattleTag.Single().GetParameters().Single().GetCustomAttributes(typeof(NoTraceAttribute), false));
+        ClassicAssert.AreEqual(new[] { nameof(NetworkDiagnosticsAdminController.CreateRun) }, withBattleTag.Select(a => a.Name));
+        ClassicAssert.IsNotEmpty(withBattleTag.Single().GetParameters().Single().GetCustomAttributes(typeof(NoTraceAttribute), false));
         var route = (RouteAttribute)typeof(NetworkDiagnosticsAdminController).GetCustomAttributes(typeof(RouteAttribute), false).Single();
-        Assert.AreEqual("api/network-diagnostics", route.Template);
-        Assert.IsEmpty(typeof(NetworkDiagnosticsAdminController).GetCustomAttributes(typeof(ApiControllerAttribute), true));
+        ClassicAssert.AreEqual("api/network-diagnostics", route.Template);
+        ClassicAssert.IsEmpty(typeof(NetworkDiagnosticsAdminController).GetCustomAttributes(typeof(ApiControllerAttribute), true));
     }
 
     [Test]
@@ -458,11 +459,11 @@ public class NetworkDiagnosticsAdminControllerTests
     {
         var utc = new DateTime(2026, 10, 12, 10, 0, 0, DateTimeKind.Utc);
 
-        Assert.AreEqual(utc, NetDiagTime.AsUtc(utc));
-        Assert.AreEqual(utc, NetDiagTime.AsUtc(utc.ToLocalTime()));
-        Assert.AreEqual(DateTimeKind.Utc, NetDiagTime.AsUtc(utc.ToLocalTime()).Kind);
-        Assert.AreEqual(utc, NetDiagTime.AsUtc(DateTime.SpecifyKind(utc, DateTimeKind.Unspecified)));
-        Assert.AreEqual(DateTimeKind.Utc, NetDiagTime.AsUtc(DateTime.SpecifyKind(utc, DateTimeKind.Unspecified)).Kind);
+        ClassicAssert.AreEqual(utc, NetDiagTime.AsUtc(utc));
+        ClassicAssert.AreEqual(utc, NetDiagTime.AsUtc(utc.ToLocalTime()));
+        ClassicAssert.AreEqual(DateTimeKind.Utc, NetDiagTime.AsUtc(utc.ToLocalTime()).Kind);
+        ClassicAssert.AreEqual(utc, NetDiagTime.AsUtc(DateTime.SpecifyKind(utc, DateTimeKind.Unspecified)));
+        ClassicAssert.AreEqual(DateTimeKind.Utc, NetDiagTime.AsUtc(DateTime.SpecifyKind(utc, DateTimeKind.Unspecified)).Kind);
     }
 
     private sealed class CountingStream(Stream inner) : Stream

@@ -3,6 +3,7 @@ using System.Linq;
 using System.Text.Json;
 using MongoDB.Bson;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using W3ChampionsStatisticService.NetworkDiagnostics.Results;
 
 namespace WC3ChampionsStatisticService.Tests.NetworkDiagnostics;
@@ -55,8 +56,8 @@ public class ObservationFormatsTests
     [Test]
     public void CsvColumns_AreExactlyTheC6Order()
     {
-        Assert.AreEqual(C6Columns.Split(", "), ObservationFormats.CsvColumns);
-        Assert.AreEqual(C6ColumnCount, ObservationFormats.CsvColumns.Count);
+        ClassicAssert.AreEqual(C6Columns.Split(", "), ObservationFormats.CsvColumns);
+        ClassicAssert.AreEqual(C6ColumnCount, ObservationFormats.CsvColumns.Count);
     }
 
     [Test]
@@ -65,7 +66,7 @@ public class ObservationFormatsTests
         var json = JsonSerializer.Serialize(ObservationDto.From(Row()), new JsonSerializerOptions(JsonSerializerDefaults.Web));
         var names = JsonDocument.Parse(json).RootElement.EnumerateObject().Select(p => p.Name).ToArray();
 
-        Assert.AreEqual(ObservationFormats.CsvColumns, names);
+        ClassicAssert.AreEqual(ObservationFormats.CsvColumns, names);
     }
 
     [Test]
@@ -74,10 +75,10 @@ public class ObservationFormatsTests
         var csv = ObservationText.ToCsv([ObservationDto.From(Row())]);
         var lines = csv.Split("\r\n");
 
-        Assert.AreEqual(string.Join(",", ObservationFormats.CsvColumns), lines[0]);
+        ClassicAssert.AreEqual(string.Join(",", ObservationFormats.CsvColumns), lines[0]);
         StringAssert.StartsWith("m1,r1,Name#1234,2026-10-12T10:02:00.0000000Z,81.2.69.160,GB,\"London, City of\",51.5142,-0.0931,20712,\"Andrews \"\"A&A\"\" Arnold\",windows,ethernet,true,flo:12,", lines[1]);
         StringAssert.Contains(",ok,,10,9,10,11.5,,,,12.25,,,,,3,1.2.3.4,13335", lines[1]);
-        Assert.AreEqual("", lines[2], "the file ends with a line break");
+        ClassicAssert.AreEqual("", lines[2], "the file ends with a line break");
     }
 
     [Test]
@@ -91,9 +92,9 @@ public class ObservationFormatsTests
         var header = ObservationFormats.CsvColumns.ToList();
         var csvCells = ObservationFormats.Csv.Line(dto).TrimEnd('\r', '\n').Split(',');
 
-        Assert.AreEqual(JsonValueKind.Null, json.RootElement.GetProperty("vpnSuspected").ValueKind);
-        Assert.AreEqual(JsonValueKind.Null, ndjson.RootElement.GetProperty("vpnSuspected").ValueKind);
-        Assert.AreEqual("ethernet,,flo:12", string.Join(",", csvCells.Skip(header.IndexOf("primaryAdapterType")).Take(3)));
+        ClassicAssert.AreEqual(JsonValueKind.Null, json.RootElement.GetProperty("vpnSuspected").ValueKind);
+        ClassicAssert.AreEqual(JsonValueKind.Null, ndjson.RootElement.GetProperty("vpnSuspected").ValueKind);
+        ClassicAssert.AreEqual("ethernet,,flo:12", string.Join(",", csvCells.Skip(header.IndexOf("primaryAdapterType")).Take(3)));
     }
 
     [Test]
@@ -101,8 +102,8 @@ public class ObservationFormatsTests
     {
         var idx = ObservationFormats.CsvColumns.ToList().IndexOf("vpnSuspected");
 
-        Assert.AreEqual("true", ObservationFormats.Csv.Line(ObservationDto.From(Row() with { City = "London" })).Split(',')[idx]);
-        Assert.AreEqual("false", ObservationFormats.Csv.Line(ObservationDto.From(Row() with { VpnSuspected = false, City = "London" })).Split(',')[idx]);
+        ClassicAssert.AreEqual("true", ObservationFormats.Csv.Line(ObservationDto.From(Row() with { City = "London" })).Split(',')[idx]);
+        ClassicAssert.AreEqual("false", ObservationFormats.Csv.Line(ObservationDto.From(Row() with { VpnSuspected = false, City = "London" })).Split(',')[idx]);
     }
 
     // One list drives the header and the cells: a row cannot have more or fewer cells than the header has columns.
@@ -113,9 +114,9 @@ public class ObservationFormatsTests
 
         var lines = ObservationText.ToCsv([ObservationDto.From(plain), ObservationDto.From(new NetworkDiagnosticObservation())]).Split("\r\n");
 
-        Assert.AreEqual(C6ColumnCount, lines[0].Split(',').Length);
-        Assert.AreEqual(C6ColumnCount, lines[1].Split(',').Length);
-        Assert.AreEqual(C6ColumnCount, lines[2].Split(',').Length, "a row of nulls keeps every cell");
+        ClassicAssert.AreEqual(C6ColumnCount, lines[0].Split(',').Length);
+        ClassicAssert.AreEqual(C6ColumnCount, lines[1].Split(',').Length);
+        ClassicAssert.AreEqual(C6ColumnCount, lines[2].Split(',').Length, "a row of nulls keeps every cell");
     }
 
     // Review Focus 6.
@@ -167,13 +168,13 @@ public class ObservationFormatsTests
         var cells = ObservationText.ToCsv([ObservationDto.From(hostile)]).Split("\r\n")[1].Split(',');
 
         var stringColumns = typeof(ObservationDto).GetProperties().Where(p => p.PropertyType == typeof(string)).Select(p => JsonNamingPolicy.CamelCase.ConvertName(p.Name)).ToList();
-        Assert.AreEqual(18, stringColumns.Count);
+        ClassicAssert.AreEqual(18, stringColumns.Count);
         foreach (var column in stringColumns)
         {
             StringAssert.StartsWith("'", cells[ObservationFormats.CsvColumns.ToList().IndexOf(column)], column);
         }
-        Assert.AreEqual("-1.5", cells[ObservationFormats.CsvColumns.ToList().IndexOf("lat")]);
-        Assert.AreEqual("-2.5", cells[ObservationFormats.CsvColumns.ToList().IndexOf("lon")]);
+        ClassicAssert.AreEqual("-1.5", cells[ObservationFormats.CsvColumns.ToList().IndexOf("lat")]);
+        ClassicAssert.AreEqual("-2.5", cells[ObservationFormats.CsvColumns.ToList().IndexOf("lon")]);
     }
 
     [Test]
@@ -181,20 +182,20 @@ public class ObservationFormatsTests
     {
         var lines = ObservationText.ToNdjson([ObservationDto.From(Row()), ObservationDto.From(Row())]).Split('\n');
 
-        Assert.AreEqual(3, lines.Length);
-        Assert.AreEqual("m1", JsonDocument.Parse(lines[1]).RootElement.GetProperty("measurementId").GetString());
-        Assert.AreEqual("", lines[2], "every row ends with a line break");
+        ClassicAssert.AreEqual(3, lines.Length);
+        ClassicAssert.AreEqual("m1", JsonDocument.Parse(lines[1]).RootElement.GetProperty("measurementId").GetString());
+        ClassicAssert.AreEqual("", lines[2], "every row ends with a line break");
     }
 
     [TestCase("csv", "text/csv; charset=utf-8")]
     [TestCase("ndjson", "application/x-ndjson; charset=utf-8")]
     public void Streamed_KnowsTheTwoLineFormats(string name, string contentType) =>
-        Assert.AreEqual(contentType, ObservationFormats.Streamed(name).ContentType);
+        ClassicAssert.AreEqual(contentType, ObservationFormats.Streamed(name).ContentType);
 
     [TestCase("json")]
     [TestCase("CSV")]
     [TestCase("xml")]
     [TestCase("")]
     [TestCase(null)]
-    public void Streamed_AnythingElse_IsNull(string name) => Assert.IsNull(ObservationFormats.Streamed(name));
+    public void Streamed_AnythingElse_IsNull(string name) => ClassicAssert.IsNull(ObservationFormats.Streamed(name));
 }

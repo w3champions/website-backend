@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using W3ChampionsStatisticService.LagReports;
 
 namespace WC3ChampionsStatisticService.Tests.LagReports;
@@ -63,7 +64,7 @@ public class LagReportControllerTests
     public void Validate_ValidDto_ReturnsNull()
     {
         var dto = CreateValidDto();
-        Assert.IsNull(LagReportController.ValidateSubmission(dto));
+        ClassicAssert.IsNull(LagReportController.ValidateSubmission(dto));
     }
 
     [Test]
@@ -71,7 +72,7 @@ public class LagReportControllerTests
     {
         var dto = CreateValidDto();
         dto.Diagnostics = null;
-        Assert.AreEqual("Missing diagnostics", LagReportController.ValidateSubmission(dto));
+        ClassicAssert.AreEqual("Missing diagnostics", LagReportController.ValidateSubmission(dto));
     }
 
     [Test]
@@ -79,7 +80,7 @@ public class LagReportControllerTests
     {
         var dto = CreateValidDto();
         dto.GameMetadata = null;
-        Assert.AreEqual("Missing game_metadata", LagReportController.ValidateSubmission(dto));
+        ClassicAssert.AreEqual("Missing game_metadata", LagReportController.ValidateSubmission(dto));
     }
 
     [Test]
@@ -87,7 +88,7 @@ public class LagReportControllerTests
     {
         var dto = CreateValidDto();
         dto.ConnectionTopology = null;
-        Assert.AreEqual("Missing connection_topology", LagReportController.ValidateSubmission(dto));
+        ClassicAssert.AreEqual("Missing connection_topology", LagReportController.ValidateSubmission(dto));
     }
 
     [Test]
@@ -97,7 +98,7 @@ public class LagReportControllerTests
         dto.Diagnostics.LagEvents = Enumerable.Range(0, 201)
             .Select(i => new LagEventDto { Timestamp = DateTimeOffset.UtcNow, GameTimeOffsetMs = i * 1000 })
             .ToList();
-        Assert.AreEqual("Too many lag_events", LagReportController.ValidateSubmission(dto));
+        ClassicAssert.AreEqual("Too many lag_events", LagReportController.ValidateSubmission(dto));
     }
 
     [Test]
@@ -105,7 +106,7 @@ public class LagReportControllerTests
     {
         var dto = CreateValidDto();
         dto.Categories = Enumerable.Range(0, 21).Select(_ => EIssueCategory.Other).ToList();
-        Assert.AreEqual("Too many categories", LagReportController.ValidateSubmission(dto));
+        ClassicAssert.AreEqual("Too many categories", LagReportController.ValidateSubmission(dto));
     }
 
     [Test]
@@ -114,7 +115,7 @@ public class LagReportControllerTests
         var dto = CreateValidDto();
         dto.ConnectionIssueTags = System.Linq.Enumerable.Range(0, 21)
             .Select(_ => ELagReportTag.LAN).ToList();
-        Assert.AreEqual("Too many tags", LagReportController.ValidateSubmission(dto));
+        ClassicAssert.AreEqual("Too many tags", LagReportController.ValidateSubmission(dto));
     }
 
     [Test]
@@ -125,7 +126,7 @@ public class LagReportControllerTests
         dto.ConnectionIssueTags = System.Linq.Enumerable.Range(0, 20)
             .Select(i => i % 2 == 0 ? ELagReportTag.LAN : ELagReportTag.LastMile)
             .ToList();
-        Assert.IsNull(LagReportController.ValidateSubmission(dto));
+        ClassicAssert.IsNull(LagReportController.ValidateSubmission(dto));
     }
 
     [Test]
@@ -133,7 +134,7 @@ public class LagReportControllerTests
     {
         var dto = CreateValidDto();
         dto.ConnectionIssueTags = null;
-        Assert.IsNull(LagReportController.ValidateSubmission(dto));
+        ClassicAssert.IsNull(LagReportController.ValidateSubmission(dto));
     }
 
     [Test]
@@ -141,7 +142,7 @@ public class LagReportControllerTests
     {
         var dto = CreateValidDto();
         dto.FreeText = new string('x', 5001);
-        Assert.AreEqual("free_text too long", LagReportController.ValidateSubmission(dto));
+        ClassicAssert.AreEqual("free_text too long", LagReportController.ValidateSubmission(dto));
     }
 
     [Test]
@@ -151,7 +152,7 @@ public class LagReportControllerTests
         dto.Diagnostics.TargetMtr[0].Trace.Hops = Enumerable.Range(0, 65)
             .Select(i => new HopDto { HopNumber = i, LossPercent = 0 })
             .ToList();
-        Assert.AreEqual("Too many hops in trace", LagReportController.ValidateSubmission(dto));
+        ClassicAssert.AreEqual("Too many hops in trace", LagReportController.ValidateSubmission(dto));
     }
 
     [Test]
@@ -159,7 +160,7 @@ public class LagReportControllerTests
     {
         var dto = CreateValidDto();
         dto.Annotations[0].Text = new string('x', 1001);
-        Assert.AreEqual("Annotation text too long", LagReportController.ValidateSubmission(dto));
+        ClassicAssert.AreEqual("Annotation text too long", LagReportController.ValidateSubmission(dto));
     }
 
     [Test]
@@ -174,7 +175,7 @@ public class LagReportControllerTests
         dto.Diagnostics.ConnectionEvents = null;
         dto.Annotations = null;
         dto.Categories = null;
-        Assert.IsNull(LagReportController.ValidateSubmission(dto));
+        ClassicAssert.IsNull(LagReportController.ValidateSubmission(dto));
     }
 
     [Test]
@@ -182,7 +183,7 @@ public class LagReportControllerTests
     {
         var dto = CreateValidDto();
         dto.ConnectionTopology.ClientIp = new string('x', 101);
-        Assert.AreEqual("client_ip too long", LagReportController.ValidateSubmission(dto));
+        ClassicAssert.AreEqual("client_ip too long", LagReportController.ValidateSubmission(dto));
     }
 
     // ── Mapping tests ─────────────────────────────────────────────────
@@ -193,13 +194,13 @@ public class LagReportControllerTests
         var dto = CreateValidDto();
         var player = LagReportController.MapToPlayer(dto, "TestPlayer#1234");
 
-        Assert.AreEqual("TestPlayer#1234", player.BattleTag);
-        Assert.AreEqual("203.0.113.1", player.ClientIp);
-        Assert.AreEqual(EConnectionType.Direct, player.ConnectionType);
-        Assert.IsTrue(player.IsExplicit);
-        Assert.AreEqual("Lag spike at 5 min", player.FreeText);
-        Assert.AreEqual(1, player.IssueCategories.Count);
-        Assert.AreEqual(EIssueCategory.SpikeLag, player.IssueCategories[0]);
+        ClassicAssert.AreEqual("TestPlayer#1234", player.BattleTag);
+        ClassicAssert.AreEqual("203.0.113.1", player.ClientIp);
+        ClassicAssert.AreEqual(EConnectionType.Direct, player.ConnectionType);
+        ClassicAssert.IsTrue(player.IsExplicit);
+        ClassicAssert.AreEqual("Lag spike at 5 min", player.FreeText);
+        ClassicAssert.AreEqual(1, player.IssueCategories.Count);
+        ClassicAssert.AreEqual(EIssueCategory.SpikeLag, player.IssueCategories[0]);
     }
 
     [Test]
@@ -212,9 +213,9 @@ public class LagReportControllerTests
 
         var player = LagReportController.MapToPlayer(dto, "P#1");
 
-        Assert.AreEqual("10.0.0.1", player.ProxyIp);
-        Assert.AreEqual(8080, player.ProxyPort);
-        Assert.AreEqual("EU-Proxy-1", player.ProxyName);
+        ClassicAssert.AreEqual("10.0.0.1", player.ProxyIp);
+        ClassicAssert.AreEqual(8080, player.ProxyPort);
+        ClassicAssert.AreEqual("EU-Proxy-1", player.ProxyName);
     }
 
     [Test]
@@ -225,8 +226,8 @@ public class LagReportControllerTests
 
         var player = LagReportController.MapToPlayer(dto, "P#1");
 
-        Assert.AreEqual("10.0.0.1", player.ProxyIp);
-        Assert.IsNull(player.ProxyPort);
+        ClassicAssert.AreEqual("10.0.0.1", player.ProxyIp);
+        ClassicAssert.IsNull(player.ProxyPort);
     }
 
     [Test]
@@ -237,8 +238,8 @@ public class LagReportControllerTests
 
         var player = LagReportController.MapToPlayer(dto, "P#1");
 
-        Assert.IsNull(player.ProxyIp);
-        Assert.IsNull(player.ProxyPort);
+        ClassicAssert.IsNull(player.ProxyIp);
+        ClassicAssert.IsNull(player.ProxyPort);
     }
 
     [Test]
@@ -247,8 +248,8 @@ public class LagReportControllerTests
         var dto = CreateValidDto();
         var player = LagReportController.MapToPlayer(dto, "P#1");
 
-        Assert.AreEqual(1, player.Diagnostics.LagEvents.Count);
-        Assert.AreEqual("Froze for 2 seconds", player.Diagnostics.LagEvents[0].Annotation);
+        ClassicAssert.AreEqual(1, player.Diagnostics.LagEvents.Count);
+        ClassicAssert.AreEqual("Froze for 2 seconds", player.Diagnostics.LagEvents[0].Annotation);
     }
 
     [Test]
@@ -259,7 +260,7 @@ public class LagReportControllerTests
 
         var player = LagReportController.MapToPlayer(dto, "P#1");
 
-        Assert.IsNull(player.Diagnostics.LagEvents[0].Annotation);
+        ClassicAssert.IsNull(player.Diagnostics.LagEvents[0].Annotation);
     }
 
     [Test]
@@ -277,14 +278,14 @@ public class LagReportControllerTests
 
         var player = LagReportController.MapToPlayer(dto, "P#1");
 
-        Assert.IsEmpty(player.Diagnostics.LagEvents);
-        Assert.IsEmpty(player.Diagnostics.TargetMtr);
-        Assert.IsEmpty(player.Diagnostics.AllServerBaselines);
-        Assert.IsEmpty(player.Diagnostics.ReverseMtr);
-        Assert.IsEmpty(player.Diagnostics.PingHistory);
-        Assert.IsEmpty(player.Diagnostics.ConnectionEvents);
-        Assert.IsEmpty(player.Annotations);
-        Assert.IsEmpty(player.IssueCategories);
+        ClassicAssert.IsEmpty(player.Diagnostics.LagEvents);
+        ClassicAssert.IsEmpty(player.Diagnostics.TargetMtr);
+        ClassicAssert.IsEmpty(player.Diagnostics.AllServerBaselines);
+        ClassicAssert.IsEmpty(player.Diagnostics.ReverseMtr);
+        ClassicAssert.IsEmpty(player.Diagnostics.PingHistory);
+        ClassicAssert.IsEmpty(player.Diagnostics.ConnectionEvents);
+        ClassicAssert.IsEmpty(player.Annotations);
+        ClassicAssert.IsEmpty(player.IssueCategories);
     }
 
     // ── Tag mapping tests ─────────────────────────────────────────────
@@ -297,8 +298,8 @@ public class LagReportControllerTests
 
         var player = LagReportController.MapToPlayer(dto, "P#1");
 
-        Assert.AreEqual(1, player.ConnectionIssueTags.Count);
-        Assert.AreEqual(ELagReportTag.LastMile, player.ConnectionIssueTags[0]);
+        ClassicAssert.AreEqual(1, player.ConnectionIssueTags.Count);
+        ClassicAssert.AreEqual(ELagReportTag.LastMile, player.ConnectionIssueTags[0]);
     }
 
     [Test]
@@ -309,8 +310,8 @@ public class LagReportControllerTests
 
         var player = LagReportController.MapToPlayer(dto, "P#1");
 
-        Assert.IsNotNull(player.ConnectionIssueTags);
-        Assert.IsEmpty(player.ConnectionIssueTags);
+        ClassicAssert.IsNotNull(player.ConnectionIssueTags);
+        ClassicAssert.IsEmpty(player.ConnectionIssueTags);
     }
 
     [Test]
@@ -330,9 +331,9 @@ public class LagReportControllerTests
         var player = LagReportController.MapToPlayer(dto, "P#1");
 
         // The valid trace from CreateValidDto survives, the null ones are filtered
-        Assert.AreEqual(1, player.Diagnostics.TargetMtr.Count);
-        Assert.IsEmpty(player.Diagnostics.ReverseMtr);
-        Assert.IsEmpty(player.Diagnostics.AllServerBaselines);
+        ClassicAssert.AreEqual(1, player.Diagnostics.TargetMtr.Count);
+        ClassicAssert.IsEmpty(player.Diagnostics.ReverseMtr);
+        ClassicAssert.IsEmpty(player.Diagnostics.AllServerBaselines);
     }
 
     [Test]
@@ -341,14 +342,14 @@ public class LagReportControllerTests
         var dto = CreateValidDto();
         var player = LagReportController.MapToPlayer(dto, "P#1");
 
-        Assert.AreEqual(1, player.Diagnostics.TargetMtr.Count);
-        Assert.AreEqual("185.60.112.157", player.Diagnostics.TargetMtr[0].Target);
-        Assert.AreEqual(1, player.Diagnostics.TargetMtr[0].Hops.Count);
-        Assert.AreEqual("192.168.1.1", player.Diagnostics.TargetMtr[0].Hops[0].Host);
-        Assert.AreEqual(1.2, player.Diagnostics.TargetMtr[0].Hops[0].AvgRttMs);
+        ClassicAssert.AreEqual(1, player.Diagnostics.TargetMtr.Count);
+        ClassicAssert.AreEqual("185.60.112.157", player.Diagnostics.TargetMtr[0].Target);
+        ClassicAssert.AreEqual(1, player.Diagnostics.TargetMtr[0].Hops.Count);
+        ClassicAssert.AreEqual("192.168.1.1", player.Diagnostics.TargetMtr[0].Hops[0].Host);
+        ClassicAssert.AreEqual(1.2, player.Diagnostics.TargetMtr[0].Hops[0].AvgRttMs);
 
-        Assert.AreEqual(1, player.Diagnostics.PingHistory.Count);
-        Assert.AreEqual(25, player.Diagnostics.PingHistory[0].Avg);
+        ClassicAssert.AreEqual(1, player.Diagnostics.PingHistory.Count);
+        ClassicAssert.AreEqual(25, player.Diagnostics.PingHistory[0].Avg);
     }
 
     [Test]
@@ -359,7 +360,7 @@ public class LagReportControllerTests
         // (LagReportTagRepositoryTests).
         var summary = new LagReportPlayerSummary { ConnectionIssueTags = [ELagReportTag.LastMile] };
 
-        Assert.AreEqual(1, summary.ConnectionIssueTags.Count);
-        Assert.AreEqual(ELagReportTag.LastMile, summary.ConnectionIssueTags[0]);
+        ClassicAssert.AreEqual(1, summary.ConnectionIssueTags.Count);
+        ClassicAssert.AreEqual(ELagReportTag.LastMile, summary.ConnectionIssueTags[0]);
     }
 }

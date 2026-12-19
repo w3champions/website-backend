@@ -18,6 +18,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Moq;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using W3ChampionsStatisticService.NetworkDiagnostics;
 using W3ChampionsStatisticService.NetworkDiagnostics.Api;
 using W3ChampionsStatisticService.NetworkDiagnostics.GeoIp;
@@ -149,7 +150,7 @@ public class NetworkDiagnosticsResultsEndpointTests
     private void VerifyNothingStored()
     {
         _assignments.Verify(a => a.TrySubmitAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<DateTime>()), Times.Never);
-        Assert.IsNull(_stored);
+        ClassicAssert.IsNull(_stored);
     }
 
     /// <summary>
@@ -184,13 +185,13 @@ public class NetworkDiagnosticsResultsEndpointTests
     {
         var (status, body, contentType) = await Send(LauncherRequest(Gzip(Utf8(SubmissionFixtures.LauncherProducedJson))));
 
-        Assert.AreEqual(HttpStatusCode.Created, status);
-        Assert.AreEqual($$"""{"measurementId":"{{Id}}"}""", body);
-        Assert.AreEqual("application/json", contentType);
-        Assert.AreEqual(Id, _stored.Measurement.Id);
-        Assert.AreEqual(Player, _stored.Measurement.BattleTag);
-        Assert.AreEqual(2, _stored.Measurement.Targets.Count);
-        Assert.AreEqual("203.0.113.7", _stored.Measurement.ClientIp);
+        ClassicAssert.AreEqual(HttpStatusCode.Created, status);
+        ClassicAssert.AreEqual($$"""{"measurementId":"{{Id}}"}""", body);
+        ClassicAssert.AreEqual("application/json", contentType);
+        ClassicAssert.AreEqual(Id, _stored.Measurement.Id);
+        ClassicAssert.AreEqual(Player, _stored.Measurement.BattleTag);
+        ClassicAssert.AreEqual(2, _stored.Measurement.Targets.Count);
+        ClassicAssert.AreEqual("203.0.113.7", _stored.Measurement.ClientIp);
     }
 
     // The route value is used untouched: no lower-casing, no GUID re-formatting. It must equal the body's id as it is.
@@ -203,8 +204,8 @@ public class NetworkDiagnosticsResultsEndpointTests
 
         var (status, body, _) = await Send(LauncherRequest(Gzip(Utf8(json)), measurementId: Uri.EscapeDataString(routeId)));
 
-        Assert.AreEqual(HttpStatusCode.Created, status);
-        Assert.AreEqual($$"""{"measurementId":"{{routeId}}"}""", body);
+        ClassicAssert.AreEqual(HttpStatusCode.Created, status);
+        ClassicAssert.AreEqual($$"""{"measurementId":"{{routeId}}"}""", body);
         _assignments.Verify(a => a.GetAsync(routeId), Times.Once);
         _assignments.Verify(a => a.TrySubmitAsync(routeId, Player, Now), Times.Once);
     }
@@ -214,8 +215,8 @@ public class NetworkDiagnosticsResultsEndpointTests
     {
         var (status, body, _) = await Send(LauncherRequest(Gzip(Utf8(SubmissionFixtures.FullJson)), measurementId: Id.ToUpperInvariant()));
 
-        Assert.AreEqual(HttpStatusCode.BadRequest, status);
-        Assert.AreEqual("""{"error":"measurement_id does not match the URL"}""", body);
+        ClassicAssert.AreEqual(HttpStatusCode.BadRequest, status);
+        ClassicAssert.AreEqual("""{"error":"measurement_id does not match the URL"}""", body);
         VerifyNothingStored();
     }
 
@@ -227,8 +228,8 @@ public class NetworkDiagnosticsResultsEndpointTests
 
         var (status, _, _) = await Send(LauncherRequest(Gzip(Utf8(json))));
 
-        Assert.AreEqual(HttpStatusCode.Created, status);
-        Assert.IsNull(_stored.Measurement.ClientIp);
+        ClassicAssert.AreEqual(HttpStatusCode.Created, status);
+        ClassicAssert.IsNull(_stored.Measurement.ClientIp);
     }
 
     // A9: the launcher retries a 401 (its auth plugin renews the JWT); the body is never looked at.
@@ -238,7 +239,7 @@ public class NetworkDiagnosticsResultsEndpointTests
     {
         var (status, _, _) = await Send(LauncherRequest(Gzip(Utf8(SubmissionFixtures.FullJson)), jwt: jwt));
 
-        Assert.AreEqual(HttpStatusCode.Unauthorized, status);
+        ClassicAssert.AreEqual(HttpStatusCode.Unauthorized, status);
         _assignments.Verify(a => a.GetAsync(It.IsAny<string>()), Times.Never);
         VerifyNothingStored();
     }
@@ -249,8 +250,8 @@ public class NetworkDiagnosticsResultsEndpointTests
     {
         var (status, body, _) = await Send(LauncherRequest(Gzip(Utf8(SubmissionFixtures.FullJson)), token: token));
 
-        Assert.AreEqual(HttpStatusCode.Forbidden, status);
-        Assert.AreEqual("""{"error":"forbidden"}""", body);
+        ClassicAssert.AreEqual(HttpStatusCode.Forbidden, status);
+        ClassicAssert.AreEqual("""{"error":"forbidden"}""", body);
         VerifyNothingStored();
     }
 
@@ -281,8 +282,8 @@ public class NetworkDiagnosticsResultsEndpointTests
     {
         var (status, body, _) = await Send(LauncherRequest(Utf8(SubmissionFixtures.FullJson)));
 
-        Assert.AreEqual(HttpStatusCode.BadRequest, status);
-        Assert.AreEqual("""{"error":"Malformed JSON"}""", body);
+        ClassicAssert.AreEqual(HttpStatusCode.BadRequest, status);
+        ClassicAssert.AreEqual("""{"error":"Malformed JSON"}""", body);
         VerifyNothingStored();
     }
 
@@ -292,8 +293,8 @@ public class NetworkDiagnosticsResultsEndpointTests
     {
         var (status, body, _) = await Send(LauncherRequest(Gzip(new byte[SubmissionValidator.MaxBodyBytes + 1024 * 1024])));
 
-        Assert.AreEqual(HttpStatusCode.BadRequest, status);
-        Assert.AreEqual("""{"error":"payload_too_large"}""", body);
+        ClassicAssert.AreEqual(HttpStatusCode.BadRequest, status);
+        ClassicAssert.AreEqual("""{"error":"payload_too_large"}""", body);
         VerifyNothingStored();
     }
 
@@ -318,7 +319,7 @@ public class NetworkDiagnosticsResultsEndpointTests
     {
         using var response = await _http.SendAsync(new HttpRequestMessage(HttpMethod.Get, $"/api/network-diagnostics/results/{Id}"));
 
-        Assert.AreEqual(HttpStatusCode.MethodNotAllowed, response.StatusCode);
+        ClassicAssert.AreEqual(HttpStatusCode.MethodNotAllowed, response.StatusCode);
     }
 
     private sealed class OnlyTheResultsController : ControllerFeatureProvider

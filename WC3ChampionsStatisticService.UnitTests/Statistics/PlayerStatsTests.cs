@@ -1,4 +1,5 @@
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -26,7 +27,7 @@ public class PlayerStatsTests : IntegrationTestBase
         await playerRepository.UpsertMapAndRaceStat(player);
         var playerLoaded = await playerRepository.LoadMapAndRaceStat(player.BattleTag, 0);
 
-        Assert.AreEqual(player.BattleTag, playerLoaded.BattleTag);
+        ClassicAssert.AreEqual(player.BattleTag, playerLoaded.BattleTag);
     }
 
     [Test]
@@ -43,9 +44,9 @@ public class PlayerStatsTests : IntegrationTestBase
         await playerRepository.UpsertMapAndRaceStat(player);
         var playerLoaded = await playerRepository.LoadMapAndRaceStat(player.BattleTag, 0);
 
-        Assert.AreEqual(1, playerLoaded.GetWinLoss(Race.HU, Race.UD, "TM", patch).Wins);
-        Assert.AreEqual(1, playerLoaded.GetWinLoss(Race.HU, Race.UD, "TM", patch).Losses);
-        Assert.AreEqual(1, playerLoaded.GetWinLoss(Race.HU, Race.OC, "EI", patch).Wins);
+        ClassicAssert.AreEqual(1, playerLoaded.GetWinLoss(Race.HU, Race.UD, "TM", patch).Wins);
+        ClassicAssert.AreEqual(1, playerLoaded.GetWinLoss(Race.HU, Race.UD, "TM", patch).Losses);
+        ClassicAssert.AreEqual(1, playerLoaded.GetWinLoss(Race.HU, Race.OC, "EI", patch).Wins);
     }
 
     [Test]
@@ -62,8 +63,8 @@ public class PlayerStatsTests : IntegrationTestBase
         await playerRepository.UpsertMapAndRaceStat(player);
         var playerLoaded = await playerRepository.LoadMapAndRaceStat(player.BattleTag, 0);
 
-        Assert.AreEqual(1, playerLoaded.GetWinLoss(Race.RnD, Race.UD, "TM", patch).Wins);
-        Assert.AreEqual(1, playerLoaded.GetWinLoss(Race.HU, Race.RnD, "EI", patch).Losses);
+        ClassicAssert.AreEqual(1, playerLoaded.GetWinLoss(Race.RnD, Race.UD, "TM", patch).Wins);
+        ClassicAssert.AreEqual(1, playerLoaded.GetWinLoss(Race.HU, Race.RnD, "EI", patch).Losses);
     }
 
     [Test]
@@ -80,7 +81,7 @@ public class PlayerStatsTests : IntegrationTestBase
         await playerRepository.UpsertMapAndRaceStat(player);
         var playerLoaded = await playerRepository.LoadMapAndRaceStat(player.BattleTag, 0);
 
-        Assert.AreEqual(3, playerLoaded.GetWinLoss(Race.Total, Race.UD, "TM", patch).Wins);
+        ClassicAssert.AreEqual(3, playerLoaded.GetWinLoss(Race.Total, Race.UD, "TM", patch).Wins);
     }
 
     [Test]
@@ -110,30 +111,30 @@ public class PlayerStatsTests : IntegrationTestBase
         var enemyNeHeroStats = await playerRepository.LoadHeroStat(enemyNePlayer.battleTag, 0);
 
         // *** Player hero stats
-        Assert.AreEqual(player.battleTag, playerHeroStats.BattleTag);
-        Assert.AreEqual(2, playerHeroStats.HeroStatsItemList.Count);
+        ClassicAssert.AreEqual(player.battleTag, playerHeroStats.BattleTag);
+        ClassicAssert.AreEqual(2, playerHeroStats.HeroStatsItemList.Count);
 
         // Archmage Stats
         var playerAmStats = GetHeroStatsForRaceAndMap(playerHeroStats, "archmage", Race.HU, "Overall");
 
         var playerAmVsUd = playerAmStats.WinLosses.Single(x => x.Race == Race.UD);
-        Assert.AreEqual(1, playerAmVsUd.Wins);
-        Assert.AreEqual(0, playerAmVsUd.Losses);
+        ClassicAssert.AreEqual(1, playerAmVsUd.Wins);
+        ClassicAssert.AreEqual(0, playerAmVsUd.Losses);
 
         var playerAmVsNe = playerAmStats.WinLosses.Single(x => x.Race == Race.UD);
-        Assert.AreEqual(1, playerAmVsNe.Wins);
-        Assert.AreEqual(0, playerAmVsNe.Losses);
+        ClassicAssert.AreEqual(1, playerAmVsNe.Wins);
+        ClassicAssert.AreEqual(0, playerAmVsNe.Losses);
 
         // Mountain king Stats
         var playerMKStats = GetHeroStatsForRaceAndMap(playerHeroStats, "mountainking", Race.HU, "Overall");
 
         var playerMKVsUd = playerMKStats.WinLosses.Single(x => x.Race == Race.UD);
-        Assert.AreEqual(1, playerMKVsUd.Wins);
-        Assert.AreEqual(0, playerMKVsUd.Losses);
+        ClassicAssert.AreEqual(1, playerMKVsUd.Wins);
+        ClassicAssert.AreEqual(0, playerMKVsUd.Losses);
 
         var playerMKVsNe = playerMKStats.WinLosses.Single(x => x.Race == Race.UD);
-        Assert.AreEqual(1, playerMKVsNe.Wins);
-        Assert.AreEqual(0, playerMKVsNe.Losses);
+        ClassicAssert.AreEqual(1, playerMKVsNe.Wins);
+        ClassicAssert.AreEqual(0, playerMKVsNe.Losses);
     }
 
     [TestCase(Race.HU)]
@@ -157,14 +158,14 @@ public class PlayerStatsTests : IntegrationTestBase
 
         var enemyHerosStats = await playerRepository.LoadHeroStat(enemyPlayer.battleTag, 0);
 
-        Assert.AreEqual(enemyPlayer.battleTag, enemyHerosStats.BattleTag);
-        Assert.AreEqual(1, enemyHerosStats.HeroStatsItemList.Count);
+        ClassicAssert.AreEqual(enemyPlayer.battleTag, enemyHerosStats.BattleTag);
+        ClassicAssert.AreEqual(1, enemyHerosStats.HeroStatsItemList.Count);
 
         var enemyHeroStats = GetHeroStatsForRaceAndMap(enemyHerosStats, "enemyhero", enemyRace, "Overall");
 
         var enemyHeroStatsVsPlayerRace = enemyHeroStats.WinLosses.Single(x => x.Race == Race.HU);
-        Assert.AreEqual(0, enemyHeroStatsVsPlayerRace.Wins);
-        Assert.AreEqual(1, enemyHeroStatsVsPlayerRace.Losses);
+        ClassicAssert.AreEqual(0, enemyHeroStatsVsPlayerRace.Wins);
+        ClassicAssert.AreEqual(1, enemyHeroStatsVsPlayerRace.Losses);
     }
 
     [TestCase(Race.HU)]
@@ -188,14 +189,14 @@ public class PlayerStatsTests : IntegrationTestBase
 
         var enemyHerosStats = await playerRepository.LoadHeroStat(enemyPlayer.battleTag, 0);
 
-        Assert.AreEqual(enemyPlayer.battleTag, enemyHerosStats.BattleTag);
-        Assert.AreEqual(1, enemyHerosStats.HeroStatsItemList.Count);
+        ClassicAssert.AreEqual(enemyPlayer.battleTag, enemyHerosStats.BattleTag);
+        ClassicAssert.AreEqual(1, enemyHerosStats.HeroStatsItemList.Count);
 
         var enemyHeroStats = GetHeroStatsForRaceAndMap(enemyHerosStats, "enemyhero", enemyRace, "Overall");
 
         var enemyStatsVsPlayerRace = enemyHeroStats.WinLosses.Single(x => x.Race == Race.HU);
-        Assert.AreEqual(1, enemyStatsVsPlayerRace.Wins);
-        Assert.AreEqual(0, enemyStatsVsPlayerRace.Losses);
+        ClassicAssert.AreEqual(1, enemyStatsVsPlayerRace.Wins);
+        ClassicAssert.AreEqual(0, enemyStatsVsPlayerRace.Losses);
     }
 
     [Test]
@@ -219,9 +220,9 @@ public class PlayerStatsTests : IntegrationTestBase
 
         var enemyStatsVsPlayerRace = await playerRepository.LoadPlayerOverallStats(matchFinishedEvent1.match.players[0].battleTag);
 
-        Assert.AreEqual(2, enemyStatsVsPlayerRace.ParticipatedInSeasons.Count);
-        Assert.AreEqual(1, enemyStatsVsPlayerRace.ParticipatedInSeasons[0].Id);
-        Assert.AreEqual(0, enemyStatsVsPlayerRace.ParticipatedInSeasons[1].Id);
+        ClassicAssert.AreEqual(2, enemyStatsVsPlayerRace.ParticipatedInSeasons.Count);
+        ClassicAssert.AreEqual(1, enemyStatsVsPlayerRace.ParticipatedInSeasons[0].Id);
+        ClassicAssert.AreEqual(0, enemyStatsVsPlayerRace.ParticipatedInSeasons[1].Id);
     }
 
     [Test]
@@ -252,8 +253,8 @@ public class PlayerStatsTests : IntegrationTestBase
         await playerHeroStatsHandler.Update(matchFinishedEvent2);
         var enemyStatsVsPlayerRace = await playerRepository.LoadOverview("2_peter#123@20_GM_1v1_NE");
 
-        Assert.AreEqual(2, enemyStatsVsPlayerRace.Wins);
-        Assert.AreEqual(0, enemyStatsVsPlayerRace.Losses);
+        ClassicAssert.AreEqual(2, enemyStatsVsPlayerRace.Wins);
+        ClassicAssert.AreEqual(0, enemyStatsVsPlayerRace.Losses);
     }
 
     private static WinLossesPerMap GetHeroStatsForRaceAndMap(PlayerHeroStats playerHeroStats, string heroId, Race race, string mapName)

@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using Moq;
 using Moq.Protected;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using W3C.Contracts.Admin.Permission;
 using W3ChampionsStatisticService.Services;
 using W3C.Domain;
@@ -32,7 +33,7 @@ public class IdentityServiceClientTests
         var client = new IdentityServiceClient(new StubHttpClientFactory(new HttpClient(handler.Object)));
         var canonical = await client.ResolveCanonicalBattleTag("torren#11438");
 
-        Assert.AreEqual("TORREN#11438", canonical);
+        ClassicAssert.AreEqual("TORREN#11438", canonical);
     }
 
     [Test]
@@ -46,7 +47,7 @@ public class IdentityServiceClientTests
         var client = new IdentityServiceClient(new StubHttpClientFactory(new HttpClient(handler.Object)));
         var canonical = await client.ResolveCanonicalBattleTag("nonexistent#9999");
 
-        Assert.IsNull(canonical);
+        ClassicAssert.IsNull(canonical);
     }
 
     private const string Token = "header.payload.signature";
@@ -74,13 +75,13 @@ public class IdentityServiceClientTests
 
     private static void AssertBearerAndNoTokenInUrl(HttpRequestMessage request, HttpMethod method)
     {
-        Assert.AreEqual(method, request.Method);
-        Assert.AreEqual("/api/permissions", request.RequestUri.AbsolutePath);
-        Assert.IsNotNull(request.Headers.Authorization, "Authorization header is missing");
-        Assert.AreEqual("Bearer", request.Headers.Authorization.Scheme);
-        Assert.AreEqual(Token, request.Headers.Authorization.Parameter);
-        Assert.IsFalse(request.RequestUri.Query.Contains("authorization", System.StringComparison.OrdinalIgnoreCase));
-        Assert.IsFalse(request.RequestUri.ToString().Contains(Token));
+        ClassicAssert.AreEqual(method, request.Method);
+        ClassicAssert.AreEqual("/api/permissions", request.RequestUri.AbsolutePath);
+        ClassicAssert.IsNotNull(request.Headers.Authorization, "Authorization header is missing");
+        ClassicAssert.AreEqual("Bearer", request.Headers.Authorization.Scheme);
+        ClassicAssert.AreEqual(Token, request.Headers.Authorization.Parameter);
+        ClassicAssert.IsFalse(request.RequestUri.Query.Contains("authorization", System.StringComparison.OrdinalIgnoreCase));
+        ClassicAssert.IsFalse(request.RequestUri.ToString().Contains(Token));
     }
 
     [Test]
@@ -91,7 +92,7 @@ public class IdentityServiceClientTests
         await client.GetPermissions(Token);
 
         AssertBearerAndNoTokenInUrl(requests.Single(), HttpMethod.Get);
-        Assert.AreEqual(string.Empty, requests.Single().RequestUri.Query);
+        ClassicAssert.AreEqual(string.Empty, requests.Single().RequestUri.Query);
     }
 
     [Test]
@@ -104,7 +105,7 @@ public class IdentityServiceClientTests
         await client.AddAdmin(permission, Token);
 
         AssertBearerAndNoTokenInUrl(requests.Single(), HttpMethod.Post);
-        Assert.AreEqual(ExpectedPermissionJson, bodies.Single());
+        ClassicAssert.AreEqual(ExpectedPermissionJson, bodies.Single());
     }
 
     [Test]
@@ -117,7 +118,7 @@ public class IdentityServiceClientTests
         await client.EditAdmin(permission, Token);
 
         AssertBearerAndNoTokenInUrl(requests.Single(), HttpMethod.Put);
-        Assert.AreEqual(ExpectedPermissionJson, bodies.Single());
+        ClassicAssert.AreEqual(ExpectedPermissionJson, bodies.Single());
     }
 
     [Test]
@@ -129,11 +130,11 @@ public class IdentityServiceClientTests
 
         var request = requests.Single();
         AssertBearerAndNoTokenInUrl(request, HttpMethod.Delete);
-        Assert.AreEqual("?id=Some+Admin%231234", request.RequestUri.Query);
+        ClassicAssert.AreEqual("?id=Some+Admin%231234", request.RequestUri.Query);
     }
 
     [Test]
-    public void ResolveCanonicalBattleTag_ServerError_ThrowsHttpRequestException()
+    public async Task ResolveCanonicalBattleTag_ServerError_ThrowsHttpRequestException()
     {
         var handler = new Mock<HttpMessageHandler>();
         handler.Protected()
@@ -142,7 +143,7 @@ public class IdentityServiceClientTests
 
         var client = new IdentityServiceClient(new StubHttpClientFactory(new HttpClient(handler.Object)));
 
-        Assert.ThrowsAsync<HttpRequestException>(async () =>
+        await Assert.ThrowsAsync<HttpRequestException>(async () =>
             await client.ResolveCanonicalBattleTag("torren#11438"));
     }
 

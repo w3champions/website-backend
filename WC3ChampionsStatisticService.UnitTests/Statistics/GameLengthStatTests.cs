@@ -1,5 +1,6 @@
 using System;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using W3C.Contracts.Matchmaking;
 using W3ChampionsStatisticService.W3ChampionsStats.GameLengths;
 
@@ -14,8 +15,8 @@ public class GameLengthStatTests : IntegrationTestBase
         var gameLengthStats = GameLengthStat.Create(GameMode.GM_1v1);
         gameLengthStats.Apply(new TimeSpan(0, 0, 20));
 
-        Assert.AreEqual(1, gameLengthStats.Lengths[0].Games);
-        Assert.AreEqual(0, gameLengthStats.Lengths[1].Games);
+        ClassicAssert.AreEqual(1, gameLengthStats.Lengths[0].Games);
+        ClassicAssert.AreEqual(0, gameLengthStats.Lengths[1].Games);
     }
 
     [Test]
@@ -24,7 +25,7 @@ public class GameLengthStatTests : IntegrationTestBase
         var gameLengthStats = GameLengthStat.Create(GameMode.GM_1v1);
         gameLengthStats.Apply(new TimeSpan(1, 5, 20));
 
-        Assert.AreEqual(1, gameLengthStats.Lengths[120].Games);
-        Assert.AreEqual(3600, gameLengthStats.Lengths[120].Seconds);
+        ClassicAssert.AreEqual(1, gameLengthStats.Lengths[120].Games);
+        ClassicAssert.AreEqual(3600, gameLengthStats.Lengths[120].Seconds);
     }
 }

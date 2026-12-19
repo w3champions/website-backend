@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Routing;
 using Moq;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using W3ChampionsStatisticService.WebApi.ActionFilters;
 
 namespace WC3ChampionsStatisticService.Tests.Friend;
@@ -45,9 +46,9 @@ public class InjectAuthTokenFilterTests
 
         await new InjectAuthTokenFilter().OnActionExecutionAsync(context, next);
 
-        Assert.IsTrue(invoked[0]);
-        Assert.AreEqual("x", context.ActionArguments["authToken"]);
-        Assert.IsNull(context.Result);
+        ClassicAssert.IsTrue(invoked[0]);
+        ClassicAssert.AreEqual("x", context.ActionArguments["authToken"]);
+        ClassicAssert.IsNull(context.Result);
     }
 
     [TestCase(null)]
@@ -58,8 +59,8 @@ public class InjectAuthTokenFilterTests
 
         await new InjectAuthTokenFilter().OnActionExecutionAsync(context, next);
 
-        Assert.IsFalse(invoked[0]);
-        Assert.IsInstanceOf<UnauthorizedObjectResult>(context.Result);
-        Assert.IsFalse(context.ActionArguments.ContainsKey("authToken"));
+        ClassicAssert.IsFalse(invoked[0]);
+        ClassicAssert.IsInstanceOf<UnauthorizedObjectResult>(context.Result);
+        ClassicAssert.IsFalse(context.ActionArguments.ContainsKey("authToken"));
     }
 }

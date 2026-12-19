@@ -1,4 +1,5 @@
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using System.Collections.Generic;
 using System.Linq;
 using W3C.Domain.Rewards.Entities;
@@ -58,10 +59,10 @@ public class PartialRewardAssignmentTests
         var missingRewardIds = allRewardsInTier.Where(id => !string.IsNullOrEmpty(id) && !existingRewardIds.Contains(id)).ToList();
 
         // Assert
-        Assert.AreEqual(1, missingRewardIds.Count, "Should identify exactly one missing reward");
-        Assert.Contains("reward-c", missingRewardIds, "Should identify reward-c as the missing reward");
-        Assert.IsFalse(missingRewardIds.Contains("reward-a"), "Should not include reward-a (user already has it)");
-        Assert.IsFalse(missingRewardIds.Contains("reward-b"), "Should not include reward-b (user already has it)");
+        ClassicAssert.AreEqual(1, missingRewardIds.Count, "Should identify exactly one missing reward");
+        ClassicAssert.Contains("reward-c", missingRewardIds, "Should identify reward-c as the missing reward");
+        ClassicAssert.IsFalse(missingRewardIds.Contains("reward-a"), "Should not include reward-a (user already has it)");
+        ClassicAssert.IsFalse(missingRewardIds.Contains("reward-b"), "Should not include reward-b (user already has it)");
 
         // Additional verification: if user had all rewards, missing list should be empty
         existingAssignments.Add(new RewardAssignment
@@ -83,7 +84,7 @@ public class PartialRewardAssignmentTests
         existingRewardIds = existingTierAssignments.Select(a => a.RewardId).ToHashSet();
         missingRewardIds = allRewardsInTier.Where(id => !string.IsNullOrEmpty(id) && !existingRewardIds.Contains(id)).ToList();
 
-        Assert.AreEqual(0, missingRewardIds.Count, "Should identify no missing rewards when user has all rewards");
+        ClassicAssert.AreEqual(0, missingRewardIds.Count, "Should identify no missing rewards when user has all rewards");
     }
 
     [Test]
@@ -105,7 +106,7 @@ public class PartialRewardAssignmentTests
         var missingRewardIds = allRewardsInTier.Where(id => !string.IsNullOrEmpty(id) && !existingRewardIds.Contains(id)).ToList();
 
         // Assert
-        Assert.AreEqual(0, missingRewardIds.Count, "Empty tier should result in no missing rewards");
+        ClassicAssert.AreEqual(0, missingRewardIds.Count, "Empty tier should result in no missing rewards");
     }
 
     [Test]
@@ -127,8 +128,8 @@ public class PartialRewardAssignmentTests
         var missingRewardIds = allRewardsInTier.Where(id => !string.IsNullOrEmpty(id) && !existingRewardIds.Contains(id)).ToList();
 
         // Assert
-        Assert.AreEqual(2, missingRewardIds.Count, "Should only count valid reward IDs");
-        Assert.Contains("reward-a", missingRewardIds);
-        Assert.Contains("reward-b", missingRewardIds);
+        ClassicAssert.AreEqual(2, missingRewardIds.Count, "Should only count valid reward IDs");
+        ClassicAssert.Contains("reward-a", missingRewardIds);
+        ClassicAssert.Contains("reward-b", missingRewardIds);
     }
 }

@@ -9,6 +9,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using W3C.Contracts.GameObjects;
 using W3C.Contracts.Matchmaking;
 using W3ChampionsStatisticService.Admin.ReplayExport;
@@ -33,15 +34,15 @@ public class ReplayArchiveWriterTests
             new ReplayArchiveInfo { ExportId = "export-1", Label = "Order 42", Filter = new ReplayExportFilter { Patch = "3.0.0" } },
             CancellationToken.None);
 
-        Assert.AreEqual(2, summary.Written);
-        Assert.AreEqual(1, summary.Failed);
+        ClassicAssert.AreEqual(2, summary.Written);
+        ClassicAssert.AreEqual(1, summary.Failed);
         CollectionAssert.AreEquivalent(new[] { matches[0].Id, matches[2].Id }, summary.WrittenMatchIds);
 
         using var zip = new ZipArchive(new MemoryStream(output.ToArray()), ZipArchiveMode.Read);
         var names = zip.Entries.Select(e => e.FullName).ToList();
         CollectionAssert.Contains(names, "replays/2026-10-11_1v1_Happy-UD_vs_Lyn-OC_1.w3g");
         CollectionAssert.Contains(names, "manifest.json");
-        Assert.AreEqual(4, names.Count, "2 replays + 2 manifests");
+        ClassicAssert.AreEqual(4, names.Count, "2 replays + 2 manifests");
 
         using var jsonReader = new StreamReader(zip.GetEntry("manifest.json")!.Open());
         var json = await jsonReader.ReadToEndAsync();
@@ -62,9 +63,9 @@ public class ReplayArchiveWriterTests
 
         var manifest = filter.ForManifest();
 
-        Assert.IsEmpty(manifest.ExcludeExportIds);
-        Assert.IsTrue(manifest.ExcludePastDownloads);
-        Assert.AreEqual("3.0.0", manifest.Patch);
+        ClassicAssert.IsEmpty(manifest.ExcludeExportIds);
+        ClassicAssert.IsTrue(manifest.ExcludePastDownloads);
+        ClassicAssert.AreEqual("3.0.0", manifest.Patch);
         CollectionAssert.AreEqual(new[] { "export-1" }, filter.ExcludeExportIds, "The filter of the ticket stays as it was.");
     }
 
@@ -76,7 +77,7 @@ public class ReplayArchiveWriterTests
         match.MapName = "Northern Isles";
         match.Teams[0].Players.Add(new ReplayExportPlayer { BattleTag = "x#9", Race = Race.HU });
 
-        Assert.AreEqual("2026-10-11_2v2_AT_NorthernIsles_7.w3g", ReplayArchiveWriter.FileName(match));
+        ClassicAssert.AreEqual("2026-10-11_2v2_AT_NorthernIsles_7.w3g", ReplayArchiveWriter.FileName(match));
     }
 
     private static ReplayExportMatch Match(int floId, string tag1, string tag2) => new()

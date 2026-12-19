@@ -3,6 +3,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Text.Json;
 using System.Threading.Tasks;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using W3ChampionsStatisticService.LagReports;
 
 namespace WC3ChampionsStatisticService.Tests.LagReports;
@@ -67,7 +68,7 @@ public class LagReportTransportTests : IntegrationTestBase
         // The controller's static helpers are the integration seam: they encapsulate
         // exactly the DTO→domain transformation that SubmitReport performs before
         // calling the repository.
-        Assert.IsNull(LagReportController.ValidateSubmission(dto));
+        ClassicAssert.IsNull(LagReportController.ValidateSubmission(dto));
         var player = LagReportController.MapToPlayer(dto, "TransportTester#0001");
 
         var template = new LagReport

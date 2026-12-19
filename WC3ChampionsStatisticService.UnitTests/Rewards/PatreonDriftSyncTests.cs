@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using Moq;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using W3C.Domain.Rewards.Abstractions;
 using W3C.Domain.Rewards.Entities;
 using W3C.Domain.Rewards.Repositories;
@@ -165,14 +166,14 @@ public class PatreonDriftSyncTests
         var syncResult = await _service.SyncDrift(driftResult, dryRun: true);
 
         // Assert
-        Assert.IsTrue(syncResult.Success);
-        Assert.IsTrue(syncResult.WasDryRun);
-        Assert.AreEqual(1, syncResult.MembersAdded);
-        Assert.AreEqual(1, syncResult.AssignmentsRevoked);
+        ClassicAssert.IsTrue(syncResult.Success);
+        ClassicAssert.IsTrue(syncResult.WasDryRun);
+        ClassicAssert.AreEqual(1, syncResult.MembersAdded);
+        ClassicAssert.AreEqual(1, syncResult.AssignmentsRevoked);
         // TiersUpdated is 0: the no-op guard fires before the dry-run short-circuit.
         // PatreonTiersFiltered is null → actionableTiers is empty → matches existing empty set.
-        Assert.AreEqual(0, syncResult.TiersUpdated);
-        Assert.AreEqual(0, syncResult.ProcessedAssociations.Count); // No processing in dry run
+        ClassicAssert.AreEqual(0, syncResult.TiersUpdated);
+        ClassicAssert.AreEqual(0, syncResult.ProcessedAssociations.Count); // No processing in dry run
 
         // Verify no actual association changes happened in dry run
         _mockAssociationRepository.Verify(x => x.Create(It.IsAny<ProductMappingUserAssociation>()), Times.Never);
@@ -196,13 +197,13 @@ public class PatreonDriftSyncTests
         var syncResult = await _service.SyncDrift(driftResult, dryRun: false);
 
         // Assert
-        Assert.IsTrue(syncResult.Success);
-        Assert.IsFalse(syncResult.WasDryRun);
-        Assert.AreEqual(0, syncResult.MembersAdded);
-        Assert.AreEqual(0, syncResult.AssignmentsRevoked);
-        Assert.AreEqual(0, syncResult.TiersUpdated);
-        Assert.AreEqual(0, syncResult.ProcessedAssociations.Count);
-        Assert.AreEqual(0, syncResult.Errors.Count);
+        ClassicAssert.IsTrue(syncResult.Success);
+        ClassicAssert.IsFalse(syncResult.WasDryRun);
+        ClassicAssert.AreEqual(0, syncResult.MembersAdded);
+        ClassicAssert.AreEqual(0, syncResult.AssignmentsRevoked);
+        ClassicAssert.AreEqual(0, syncResult.TiersUpdated);
+        ClassicAssert.AreEqual(0, syncResult.ProcessedAssociations.Count);
+        ClassicAssert.AreEqual(0, syncResult.Errors.Count);
 
         // Verify no association changes happened
         _mockAssociationRepository.Verify(x => x.Create(It.IsAny<ProductMappingUserAssociation>()), Times.Never);
@@ -257,9 +258,9 @@ public class PatreonDriftSyncTests
         var syncResult = await _service.SyncDrift(driftResult, dryRun: false);
 
         // Assert
-        Assert.IsTrue(syncResult.Success);
-        Assert.IsFalse(syncResult.WasDryRun);
-        Assert.AreEqual(1, syncResult.MembersAdded);
+        ClassicAssert.IsTrue(syncResult.Success);
+        ClassicAssert.IsFalse(syncResult.WasDryRun);
+        ClassicAssert.AreEqual(1, syncResult.MembersAdded);
 
         // Verify actual association processing happened (now uses batch GetAll instead of individual calls)
         _mockPatreonLinkRepository.Verify(x => x.GetAll(), Times.AtLeastOnce);
@@ -330,23 +331,23 @@ public class PatreonDriftSyncTests
         var result = await _oauthService.UnlinkAccount(battleTag);
 
         // Assert
-        Assert.IsTrue(result, "Unlink operation should succeed");
+        ClassicAssert.IsTrue(result, "Unlink operation should succeed");
 
         // Verify that only Patreon associations were revoked
         var patreonAssociations = activeAssociations.Where(a => a.ProviderId == "patreon").ToList();
         foreach (var association in patreonAssociations)
         {
-            Assert.AreEqual(AssociationStatus.Revoked, association.Status,
+            ClassicAssert.AreEqual(AssociationStatus.Revoked, association.Status,
                 $"Patreon association {association.Id} should be revoked");
-            Assert.IsTrue(association.Metadata.ContainsKey("revocation_reason"),
+            ClassicAssert.IsTrue(association.Metadata.ContainsKey("revocation_reason"),
                 "Revoked association should have revocation reason in metadata");
-            Assert.AreEqual("Account unlinked by user", association.Metadata["revocation_reason"],
+            ClassicAssert.AreEqual("Account unlinked by user", association.Metadata["revocation_reason"],
                 "Revocation reason should be set correctly");
         }
 
         // Verify Ko-Fi association was not touched
         var kofiAssociation = activeAssociations.First(a => a.ProviderId == "kofi");
-        Assert.AreEqual(AssociationStatus.Active, kofiAssociation.Status,
+        ClassicAssert.AreEqual(AssociationStatus.Active, kofiAssociation.Status,
             "Non-Patreon associations should remain active");
 
         // Verify repository calls
@@ -387,7 +388,7 @@ public class PatreonDriftSyncTests
         var result = await _oauthService.UnlinkAccount(battleTag);
 
         // Assert
-        Assert.IsTrue(result, "Unlink operation should succeed");
+        ClassicAssert.IsTrue(result, "Unlink operation should succeed");
 
         // Verify repository calls
         _mockAssociationRepository.Verify(x => x.GetProductMappingsByUserId(battleTag), Times.Once,
@@ -432,7 +433,7 @@ public class PatreonDriftSyncTests
         var result = await _oauthService.UnlinkAccount(battleTag);
 
         // Assert
-        Assert.IsTrue(result, "Unlink operation should succeed");
+        ClassicAssert.IsTrue(result, "Unlink operation should succeed");
 
         // Verify repository calls
         _mockAssociationRepository.Verify(x => x.GetProductMappingsByUserId(battleTag), Times.Once,
@@ -653,18 +654,18 @@ public class PatreonDriftSyncTests
         var syncResult = await _service.SyncDrift(driftResult, dryRun: false);
 
         // Assert
-        Assert.IsTrue(syncResult.Success, $"{scenarioName} should succeed");
+        ClassicAssert.IsTrue(syncResult.Success, $"{scenarioName} should succeed");
 
         if (scenarioName == "DualTierAddition")
         {
             // For missing member scenario, check MembersAdded instead of TiersUpdated
-            Assert.AreEqual(1, syncResult.MembersAdded, $"{scenarioName} should add one new member");
-            Assert.AreEqual(0, syncResult.TiersUpdated, $"{scenarioName} should not update existing tiers");
+            ClassicAssert.AreEqual(1, syncResult.MembersAdded, $"{scenarioName} should add one new member");
+            ClassicAssert.AreEqual(0, syncResult.TiersUpdated, $"{scenarioName} should not update existing tiers");
         }
         else
         {
             // For tier mismatch scenarios, check TiersUpdated
-            Assert.AreEqual(expectedTiersUpdated, syncResult.TiersUpdated, $"{scenarioName} should update expected number of tiers");
+            ClassicAssert.AreEqual(expectedTiersUpdated, syncResult.TiersUpdated, $"{scenarioName} should update expected number of tiers");
         }
 
         // Verify reconciliation was called at least once to handle rewards
@@ -717,7 +718,7 @@ public class PatreonDriftSyncTests
                        (string)i.Arguments[0] == battleTag)
             .ToList();
 
-        Assert.IsTrue(reconciliationCalls.Any(),
+        ClassicAssert.IsTrue(reconciliationCalls.Any(),
             "DualTierAddition: Should have reconciliation calls to assign all rewards for fresh dual-tier patron");
 
         return Task.CompletedTask;
@@ -734,7 +735,7 @@ public class PatreonDriftSyncTests
                        (string)i.Arguments[0] == battleTag)
             .ToList();
 
-        Assert.IsTrue(reconciliationCalls.Any(),
+        ClassicAssert.IsTrue(reconciliationCalls.Any(),
             "TierDowngrade: Should have reconciliation calls to remove silver-specific rewards while preserving bronze");
 
         return Task.CompletedTask;
@@ -751,7 +752,7 @@ public class PatreonDriftSyncTests
                        (string)i.Arguments[0] == battleTag)
             .ToList();
 
-        Assert.IsTrue(reconciliationCalls.Any(),
+        ClassicAssert.IsTrue(reconciliationCalls.Any(),
             "TierUpgrade: Should have reconciliation calls to add silver rewards without duplicating shared ones");
 
         return Task.CompletedTask;
@@ -842,21 +843,21 @@ public class PatreonDriftSyncTests
         var syncResult = await _service.SyncDrift(driftResult, dryRun: false);
 
         // Assert
-        Assert.IsTrue(syncResult.Success, "Sync should succeed");
-        Assert.AreEqual(1, syncResult.MembersAdded, "Should add 1 member");
+        ClassicAssert.IsTrue(syncResult.Success, "Sync should succeed");
+        ClassicAssert.AreEqual(1, syncResult.MembersAdded, "Should add 1 member");
 
         // Filter picks the single highest-amount TIERED tier
-        Assert.AreEqual(1, createdAssociations.Count,
+        ClassicAssert.AreEqual(1, createdAssociations.Count,
             "Should create only 1 association for TIERED rewards");
 
         // Gold (6482070) wins — it has the highest amount_cents
-        Assert.AreEqual("6482070", createdAssociations[0].ProviderProductId,
+        ClassicAssert.AreEqual("6482070", createdAssociations[0].ProviderProductId,
             "Should process the highest-amount tier (Gold), not the first in the list (Silver)");
-        Assert.AreEqual("gold-mapping-id", createdAssociations[0].ProductMappingId,
+        ClassicAssert.AreEqual("gold-mapping-id", createdAssociations[0].ProductMappingId,
             "Should use the Gold tier mapping");
 
         // Silver must NOT be created
-        Assert.IsFalse(createdAssociations.Any(a => a.ProviderProductId == "6482057"),
+        ClassicAssert.IsFalse(createdAssociations.Any(a => a.ProviderProductId == "6482057"),
             "Should NOT process the lower-amount Silver tier");
     }
 
@@ -983,28 +984,28 @@ public class PatreonDriftSyncTests
         var syncResult = await _service.SyncDrift(driftResult, dryRun: false);
 
         // Assert
-        Assert.IsTrue(syncResult.Success, "Sync should succeed");
-        Assert.AreEqual(1, syncResult.MembersAdded, "Should add 1 member");
+        ClassicAssert.IsTrue(syncResult.Success, "Sync should succeed");
+        ClassicAssert.AreEqual(1, syncResult.MembersAdded, "Should add 1 member");
 
         // Should create 3 associations total:
         // - 1 for the highest-amount TIERED (tiered-2, 800¢)
         // - 1 for OneTime (onetime-bonus)
         // - 1 for Recurring (recurring-perk)
-        Assert.AreEqual(3, createdAssociations.Count,
+        ClassicAssert.AreEqual(3, createdAssociations.Count,
             "Should create 3 associations: 1 highest-amount TIERED + 2 non-TIERED");
 
         // Verify the highest-amount TIERED tier (tiered-2) was processed
-        Assert.IsTrue(createdAssociations.Any(a => a.ProviderProductId == "tiered-2"),
+        ClassicAssert.IsTrue(createdAssociations.Any(a => a.ProviderProductId == "tiered-2"),
             "Should process the highest-amount TIERED tier (tiered-2, 800¢)");
 
         // Verify the lower-amount TIERED tier (tiered-1) was NOT processed
-        Assert.IsFalse(createdAssociations.Any(a => a.ProviderProductId == "tiered-1"),
+        ClassicAssert.IsFalse(createdAssociations.Any(a => a.ProviderProductId == "tiered-1"),
             "Should NOT process the lower-amount TIERED tier (tiered-1, 200¢)");
 
         // Verify all non-TIERED were processed
-        Assert.IsTrue(createdAssociations.Any(a => a.ProviderProductId == "onetime-bonus"),
+        ClassicAssert.IsTrue(createdAssociations.Any(a => a.ProviderProductId == "onetime-bonus"),
             "Should process OneTime tier");
-        Assert.IsTrue(createdAssociations.Any(a => a.ProviderProductId == "recurring-perk"),
+        ClassicAssert.IsTrue(createdAssociations.Any(a => a.ProviderProductId == "recurring-perk"),
             "Should process Recurring tier");
     }
 
@@ -1164,27 +1165,27 @@ public class PatreonDriftSyncTests
         var driftResult = await _service.DetectDrift();
 
         // Assert
-        Assert.IsNotNull(driftResult, "Drift result should not be null");
+        ClassicAssert.IsNotNull(driftResult, "Drift result should not be null");
 
         if (shouldDetectDrift)
         {
-            Assert.IsTrue(driftResult.HasDrift,
+            ClassicAssert.IsTrue(driftResult.HasDrift,
                 $"Should detect drift for scenario: {description}");
         }
         else
         {
-            Assert.IsFalse(driftResult.HasDrift,
+            ClassicAssert.IsFalse(driftResult.HasDrift,
                 $"Should NOT detect drift for scenario: {description}");
         }
 
-        Assert.AreEqual(expectedMismatchCount, driftResult.MismatchedTiers.Count,
+        ClassicAssert.AreEqual(expectedMismatchCount, driftResult.MismatchedTiers.Count,
             $"Mismatch count incorrect for scenario: {description}");
 
         // Additional validation for mismatch details when applicable
         if (expectedMismatchCount > 0 && driftResult.MismatchedTiers.Any())
         {
             var mismatch = driftResult.MismatchedTiers[0];
-            Assert.AreEqual(battleTag, mismatch.UserId, "Mismatched user ID incorrect");
+            ClassicAssert.AreEqual(battleTag, mismatch.UserId, "Mismatched user ID incorrect");
             Assert.That(mismatch.PatreonTiers, Is.EquivalentTo(patreonEntitledTiers.Select(t => t.TierId).ToList()),
                 "Patreon tiers in mismatch record incorrect");
             Assert.That(mismatch.InternalTiers, Is.EquivalentTo(internalStoredTiers),
@@ -1194,7 +1195,7 @@ public class PatreonDriftSyncTests
         // Check for extra assignments when user lost tiers
         if (!patreonEntitledTiers.Any() && internalStoredTiers.Any())
         {
-            Assert.IsTrue(driftResult.ExtraAssignments.Count > 0,
+            ClassicAssert.IsTrue(driftResult.ExtraAssignments.Count > 0,
                 "Should have extra assignments when user lost all tiers");
         }
     }
@@ -1255,7 +1256,7 @@ public class PatreonDriftSyncTests
         var result = await _service.SyncSingleUser(battleTag, patreonUserId, "user-token");
 
         // null from campaign API → SyncSingleUser returns early; SyncAction stays at default None
-        Assert.AreEqual(UserSyncAction.None, result.SyncAction,
+        ClassicAssert.AreEqual(UserSyncAction.None, result.SyncAction,
             "SyncAction must be None when the user is not a member of our campaign");
         _mockAssociationRepository.Verify(r => r.Create(It.IsAny<ProductMappingUserAssociation>()), Times.Never,
             "Should not create any associations for a non-member");
@@ -1290,8 +1291,8 @@ public class PatreonDriftSyncTests
 
         var result = await _service.SyncSingleUser(battleTag, patreonUserId, "user-token");
 
-        Assert.IsTrue(result.Success, "Sync should succeed for active patron");
-        Assert.AreEqual(UserSyncAction.CreateNew, result.SyncAction,
+        ClassicAssert.IsTrue(result.Success, "Sync should succeed for active patron");
+        ClassicAssert.AreEqual(UserSyncAction.CreateNew, result.SyncAction,
             "Should create new associations for an active patron with no existing associations");
     }
 
@@ -1326,11 +1327,11 @@ public class PatreonDriftSyncTests
 
         var result = await _service.SyncSingleUser(battleTag, patreonUserId, "user-token");
 
-        Assert.AreEqual(UserSyncAction.CreateNew, result.SyncAction,
+        ClassicAssert.AreEqual(UserSyncAction.CreateNew, result.SyncAction,
             "Should create new associations");
 
         // Only Gold association created — Bronze must be filtered out
-        Assert.AreEqual(1, createdAssociations.Count,
+        ClassicAssert.AreEqual(1, createdAssociations.Count,
             "Should create exactly 1 association (Gold only)");
         _mockAssociationRepository.Verify(r => r.Create(
             It.Is<ProductMappingUserAssociation>(a => a.ProviderProductId == "6482070")), Times.Once,
@@ -1355,7 +1356,7 @@ public class PatreonDriftSyncTests
 
         var result = await _service.SyncSingleUser(battleTag, patreonUserId, "user-token");
 
-        Assert.AreEqual(UserSyncAction.None, result.SyncAction,
+        ClassicAssert.AreEqual(UserSyncAction.None, result.SyncAction,
             "Action must be None when user is not in any campaign");
         _mockAssociationRepository.Verify(r => r.Create(It.IsAny<ProductMappingUserAssociation>()), Times.Never,
             "No associations should be created");
@@ -1407,8 +1408,8 @@ public class PatreonDriftSyncTests
 
         var result = await _service.SyncSingleUser(battleTag, patreonUserId, "user-token");
 
-        Assert.IsTrue(result.Success, "Sync should succeed");
-        Assert.AreEqual(UserSyncAction.UpdateTiers, result.SyncAction,
+        ClassicAssert.IsTrue(result.Success, "Sync should succeed");
+        ClassicAssert.AreEqual(UserSyncAction.UpdateTiers, result.SyncAction,
             "Should be UpdateTiers when patron downgrades from Gold to Bronze");
 
         // Gold should be revoked
@@ -1465,8 +1466,8 @@ public class PatreonDriftSyncTests
 
         var result = await _service.SyncSingleUser(battleTag, patreonUserId, "user-token");
 
-        Assert.IsTrue(result.Success, "Sync should succeed");
-        Assert.AreEqual(UserSyncAction.UpdateTiers, result.SyncAction,
+        ClassicAssert.IsTrue(result.Success, "Sync should succeed");
+        ClassicAssert.AreEqual(UserSyncAction.UpdateTiers, result.SyncAction,
             "Should be UpdateTiers — Patreon filtered side is Gold, internal is Bronze");
 
         // Bronze revoked, Gold created
@@ -1506,8 +1507,8 @@ public class PatreonDriftSyncTests
 
         var result = await _service.SyncSingleUser(battleTag, patreonUserId, "user-token");
 
-        Assert.IsTrue(result.Success, "Pending charge patron should be treated as active");
-        Assert.AreEqual(UserSyncAction.CreateNew, result.SyncAction,
+        ClassicAssert.IsTrue(result.Success, "Pending charge patron should be treated as active");
+        ClassicAssert.AreEqual(UserSyncAction.CreateNew, result.SyncAction,
             "Should create new associations for a Pending-charge patron (treated as active)");
     }
 
@@ -1539,8 +1540,8 @@ public class PatreonDriftSyncTests
 
         var result = await _service.SyncSingleUser(battleTag, patreonUserId, "user-token");
 
-        Assert.IsTrue(result.Success, "Free Trial patron should be treated as active");
-        Assert.AreEqual(UserSyncAction.CreateNew, result.SyncAction,
+        ClassicAssert.IsTrue(result.Success, "Free Trial patron should be treated as active");
+        ClassicAssert.AreEqual(UserSyncAction.CreateNew, result.SyncAction,
             "Should create new associations for a Free-Trial patron (treated as active)");
     }
 
@@ -1594,12 +1595,12 @@ public class PatreonDriftSyncTests
 
         var driftResult = await _service.DetectDrift();
 
-        Assert.IsTrue(driftResult.HasDrift, "Should detect drift when active patron has no internal rewards");
-        Assert.AreEqual(1, driftResult.MissingMembers.Count,
+        ClassicAssert.IsTrue(driftResult.HasDrift, "Should detect drift when active patron has no internal rewards");
+        ClassicAssert.AreEqual(1, driftResult.MissingMembers.Count,
             "Should report exactly one missing member (TORREN)");
-        Assert.AreEqual(patreonUserId, driftResult.MissingMembers[0].PatreonUserId,
+        ClassicAssert.AreEqual(patreonUserId, driftResult.MissingMembers[0].PatreonUserId,
             "Missing member should be TORREN's Patreon user ID");
-        Assert.IsTrue(driftResult.MissingMembers[0].EntitledTiers.Any(t => t.TierId == "6482070"),
+        ClassicAssert.IsTrue(driftResult.MissingMembers[0].EntitledTiers.Any(t => t.TierId == "6482070"),
             "Missing member's entitled tiers should include Gold (6482070)");
     }
 
@@ -1663,10 +1664,10 @@ public class PatreonDriftSyncTests
 
         var driftResult = await _service.DetectDrift();
 
-        Assert.IsFalse(driftResult.HasDrift,
+        ClassicAssert.IsFalse(driftResult.HasDrift,
             "Should NOT detect drift when Free Trial patron has the correct internal Gold association");
-        Assert.AreEqual(0, driftResult.MissingMembers.Count, "No missing members expected");
-        Assert.AreEqual(0, driftResult.MismatchedTiers.Count, "No tier mismatches expected");
+        ClassicAssert.AreEqual(0, driftResult.MissingMembers.Count, "No missing members expected");
+        ClassicAssert.AreEqual(0, driftResult.MismatchedTiers.Count, "No tier mismatches expected");
     }
 
     [Test]
@@ -1729,11 +1730,11 @@ public class PatreonDriftSyncTests
 
         var driftResult = await _service.DetectDrift();
 
-        Assert.IsTrue(driftResult.HasDrift,
+        ClassicAssert.IsTrue(driftResult.HasDrift,
             "Should detect drift for cancelled patron with stale associations");
-        Assert.IsTrue(driftResult.ExtraAssignments.Count > 0,
+        ClassicAssert.IsTrue(driftResult.ExtraAssignments.Count > 0,
             "Should report stale associations as extra assignments");
-        Assert.AreEqual(battleTag.ToLowerInvariant(),
+        ClassicAssert.AreEqual(battleTag.ToLowerInvariant(),
             driftResult.ExtraAssignments[0].UserId.ToLowerInvariant(),
             "Extra assignment should reference the cancelled patron");
     }
@@ -1765,9 +1766,9 @@ public class PatreonDriftSyncTests
 
         var syncResult = await _service.SyncDrift(driftResult, dryRun: true);
 
-        Assert.IsTrue(syncResult.Success, "Dry-run sync should succeed");
-        Assert.IsTrue(syncResult.WasDryRun, "WasDryRun must be true");
-        Assert.AreEqual(1, syncResult.MembersAdded,
+        ClassicAssert.IsTrue(syncResult.Success, "Dry-run sync should succeed");
+        ClassicAssert.IsTrue(syncResult.WasDryRun, "WasDryRun must be true");
+        ClassicAssert.AreEqual(1, syncResult.MembersAdded,
             "MembersAdded counter should be incremented even in dry-run");
 
         // Critical: no repository mutations or reconciliation in dry run
@@ -1849,11 +1850,11 @@ public class PatreonDriftSyncTests
         };
 
         var firstResult = await _service.SyncDrift(buildDrift(), dryRun: false);
-        Assert.IsTrue(firstResult.Success, "First pass should succeed");
-        Assert.AreEqual(1, firstResult.MembersAdded, "First pass should add 1 member");
+        ClassicAssert.IsTrue(firstResult.Success, "First pass should succeed");
+        ClassicAssert.AreEqual(1, firstResult.MembersAdded, "First pass should add 1 member");
 
         var secondResult = await _service.SyncDrift(buildDrift(), dryRun: false);
-        Assert.IsTrue(secondResult.Success, "Second pass should also succeed");
+        ClassicAssert.IsTrue(secondResult.Success, "Second pass should also succeed");
 
         // The association is skipped on the second call because GetProductMappingsByUserId
         // returns the already-created association, so the batch method skips it.
@@ -1929,11 +1930,11 @@ public class PatreonDriftSyncTests
 
         var syncResult = await _service.SyncDrift(driftResult, dryRun: false);
 
-        Assert.IsTrue(syncResult.Success,
+        ClassicAssert.IsTrue(syncResult.Success,
             "Overall sync should succeed even with one unlinked member (silent skip)");
-        Assert.AreEqual(2, syncResult.MembersAdded,
+        ClassicAssert.AreEqual(2, syncResult.MembersAdded,
             "Both entries increment MembersAdded; the unlinked one is silently skipped before creating associations");
-        Assert.AreEqual(0, syncResult.Errors.Count,
+        ClassicAssert.AreEqual(0, syncResult.Errors.Count,
             "Missing BattleTag link is a silent skip, not an error");
 
         // Only the linked account should have an association created
@@ -2018,10 +2019,10 @@ public class PatreonDriftSyncTests
 
         var driftResult = await _service.DetectDrift();
 
-        Assert.IsTrue(driftResult.HasDrift, "Should detect tier mismatch");
+        ClassicAssert.IsTrue(driftResult.HasDrift, "Should detect tier mismatch");
         var mismatch = driftResult.MismatchedTiers.SingleOrDefault();
-        Assert.IsNotNull(mismatch, "Should report exactly one tier mismatch");
-        Assert.AreEqual(canonicalBattleTag, mismatch.UserId,
+        ClassicAssert.IsNotNull(mismatch, "Should report exactly one tier mismatch");
+        ClassicAssert.AreEqual(canonicalBattleTag, mismatch.UserId,
             "TierMismatch.UserId must be the canonical-cased BattleTag (TORREN#11438), not lowercased");
     }
 
@@ -2174,7 +2175,7 @@ public class PatreonDriftSyncTests
 
         // Act — SyncDrift catches per-RA errors and continues; must not throw
         var driftResult = await _service.DetectDrift();
-        Assert.DoesNotThrowAsync(async () =>
+        await Assert.DoesNotThrowAsync(async () =>
             await _service.SyncDrift(driftResult, dryRun: false),
             "SyncDrift must swallow per-RA errors and not propagate them to the caller.");
     }
@@ -2223,7 +2224,7 @@ public class PatreonDriftSyncTests
 
         // Act
         var driftResult = await _service.DetectDrift();
-        Assert.DoesNotThrowAsync(async () => await _service.SyncDrift(driftResult, dryRun: false),
+        await Assert.DoesNotThrowAsync(async () => await _service.SyncDrift(driftResult, dryRun: false),
             "SyncDrift must not throw when one RA revoke fails — remaining RAs must still be processed.");
 
         // Assert — ra-1 and ra-3 were revoked despite ra-2 throwing
