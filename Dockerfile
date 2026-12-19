@@ -1,4 +1,4 @@
-FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build-env
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build-env
 
 WORKDIR /src
 
@@ -20,7 +20,7 @@ RUN dotnet build "W3ChampionsStatisticService.csproj" -c Release --no-restore
 
 RUN dotnet publish "W3ChampionsStatisticService.csproj" -c Release -o "/app/out" --no-restore
 
-FROM mcr.microsoft.com/dotnet/aspnet:8.0
+FROM mcr.microsoft.com/dotnet/aspnet:10.0
 WORKDIR /app
 COPY --from=build-env /app/out .
 
