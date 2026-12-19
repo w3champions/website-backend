@@ -6,7 +6,7 @@
             "type": "coreclr",
             "request": "launch",
             "preLaunchTask": "build",
-            "program": "${workspaceFolder}/W3ChampionsStatisticService/bin/Debug/net8.0/W3ChampionsStatisticService.dll",
+            "program": "${workspaceFolder}/W3ChampionsStatisticService/bin/Debug/net10.0/W3ChampionsStatisticService.dll",
             "args": [],
             "cwd": "${workspaceFolder}/W3ChampionsStatisticService",
             "stopAtEntry": false,

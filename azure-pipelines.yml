@@ -1,7 +1,7 @@
 name: $(Build.BuildID)
 
 pool:
-  vmImage: "ubuntu-22.04"
+  vmImage: "ubuntu-24.04"
 
 variables:
   - group: Secrets
