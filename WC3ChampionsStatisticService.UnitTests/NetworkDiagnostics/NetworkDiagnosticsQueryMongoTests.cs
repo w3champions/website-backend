@@ -259,7 +259,8 @@ public class NetworkDiagnosticsQueryMongoTests
         ClassicAssert.IsTrue(aggregate["allowDiskUse"].ToBoolean());
         ClassicAssert.AreEqual(new[] { "aggregate", "find", "find", "find" }, others.Select(c => c.GetElement(0).Name));
         // A page that is buffered anyway comes in one round trip; a stream in batches.
-        ClassicAssert.AreEqual(3, others[1]["batchSize"].ToInt32());
+        // Driver 3.x adds one to a batchSize that equals the limit (find/getMore/killCursors spec), so the server closes the cursor with the first batch.
+        ClassicAssert.AreEqual(3 + 1, others[1]["batchSize"].ToInt32());
         ClassicAssert.AreEqual(500, others[3]["batchSize"].ToInt32());
         foreach (var command in others.Append(aggregate))
         {
