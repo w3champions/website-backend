@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using Microsoft.AspNetCore.Mvc;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using W3ChampionsStatisticService.Heroes;
 
 namespace WC3ChampionsStatisticService.Tests.Heroes;
@@ -20,14 +21,14 @@ public class HeroTests
 
         var expectedCount = Enum.GetValues<HeroType>().Count(hero => (int)hero >= 0 && (int)hero < 100);
 
-        Assert.AreEqual(expectedCount, filters?.Count);
+        ClassicAssert.AreEqual(expectedCount, filters?.Count);
 
-        Assert.AreEqual(HeroSource.Unknown, Hero.ParseHeroSource(filters[0].Type));
-        Assert.AreEqual("allfilter", filters[0].Name);
+        ClassicAssert.AreEqual(HeroSource.Unknown, Hero.ParseHeroSource(filters[0].Type));
+        ClassicAssert.AreEqual("allfilter", filters[0].Name);
 
         foreach (var filter in filters.Skip(1))
         {
-            Assert.AreEqual(HeroSource.Classic, Hero.ParseHeroSource(filter.Type));
+            ClassicAssert.AreEqual(HeroSource.Classic, Hero.ParseHeroSource(filter.Type));
         }
     }
 
@@ -35,9 +36,9 @@ public class HeroTests
     public void HeroParse(MM.Hero heroData, HeroType expectedType)
     {
         var hero = new Hero(heroData);
-        Assert.AreEqual(expectedType, hero.Id);
-        Assert.AreEqual(HeroSource.Classic, hero.Source);
-        Assert.AreEqual(Enum.GetName(expectedType)!.ToLower(), hero.Name);
+        ClassicAssert.AreEqual(expectedType, hero.Id);
+        ClassicAssert.AreEqual(HeroSource.Classic, hero.Source);
+        ClassicAssert.AreEqual(Enum.GetName(expectedType)!.ToLower(), hero.Name);
     }
 
     public static object[] HeroCases()
@@ -61,8 +62,8 @@ public class HeroTests
         var invalidHeroData = new MM.Hero { icon = "test-path/hero-invalid.png", level = 1 };
         var hero = new Hero(invalidHeroData);
 
-        Assert.AreEqual(HeroType.Unknown, hero.Id);
-        Assert.AreEqual(HeroSource.Unknown, hero.Source);
+        ClassicAssert.AreEqual(HeroType.Unknown, hero.Id);
+        ClassicAssert.AreEqual(HeroSource.Unknown, hero.Source);
     }
 
     [TestCaseSource(nameof(ReforgedHeroCases))]
@@ -70,9 +71,9 @@ public class HeroTests
     {
         var hero = new Hero(heroData);
 
-        Assert.AreEqual(expectedType, hero.Id);
-        Assert.AreEqual(expectedName, hero.Name);
-        Assert.AreEqual(HeroSource.Reforged, hero.Source);
+        ClassicAssert.AreEqual(expectedType, hero.Id);
+        ClassicAssert.AreEqual(expectedName, hero.Name);
+        ClassicAssert.AreEqual(HeroSource.Reforged, hero.Source);
     }
 
     public static object[] ReforgedHeroCases()

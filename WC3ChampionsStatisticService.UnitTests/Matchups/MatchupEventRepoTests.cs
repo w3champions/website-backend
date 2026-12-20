@@ -1,5 +1,6 @@
 using MongoDB.Bson;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using System;
 using System.Threading.Tasks;
 using W3C.Domain.MatchmakingService;
@@ -25,8 +26,8 @@ public class MatchupEventRepoTests : IntegrationTestBase
 
         var events = await matchEventRepository.Load<MatchFinishedEvent>(null);
 
-        Assert.AreEqual(1, events.Count);
-        Assert.AreEqual(false, events[0].WasFromSync);
+        ClassicAssert.AreEqual(1, events.Count);
+        ClassicAssert.AreEqual(false, events[0].WasFromSync);
     }
 
     [Test]
@@ -47,9 +48,9 @@ public class MatchupEventRepoTests : IntegrationTestBase
 
         var events = await matchEventRepository.Load<MatchFinishedEvent>(null);
 
-        Assert.AreEqual(2, events.Count);
-        Assert.AreEqual(false, events[0].WasFromSync);
-        Assert.AreEqual(true, events[1].WasFromSync);
+        ClassicAssert.AreEqual(2, events.Count);
+        ClassicAssert.AreEqual(false, events[0].WasFromSync);
+        ClassicAssert.AreEqual(true, events[1].WasFromSync);
     }
 
     [Test]
@@ -69,7 +70,7 @@ public class MatchupEventRepoTests : IntegrationTestBase
 
         var events = await matchEventRepository.LoadStartedMatches();
 
-        Assert.AreEqual(1, events.Count);
-        Assert.AreEqual(startEvent1.match.id, events[0].match.id);
+        ClassicAssert.AreEqual(1, events.Count);
+        ClassicAssert.AreEqual(startEvent1.match.id, events[0].match.id);
     }
 }

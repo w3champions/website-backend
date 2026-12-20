@@ -8,6 +8,7 @@ using Mongo2Go;
 using MongoDB.Bson;
 using MongoDB.Driver;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using W3ChampionsStatisticService.Admin.ReplayExport;
 
 namespace WC3ChampionsStatisticService.Tests.Admin.ReplayExport;
@@ -51,10 +52,10 @@ public class ReplayExportIndexTests
         foreach (var spec in ReplayExportIndexes.Specs)
         {
             var found = (await IndexesOf(spec.Collection)).Where(i => ReplayExportIndexes.SameKeys(i["key"].AsBsonDocument, spec.Keys)).ToList();
-            Assert.AreEqual(1, found.Count, spec.Name);
-            Assert.AreEqual(spec.Name, found[0]["name"].AsString);
+            ClassicAssert.AreEqual(1, found.Count, spec.Name);
+            ClassicAssert.AreEqual(spec.Name, found[0]["name"].AsString);
         }
-        Assert.IsEmpty(_logger.At(LogLevel.Warning).Concat(_logger.At(LogLevel.Error)));
+        ClassicAssert.IsEmpty(_logger.At(LogLevel.Warning).Concat(_logger.At(LogLevel.Error)));
     }
 
     [Test]
@@ -69,7 +70,7 @@ public class ReplayExportIndexTests
         var names = (await IndexesOf(spec.Collection)).Select(i => i["name"].AsString).ToList();
         CollectionAssert.Contains(names, "made_by_hand");
         CollectionAssert.DoesNotContain(names, spec.Name);
-        Assert.IsTrue(_logger.Messages.Any(m => m.Contains("exists as made_by_hand")));
+        ClassicAssert.IsTrue(_logger.Messages.Any(m => m.Contains("exists as made_by_hand")));
     }
 
     [Test]
@@ -82,7 +83,7 @@ public class ReplayExportIndexTests
 
         await new ReplayExportIndexes(_client, _logger).EnsureAsync(CancellationToken.None);
 
-        Assert.AreEqual(1, _logger.At(LogLevel.Warning).Count(m => m.Contains(spec.Name) && m.Contains("conflicts")));
+        ClassicAssert.AreEqual(1, _logger.At(LogLevel.Warning).Count(m => m.Contains(spec.Name) && m.Contains("conflicts")));
         foreach (var other in ReplayExportIndexes.Specs.Skip(1))
         {
             CollectionAssert.Contains((await IndexesOf(other.Collection)).Select(i => i["name"].AsString), other.Name);
@@ -99,25 +100,25 @@ public class ReplayExportIndexTests
         {
             CollectionAssert.DoesNotContain((await IndexesOf(spec.Collection)).Select(i => i["name"].AsString), spec.Name);
         }
-        Assert.AreEqual(ReplayExportIndexes.Specs.Count, _logger.At(LogLevel.Warning).Count(m => m.Contains("not built: free disk")));
-        Assert.IsTrue(_logger.At(LogLevel.Warning).All(m => m.Contains("createIndex(")), "The warning tells how to build the index by hand");
+        ClassicAssert.AreEqual(ReplayExportIndexes.Specs.Count, _logger.At(LogLevel.Warning).Count(m => m.Contains("not built: free disk")));
+        ClassicAssert.IsTrue(_logger.At(LogLevel.Warning).All(m => m.Contains("createIndex(")), "The warning tells how to build the index by hand");
     }
 
     [Test]
     public void RequiredFreeBytes_IsTheReserveAndThreeEntriesPerDocument()
     {
-        Assert.AreEqual(ReplayExportIndexes.DiskReserveBytes, ReplayExportIndexes.RequiredFreeBytes(0));
-        Assert.AreEqual(ReplayExportIndexes.DiskReserveBytes + 3 * 64 * 10_000_000L, ReplayExportIndexes.RequiredFreeBytes(10_000_000));
+        ClassicAssert.AreEqual(ReplayExportIndexes.DiskReserveBytes, ReplayExportIndexes.RequiredFreeBytes(0));
+        ClassicAssert.AreEqual(ReplayExportIndexes.DiskReserveBytes + 3 * 64 * 10_000_000L, ReplayExportIndexes.RequiredFreeBytes(10_000_000));
     }
 
     [Test]
     public void SameKeys_ComparesFieldsOrderAndDirection()
     {
         var keys = new BsonDocument { { "GameMode", 1 }, { "_id", -1 } };
-        Assert.IsTrue(ReplayExportIndexes.SameKeys(keys, new BsonDocument { { "GameMode", 1.0 }, { "_id", -1L } }));
-        Assert.IsFalse(ReplayExportIndexes.SameKeys(keys, new BsonDocument { { "_id", -1 }, { "GameMode", 1 } }));
-        Assert.IsFalse(ReplayExportIndexes.SameKeys(keys, new BsonDocument { { "GameMode", 1 }, { "_id", 1 } }));
-        Assert.IsFalse(ReplayExportIndexes.SameKeys(keys, new BsonDocument("GameMode", 1)));
+        ClassicAssert.IsTrue(ReplayExportIndexes.SameKeys(keys, new BsonDocument { { "GameMode", 1.0 }, { "_id", -1L } }));
+        ClassicAssert.IsFalse(ReplayExportIndexes.SameKeys(keys, new BsonDocument { { "_id", -1 }, { "GameMode", 1 } }));
+        ClassicAssert.IsFalse(ReplayExportIndexes.SameKeys(keys, new BsonDocument { { "GameMode", 1 }, { "_id", 1 } }));
+        ClassicAssert.IsFalse(ReplayExportIndexes.SameKeys(keys, new BsonDocument("GameMode", 1)));
     }
 
     private IMongoCollection<BsonDocument> Collection(string name) => _client.GetDatabase(Database).GetCollection<BsonDocument>(name);

@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using MongoDB.Bson;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using W3ChampionsStatisticService.Tools.MapMetadataBackfill;
 
 namespace WC3ChampionsStatisticService.Tests.Tools;
@@ -19,10 +20,10 @@ public class MapMetadataBackfillTests
 
         var resolution = resolver.Resolve("EchoIsles");
 
-        Assert.AreEqual(MapMetadataResolutionStatus.Resolved, resolution.Status);
-        Assert.AreEqual("exact", resolution.Confidence);
-        Assert.AreEqual("Echo Isles", resolution.MapName);
-        Assert.AreEqual(2, resolution.MapId);
+        ClassicAssert.AreEqual(MapMetadataResolutionStatus.Resolved, resolution.Status);
+        ClassicAssert.AreEqual("exact", resolution.Confidence);
+        ClassicAssert.AreEqual("Echo Isles", resolution.MapName);
+        ClassicAssert.AreEqual(2, resolution.MapId);
     }
 
     [Test]
@@ -36,9 +37,9 @@ public class MapMetadataBackfillTests
 
         var resolution = resolver.Resolve("AutumnLeavesv2_0");
 
-        Assert.AreEqual(MapMetadataResolutionStatus.Resolved, resolution.Status);
-        Assert.AreEqual("Autumn Leaves v2", resolution.MapName);
-        Assert.AreEqual(44, resolution.MapId);
+        ClassicAssert.AreEqual(MapMetadataResolutionStatus.Resolved, resolution.Status);
+        ClassicAssert.AreEqual("Autumn Leaves v2", resolution.MapName);
+        ClassicAssert.AreEqual(44, resolution.MapId);
         StringAssert.Contains("season 24", resolution.Notes);
     }
 
@@ -53,9 +54,9 @@ public class MapMetadataBackfillTests
 
         var resolution = resolver.Resolve("AutumnLeavesv2_0");
 
-        Assert.AreEqual(MapMetadataResolutionStatus.Resolved, resolution.Status);
-        Assert.AreEqual("Autumn Leaves v2", resolution.MapName);
-        Assert.AreEqual(44, resolution.MapId);
+        ClassicAssert.AreEqual(MapMetadataResolutionStatus.Resolved, resolution.Status);
+        ClassicAssert.AreEqual("Autumn Leaves v2", resolution.MapName);
+        ClassicAssert.AreEqual(44, resolution.MapId);
         StringAssert.Contains("latest source-season", resolution.Notes);
     }
 
@@ -70,7 +71,7 @@ public class MapMetadataBackfillTests
 
         var resolution = resolver.Resolve("SomeMap");
 
-        Assert.AreEqual(MapMetadataResolutionStatus.Ambiguous, resolution.Status);
+        ClassicAssert.AreEqual(MapMetadataResolutionStatus.Ambiguous, resolution.Status);
     }
 
     [Test]
@@ -80,10 +81,10 @@ public class MapMetadataBackfillTests
 
         var resolution = resolver.Resolve("RuinsOfAzshara");
 
-        Assert.AreEqual(MapMetadataResolutionStatus.Resolved, resolution.Status);
-        Assert.AreEqual("manual", resolution.Confidence);
-        Assert.AreEqual("Ruins of Azshara", resolution.MapName);
-        Assert.IsNull(resolution.MapId);
+        ClassicAssert.AreEqual(MapMetadataResolutionStatus.Resolved, resolution.Status);
+        ClassicAssert.AreEqual("manual", resolution.Confidence);
+        ClassicAssert.AreEqual("Ruins of Azshara", resolution.MapName);
+        ClassicAssert.IsNull(resolution.MapId);
     }
 
     [TestCase("3c2511040950LastRefugev1_5", "lastrefugev15")]
@@ -92,7 +93,7 @@ public class MapMetadataBackfillTests
     [TestCase("AutumnLeavesv2-0", "autumnleavesv20")]
     public void StableKey_RemovesUploadNoiseButKeepsVersionSignal(string input, string expected)
     {
-        Assert.AreEqual(expected, MapKeyNormalizer.StableKey(input));
+        ClassicAssert.AreEqual(expected, MapKeyNormalizer.StableKey(input));
     }
 
     [Test]
@@ -100,9 +101,9 @@ public class MapMetadataBackfillTests
     {
         var options = MapMetadataBackfillOptions.Parse(new[] { "--connection-string", "mongodb://localhost:27017" });
 
-        Assert.IsFalse(options.Apply);
-        Assert.AreEqual(25, options.PreviewLimit);
-        Assert.AreEqual(24, options.PreferredNameSeason);
+        ClassicAssert.IsFalse(options.Apply);
+        ClassicAssert.AreEqual(25, options.PreviewLimit);
+        ClassicAssert.AreEqual(24, options.PreferredNameSeason);
     }
 
     [Test]
@@ -116,7 +117,7 @@ public class MapMetadataBackfillTests
             "23"
         });
 
-        Assert.AreEqual(23, options.PreferredNameSeason);
+        ClassicAssert.AreEqual(23, options.PreferredNameSeason);
     }
 
     [Test]
@@ -124,7 +125,7 @@ public class MapMetadataBackfillTests
     {
         var options = MapMetadataBackfillOptions.Parse(new[] { "--connection-string", "mongodb://localhost:27017", "--preview-limit", "0" });
 
-        Assert.AreEqual(0, options.PreviewLimit);
+        ClassicAssert.AreEqual(0, options.PreviewLimit);
     }
 
     [Test]
@@ -138,8 +139,8 @@ public class MapMetadataBackfillTests
             "3"
         });
 
-        Assert.AreEqual(3, options.TargetMinSeason);
-        Assert.AreEqual(3, options.TargetMaxSeason);
+        ClassicAssert.AreEqual(3, options.TargetMinSeason);
+        ClassicAssert.AreEqual(3, options.TargetMaxSeason);
     }
 
     [Test]

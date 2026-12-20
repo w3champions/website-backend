@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using Mongo2Go;
 using MongoDB.Driver;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using W3ChampionsStatisticService.LagReports;
 
 namespace WC3ChampionsStatisticService.Tests.LagReports;
@@ -66,9 +67,9 @@ public class LagReportTagRepositoryTests
         var reportId = await _repo.UpsertPlayerData(template.FloGameId, player, template);
         var report = await _repo.GetById(reportId);
 
-        Assert.AreEqual(1, report.Players.Count);
-        Assert.AreEqual(1, report.Players[0].ConnectionIssueTags.Count);
-        Assert.AreEqual(ELagReportTag.LastMile, report.Players[0].ConnectionIssueTags[0]);
+        ClassicAssert.AreEqual(1, report.Players.Count);
+        ClassicAssert.AreEqual(1, report.Players[0].ConnectionIssueTags.Count);
+        ClassicAssert.AreEqual(ELagReportTag.LastMile, report.Players[0].ConnectionIssueTags[0]);
     }
 
     [Test]
@@ -83,10 +84,10 @@ public class LagReportTagRepositoryTests
         var id1 = await _repo.UpsertPlayerData(template.FloGameId, lanPlayer, template);
         var id2 = await _repo.UpsertPlayerData(template.FloGameId, lastMilePlayer, template);
 
-        Assert.AreEqual(id1, id2, "both players merge into one per-game document");
+        ClassicAssert.AreEqual(id1, id2, "both players merge into one per-game document");
 
         var report = await _repo.GetById(id1);
-        Assert.AreEqual(2, report.Players.Count);
+        ClassicAssert.AreEqual(2, report.Players.Count);
         CollectionAssert.Contains(report.Players[0].ConnectionIssueTags, ELagReportTag.LAN);
         CollectionAssert.Contains(report.Players[1].ConnectionIssueTags, ELagReportTag.LastMile);
     }
@@ -102,8 +103,8 @@ public class LagReportTagRepositoryTests
         var reportId = await _repo.UpsertPlayerData(template.FloGameId, player, template);
         var report = await _repo.GetById(reportId);
 
-        Assert.IsNotNull(report.Players[0].ConnectionIssueTags);
-        Assert.IsEmpty(report.Players[0].ConnectionIssueTags);
+        ClassicAssert.IsNotNull(report.Players[0].ConnectionIssueTags);
+        ClassicAssert.IsEmpty(report.Players[0].ConnectionIssueTags);
     }
 
     [Test]
@@ -115,14 +116,14 @@ public class LagReportTagRepositoryTests
         await _repo.UpsertPlayerData(t2.FloGameId, CreatePlayer("LastMile#2", [ELagReportTag.LastMile]), t2);
 
         var (lan, lanTotal) = await _repo.GetReports(new LagReportQueryRequest { ConnectionIssueTag = "LAN" });
-        Assert.AreEqual(1, lanTotal);
-        Assert.AreEqual(1, lan.Count);
+        ClassicAssert.AreEqual(1, lanTotal);
+        ClassicAssert.AreEqual(1, lan.Count);
         CollectionAssert.Contains(lan.Select(r => r.GameId).ToList(), 6001);
         CollectionAssert.DoesNotContain(lan.Select(r => r.GameId).ToList(), 6002);
 
         var (lastMile, lmTotal) = await _repo.GetReports(new LagReportQueryRequest { ConnectionIssueTag = "LastMile" });
-        Assert.AreEqual(1, lmTotal);
-        Assert.AreEqual(1, lastMile.Count);
+        ClassicAssert.AreEqual(1, lmTotal);
+        ClassicAssert.AreEqual(1, lastMile.Count);
         CollectionAssert.Contains(lastMile.Select(r => r.GameId).ToList(), 6002);
         CollectionAssert.DoesNotContain(lastMile.Select(r => r.GameId).ToList(), 6001);
     }
@@ -135,7 +136,7 @@ public class LagReportTagRepositoryTests
 
         // Enum.TryParse(ignoreCase: true) → "lan" still resolves to LAN.
         var (items, _) = await _repo.GetReports(new LagReportQueryRequest { ConnectionIssueTag = "lan" });
-        Assert.AreEqual(1, items.Count);
+        ClassicAssert.AreEqual(1, items.Count);
     }
 
     [Test]
@@ -154,7 +155,7 @@ public class LagReportTagRepositoryTests
             names.Add(idx["name"].AsString);
         }
 
-        Assert.Contains("Players.ConnectionIssueTags_1", names,
+        ClassicAssert.Contains("Players.ConnectionIssueTags_1", names,
             "ConnectionIssueTags must be indexed like Players.IssueCategories for filterable queries");
     }
 
@@ -169,7 +170,7 @@ public class LagReportTagRepositoryTests
 
         var (items, _) = await _repo.GetReports(new LagReportQueryRequest());
 
-        Assert.AreEqual(1, items.Count);
+        ClassicAssert.AreEqual(1, items.Count);
         CollectionAssert.Contains(items[0].Players[0].ConnectionIssueTags, ELagReportTag.LAN,
             "ConnectionIssueTags are small and must survive the list projection");
     }

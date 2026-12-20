@@ -5,6 +5,7 @@ using Mongo2Go;
 using MongoDB.Bson;
 using MongoDB.Driver;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using W3ChampionsStatisticService.NetworkDiagnostics;
 using W3ChampionsStatisticService.NetworkDiagnostics.Persistence;
 using W3ChampionsStatisticService.NetworkDiagnostics.Runs;
@@ -40,8 +41,8 @@ public class NetworkDiagnosticsAssignmentRepositoryMongoTests
         var indexes = await (await _client.GetDatabase("W3Champions-Statistic-Service")
             .GetCollection<BsonDocument>(NetDiagConstants.AssignmentsCollection).Indexes.ListAsync()).ToListAsync();
 
-        Assert.IsTrue(indexes.Any(i => i["key"].AsBsonDocument.Contains("ExpiresAt") && i.GetValue("expireAfterSeconds", -1).ToInt64() == 0));
-        Assert.IsTrue(indexes.Any(i => i["key"].AsBsonDocument.Names.SequenceEqual(["RunId", "BattleTag"]) && i.GetValue("unique", false).ToBoolean()));
+        ClassicAssert.IsTrue(indexes.Any(i => i["key"].AsBsonDocument.Contains("ExpiresAt") && i.GetValue("expireAfterSeconds", -1).ToInt64() == 0));
+        ClassicAssert.IsTrue(indexes.Any(i => i["key"].AsBsonDocument.Names.SequenceEqual(["RunId", "BattleTag"]) && i.GetValue("unique", false).ToBoolean()));
     }
 
     // The WindowEnd sweep of the push loop: only Pending assignments of that run that were never delivered.
@@ -54,19 +55,19 @@ public class NetworkDiagnosticsAssignmentRepositoryMongoTests
         var submitted = New(tag: "D#4444");
         var otherRun = New(runId: "run-2", tag: "A#1111");
         await _repo.InsertManyAsync([undelivered, alsoUndelivered, delivered, submitted, otherRun]);
-        Assert.IsTrue(await _repo.TryMarkDeliveredAsync(delivered.Id, Now));
-        Assert.IsNotNull(await _repo.TrySubmitAsync(submitted.Id, submitted.BattleTag, Now));
+        ClassicAssert.IsTrue(await _repo.TryMarkDeliveredAsync(delivered.Id, Now));
+        ClassicAssert.IsNotNull(await _repo.TrySubmitAsync(submitted.Id, submitted.BattleTag, Now));
 
-        Assert.AreEqual(2, await _repo.ExpireUndeliveredAsync("run-1"));
-        Assert.AreEqual(0, await _repo.ExpireUndeliveredAsync("run-1"), "a second sweep finds nothing: the count is exact");
+        ClassicAssert.AreEqual(2, await _repo.ExpireUndeliveredAsync("run-1"));
+        ClassicAssert.AreEqual(0, await _repo.ExpireUndeliveredAsync("run-1"), "a second sweep finds nothing: the count is exact");
 
-        Assert.AreEqual(AssignmentStatus.Expired, (await _repo.GetAsync(undelivered.Id)).Status);
-        Assert.AreEqual(AssignmentStatus.Expired, (await _repo.GetAsync(alsoUndelivered.Id)).Status);
-        Assert.AreEqual(AssignmentStatus.Pending, (await _repo.GetAsync(delivered.Id)).Status);
-        Assert.AreEqual(AssignmentStatus.Submitted, (await _repo.GetAsync(submitted.Id)).Status);
-        Assert.AreEqual(AssignmentStatus.Pending, (await _repo.GetAsync(otherRun.Id)).Status);
+        ClassicAssert.AreEqual(AssignmentStatus.Expired, (await _repo.GetAsync(undelivered.Id)).Status);
+        ClassicAssert.AreEqual(AssignmentStatus.Expired, (await _repo.GetAsync(alsoUndelivered.Id)).Status);
+        ClassicAssert.AreEqual(AssignmentStatus.Pending, (await _repo.GetAsync(delivered.Id)).Status);
+        ClassicAssert.AreEqual(AssignmentStatus.Submitted, (await _repo.GetAsync(submitted.Id)).Status);
+        ClassicAssert.AreEqual(AssignmentStatus.Pending, (await _repo.GetAsync(otherRun.Id)).Status);
         // What was expired no longer reaches the dispatcher's push batch.
-        Assert.AreEqual(new[] { otherRun.Id },
+        ClassicAssert.AreEqual(new[] { otherRun.Id },
             (await _repo.DueUndeliveredAsync(["A#1111", "B#2222", "C#3333", "D#4444"], Now, 500)).Select(a => a.Id).ToArray());
     }
 
@@ -77,13 +78,13 @@ public class NetworkDiagnosticsAssignmentRepositoryMongoTests
         await _repo.InsertManyAsync([a]);
 
         var first = await _repo.TrySubmitAsync(a.Id, a.BattleTag, Now);
-        Assert.IsNull(await _repo.TrySubmitAsync(a.Id, a.BattleTag, Now));
+        ClassicAssert.IsNull(await _repo.TrySubmitAsync(a.Id, a.BattleTag, Now));
 
-        Assert.AreEqual(AssignmentStatus.Submitted, first.Status);
-        Assert.AreEqual("run-1", first.RunId);
+        ClassicAssert.AreEqual(AssignmentStatus.Submitted, first.Status);
+        ClassicAssert.AreEqual("run-1", first.RunId);
         var stored = await _repo.GetAsync(a.Id);
-        Assert.AreEqual(AssignmentStatus.Submitted, stored.Status);
-        Assert.AreEqual(Now, stored.SubmittedAt);
+        ClassicAssert.AreEqual(AssignmentStatus.Submitted, stored.Status);
+        ClassicAssert.AreEqual(Now, stored.SubmittedAt);
     }
 
     [Test]
@@ -93,9 +94,9 @@ public class NetworkDiagnosticsAssignmentRepositoryMongoTests
         var b = New(runId: "run-2");
         await _repo.InsertManyAsync([a, b]);
 
-        Assert.IsNull(await _repo.TrySubmitAsync(a.Id, a.BattleTag, Now), "past deliverBy");
-        Assert.IsNull(await _repo.TrySubmitAsync(b.Id, "Other#1111", Now), "foreign tag");
-        Assert.AreEqual(AssignmentStatus.Pending, (await _repo.GetAsync(b.Id)).Status);
+        ClassicAssert.IsNull(await _repo.TrySubmitAsync(a.Id, a.BattleTag, Now), "past deliverBy");
+        ClassicAssert.IsNull(await _repo.TrySubmitAsync(b.Id, "Other#1111", Now), "foreign tag");
+        ClassicAssert.AreEqual(AssignmentStatus.Pending, (await _repo.GetAsync(b.Id)).Status);
     }
 
     // A10: the plaintext token round-trips through Mongo, so every re-push sends the same value.
@@ -105,7 +106,7 @@ public class NetworkDiagnosticsAssignmentRepositoryMongoTests
         var a = New();
         await _repo.InsertManyAsync([a]);
 
-        Assert.AreEqual(a.Token, (await _repo.GetAsync(a.Id)).Token);
+        ClassicAssert.AreEqual(a.Token, (await _repo.GetAsync(a.Id)).Token);
     }
 
     [Test]
@@ -114,18 +115,18 @@ public class NetworkDiagnosticsAssignmentRepositoryMongoTests
         var a = New();
         await _repo.InsertManyAsync([a]);
 
-        Assert.IsTrue(await _repo.TryMarkDeliveredAsync(a.Id, Now));
-        Assert.IsFalse(await _repo.TryMarkDeliveredAsync(a.Id, Now.AddSeconds(5)));
-        Assert.AreEqual(Now, (await _repo.GetAsync(a.Id)).DeliveredAt);
+        ClassicAssert.IsTrue(await _repo.TryMarkDeliveredAsync(a.Id, Now));
+        ClassicAssert.IsFalse(await _repo.TryMarkDeliveredAsync(a.Id, Now.AddSeconds(5)));
+        ClassicAssert.AreEqual(Now, (await _repo.GetAsync(a.Id)).DeliveredAt);
     }
 
     [Test]
     public async Task TryInsert_DuplicateRunAndTag_ReturnsFalse()
     {
-        Assert.IsTrue(await _repo.TryInsertAsync(New()));
-        Assert.IsFalse(await _repo.TryInsertAsync(New()));
-        Assert.IsTrue(await _repo.ExistsAsync("run-1", "Name#1234"));
-        Assert.AreEqual(new[] { "Name#1234" }, await _repo.AssignedBattleTagsAsync("run-1"));
+        ClassicAssert.IsTrue(await _repo.TryInsertAsync(New()));
+        ClassicAssert.IsFalse(await _repo.TryInsertAsync(New()));
+        ClassicAssert.IsTrue(await _repo.ExistsAsync("run-1", "Name#1234"));
+        ClassicAssert.AreEqual(new[] { "Name#1234" }, await _repo.AssignedBattleTagsAsync("run-1"));
     }
 
     [Test]
@@ -138,13 +139,13 @@ public class NetworkDiagnosticsAssignmentRepositoryMongoTests
         await _repo.InsertManyAsync([due, early, late, delivered]);
         await _repo.TryMarkDeliveredAsync(delivered.Id, Now);
 
-        Assert.AreEqual(new[] { due.Id }, (await _repo.DueForAsync("A#1111", Now)).Select(x => x.Id));
-        Assert.IsEmpty(await _repo.DueForAsync("B#2222", Now));
-        Assert.AreEqual(1, (await _repo.DueForAsync("D#4444", Now)).Count, "delivered but pending is re-pushed on reconnect");
+        ClassicAssert.AreEqual(new[] { due.Id }, (await _repo.DueForAsync("A#1111", Now)).Select(x => x.Id));
+        ClassicAssert.IsEmpty(await _repo.DueForAsync("B#2222", Now));
+        ClassicAssert.AreEqual(1, (await _repo.DueForAsync("D#4444", Now)).Count, "delivered but pending is re-pushed on reconnect");
 
         var undelivered = await _repo.DueUndeliveredAsync(["A#1111", "B#2222", "C#3333", "D#4444"], Now, 500);
-        Assert.AreEqual(new[] { due.Id }, undelivered.Select(x => x.Id));
-        Assert.AreEqual(2, await _repo.CountPendingUndeliveredAsync("run-1", ["A#1111", "B#2222", "C#3333", "D#4444"], Now), "A due + B scheduled");
+        ClassicAssert.AreEqual(new[] { due.Id }, undelivered.Select(x => x.Id));
+        ClassicAssert.AreEqual(2, await _repo.CountPendingUndeliveredAsync("run-1", ["A#1111", "B#2222", "C#3333", "D#4444"], Now), "A due + B scheduled");
     }
 
     [Test]
@@ -161,11 +162,11 @@ public class NetworkDiagnosticsAssignmentRepositoryMongoTests
 
         var expired = await _repo.ExpireOverdueAsync(Now);
 
-        Assert.AreEqual(1, expired["run-1"]);
-        Assert.AreEqual(1, expired["run-2"]);
-        Assert.AreEqual(AssignmentStatus.Submitted, (await _repo.GetAsync(r1b.Id)).Status);
-        Assert.AreEqual(AssignmentStatus.Pending, (await _repo.GetAsync(open.Id)).Status);
-        Assert.IsEmpty(await _repo.ExpireOverdueAsync(Now));
-        Assert.AreEqual(1, await _repo.ExpireAllPendingAsync("run-2"));
+        ClassicAssert.AreEqual(1, expired["run-1"]);
+        ClassicAssert.AreEqual(1, expired["run-2"]);
+        ClassicAssert.AreEqual(AssignmentStatus.Submitted, (await _repo.GetAsync(r1b.Id)).Status);
+        ClassicAssert.AreEqual(AssignmentStatus.Pending, (await _repo.GetAsync(open.Id)).Status);
+        ClassicAssert.IsEmpty(await _repo.ExpireOverdueAsync(Now));
+        ClassicAssert.AreEqual(1, await _repo.ExpireAllPendingAsync("run-2"));
     }
 }

@@ -8,6 +8,7 @@ using MongoDB.Bson;
 using MongoDB.Driver;
 using MongoDB.Driver.Core.Events;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using W3ChampionsStatisticService.NetworkDiagnostics;
 using W3ChampionsStatisticService.NetworkDiagnostics.Persistence;
 using W3ChampionsStatisticService.NetworkDiagnostics.Results;
@@ -56,7 +57,7 @@ public class NetworkDiagnosticsResultRepositoryMongoTests
         var indexes = await (await _client.GetDatabase("W3Champions-Statistic-Service")
             .GetCollection<BsonDocument>(collection).Indexes.ListAsync()).ToListAsync();
 
-        Assert.IsTrue(indexes.Any(i => i["key"].AsBsonDocument.Contains("ExpiresAt") && i.GetValue("expireAfterSeconds", -1).ToInt64() == 0));
+        ClassicAssert.IsTrue(indexes.Any(i => i["key"].AsBsonDocument.Contains("ExpiresAt") && i.GetValue("expireAfterSeconds", -1).ToInt64() == 0));
     }
 
     // Spec section 4.6 (P14): the observation lookup by target, path and method over time.
@@ -66,7 +67,7 @@ public class NetworkDiagnosticsResultRepositoryMongoTests
         var indexes = await (await _client.GetDatabase("W3Champions-Statistic-Service")
             .GetCollection<BsonDocument>(NetDiagConstants.ObservationsCollection).Indexes.ListAsync()).ToListAsync();
 
-        Assert.IsTrue(indexes.Any(i => i["key"].AsBsonDocument.Names.SequenceEqual(["TargetKey", "Path", "Method", "SubmittedAt"])));
+        ClassicAssert.IsTrue(indexes.Any(i => i["key"].AsBsonDocument.Names.SequenceEqual(["TargetKey", "Path", "Method", "SubmittedAt"])));
     }
 
     [Test]
@@ -76,17 +77,17 @@ public class NetworkDiagnosticsResultRepositoryMongoTests
         await _repo.InsertResultAsync(built);
 
         var m = await _repo.GetMeasurementAsync(SubmissionFixtures.MeasurementId);
-        Assert.AreEqual(15.0, m.Targets[0].Paths[0].Probes[0].Stats.P50Ms);
-        Assert.AreEqual("Kaspersky", m.System.Antivirus.ThirdParty.Single());
-        Assert.AreEqual(4, (await _repo.GetRawSeriesAsync(SubmissionFixtures.MeasurementId)).Series.Count);
+        ClassicAssert.AreEqual(15.0, m.Targets[0].Paths[0].Probes[0].Stats.P50Ms);
+        ClassicAssert.AreEqual("Kaspersky", m.System.Antivirus.ThirdParty.Single());
+        ClassicAssert.AreEqual(4, (await _repo.GetRawSeriesAsync(SubmissionFixtures.MeasurementId)).Series.Count);
         var observations = await _client.GetDatabase("W3Champions-Statistic-Service")
             .GetCollection<NetworkDiagnosticObservation>(NetDiagConstants.ObservationsCollection)
             .CountDocumentsAsync(o => o.MeasurementId == SubmissionFixtures.MeasurementId);
-        Assert.AreEqual(built.Observations.Count, observations);
-        Assert.AreEqual(4, observations);
+        ClassicAssert.AreEqual(built.Observations.Count, observations);
+        ClassicAssert.AreEqual(4, observations);
         var geo = await _repo.ClientGeoByMeasurementAsync([SubmissionFixtures.MeasurementId, "missing"]);
-        Assert.AreEqual("GB", geo[SubmissionFixtures.MeasurementId].Country);
-        Assert.IsFalse(geo.ContainsKey("missing"));
+        ClassicAssert.AreEqual("GB", geo[SubmissionFixtures.MeasurementId].Country);
+        ClassicAssert.IsFalse(geo.ContainsKey("missing"));
     }
 
     [Test]
@@ -99,11 +100,11 @@ public class NetworkDiagnosticsResultRepositoryMongoTests
         await _repo.UpsertIpInfoAsync(second);
 
         var rows = await _repo.IpInfoAsync("run-1", ["1.2.3.4", "5.6.7.8"]);
-        Assert.AreEqual(2, rows.Count);
+        ClassicAssert.AreEqual(2, rows.Count);
         var kept = rows.Single(r => r.Ip == "1.2.3.4");
-        Assert.AreEqual(1, kept.Asn);
-        Assert.AreEqual(Now, kept.FirstSeenAt);
-        Assert.IsEmpty(await _repo.IpInfoAsync("run-2", ["1.2.3.4"]));
+        ClassicAssert.AreEqual(1, kept.Asn);
+        ClassicAssert.AreEqual(Now, kept.FirstSeenAt);
+        ClassicAssert.IsEmpty(await _repo.IpInfoAsync("run-2", ["1.2.3.4"]));
     }
 
     /// <summary>The commands sent on the named collection since the last call, oldest first.</summary>
@@ -121,10 +122,10 @@ public class NetworkDiagnosticsResultRepositoryMongoTests
 
     private static void AssertEveryCommandCarriesTheTimeLimit(List<BsonDocument> commands, params string[] expectedCommandNames)
     {
-        Assert.AreEqual(expectedCommandNames, commands.Select(c => c.GetElement(0).Name).ToArray());
+        ClassicAssert.AreEqual(expectedCommandNames, commands.Select(c => c.GetElement(0).Name).ToArray());
         foreach (var command in commands)
         {
-            Assert.AreEqual(MaxTimeMs, command.GetValue("maxTimeMS", -1).ToInt64(), command.GetElement(0).Name);
+            ClassicAssert.AreEqual(MaxTimeMs, command.GetValue("maxTimeMS", -1).ToInt64(), command.GetElement(0).Name);
         }
     }
 
@@ -132,7 +133,7 @@ public class NetworkDiagnosticsResultRepositoryMongoTests
     [Test]
     public async Task EveryAdminRead_CarriesTheServerSideTimeLimit()
     {
-        Assert.AreEqual(15_000, MaxTimeMs);
+        ClassicAssert.AreEqual(15_000, MaxTimeMs);
         await _repo.InsertResultAsync(Built());
         var filtered = NetDiagFilters.Measurements(new NetDiagQuery { Os = "windows" }, null);
         var everything = NetDiagFilters.Measurements(new NetDiagQuery(), null);
@@ -168,11 +169,11 @@ public class NetworkDiagnosticsResultRepositoryMongoTests
 
         var (items, total) = await _repo.ListMeasurementsAsync(NetDiagFilters.Measurements(new NetDiagQuery(), null), 0, 2);
 
-        Assert.AreEqual(3, total);
-        Assert.AreEqual(2, items.Count);
+        ClassicAssert.AreEqual(3, total);
+        ClassicAssert.AreEqual(2, items.Count);
         var count = CommandsOn(NetDiagConstants.MeasurementsCollection).First();
-        Assert.AreEqual("count", count.GetElement(0).Name);
-        Assert.IsFalse(count.Contains("query"), "an estimate, not a filtered count");
+        ClassicAssert.AreEqual("count", count.GetElement(0).Name);
+        ClassicAssert.IsFalse(count.Contains("query"), "an estimate, not a filtered count");
     }
 
     // Ruling e: a filtered total is counted, but only up to the cap, so no count reads the whole collection.
@@ -184,15 +185,15 @@ public class NetworkDiagnosticsResultRepositoryMongoTests
 
         var (items, total) = await _repo.ListMeasurementsAsync(NetDiagFilters.Measurements(new NetDiagQuery { Country = "DE" }, null), 0, 1);
 
-        Assert.AreEqual(2, total);
-        Assert.AreEqual("m2", items.Single().Id);
+        ClassicAssert.AreEqual(2, total);
+        ClassicAssert.AreEqual("m2", items.Single().Id);
         var count = CommandsOn(NetDiagConstants.MeasurementsCollection).First();
-        Assert.AreEqual("aggregate", count.GetElement(0).Name);
+        ClassicAssert.AreEqual("aggregate", count.GetElement(0).Name);
         var stages = count["pipeline"].AsBsonArray.Select(stage => stage.AsBsonDocument).ToList();
-        Assert.AreEqual(new BsonDocument("ClientGeo.Country", "DE"), stages[0]["$match"]);
-        Assert.AreEqual(100_000, stages.Single(stage => stage.Contains("$limit"))["$limit"].ToInt64());
-        Assert.AreEqual(100_000, NetDiagConstants.MaxCountedMeasurements);
-        Assert.Less(stages.FindIndex(stage => stage.Contains("$limit")), stages.FindIndex(stage => stage.Contains("$group")), "the cap applies before counting");
+        ClassicAssert.AreEqual(new BsonDocument("ClientGeo.Country", "DE"), stages[0]["$match"]);
+        ClassicAssert.AreEqual(100_000, stages.Single(stage => stage.Contains("$limit"))["$limit"].ToInt64());
+        ClassicAssert.AreEqual(100_000, NetDiagConstants.MaxCountedMeasurements);
+        ClassicAssert.Less(stages.FindIndex(stage => stage.Contains("$limit")), stages.FindIndex(stage => stage.Contains("$group")), "the cap applies before counting");
     }
 
     // Ruling d: the targetIp filter has its own index, newest first.
@@ -201,7 +202,7 @@ public class NetworkDiagnosticsResultRepositoryMongoTests
     {
         var indexes = await (await Collection<BsonDocument>(NetDiagConstants.ObservationsCollection).Indexes.ListAsync()).ToListAsync();
 
-        Assert.IsTrue(indexes.Any(i => i["key"].AsBsonDocument == new BsonDocument { { "TargetIp", 1 }, { "SubmittedAt", -1 } }));
+        ClassicAssert.IsTrue(indexes.Any(i => i["key"].AsBsonDocument == new BsonDocument { { "TargetIp", 1 }, { "SubmittedAt", -1 } }));
     }
 
     // Observation pages are sorted by _id; this serves the common "rows of these runs" export without a sort.
@@ -210,7 +211,7 @@ public class NetworkDiagnosticsResultRepositoryMongoTests
     {
         var indexes = await (await Collection<BsonDocument>(NetDiagConstants.ObservationsCollection).Indexes.ListAsync()).ToListAsync();
 
-        Assert.IsTrue(indexes.Any(i => i["key"].AsBsonDocument == new BsonDocument { { "RunId", 1 }, { "_id", 1 } }));
+        ClassicAssert.IsTrue(indexes.Any(i => i["key"].AsBsonDocument == new BsonDocument { { "RunId", 1 }, { "_id", 1 } }));
     }
 
     // Ruling c against real documents: nodeId is answered through TargetKey and finds the same rows.
@@ -222,10 +223,10 @@ public class NetworkDiagnosticsResultRepositoryMongoTests
         var hit = await _repo.MeasurementIdsAsync(NetDiagFilters.Observations(new NetDiagQuery { NodeId = 12 }), 100);
         var miss = await _repo.MeasurementIdsAsync(NetDiagFilters.Observations(new NetDiagQuery { NodeId = 1 }), 100);
 
-        Assert.AreEqual(new[] { SubmissionFixtures.MeasurementId }, hit.Ids.ToArray());
-        Assert.IsEmpty(miss.Ids);
+        ClassicAssert.AreEqual(new[] { SubmissionFixtures.MeasurementId }, hit.Ids.ToArray());
+        ClassicAssert.IsEmpty(miss.Ids);
         var stored = await Collection<NetworkDiagnosticObservation>(NetDiagConstants.ObservationsCollection).Find(o => o.TargetKey == "flo:12").ToListAsync();
-        Assert.IsTrue(stored.Count > 0 && stored.All(o => o.NodeId == 12));
+        ClassicAssert.IsTrue(stored.Count > 0 && stored.All(o => o.NodeId == 12));
     }
 
     private IMongoCollection<T> Collection<T>(string name) => _client.GetDatabase("W3Champions-Statistic-Service").GetCollection<T>(name);
@@ -269,12 +270,12 @@ public class NetworkDiagnosticsResultRepositoryMongoTests
         var (third, _) = await _repo.ListMeasurementsAsync(all, 2, 2);
         var (beyond, totalBeyond) = await _repo.ListMeasurementsAsync(all, 3, 2);
 
-        Assert.AreEqual(5, total);
-        Assert.AreEqual(new[] { "m4", "m3" }, first.Select(m => m.Id).ToArray());
-        Assert.AreEqual(new[] { "m2", "m1" }, second.Select(m => m.Id).ToArray());
-        Assert.AreEqual(new[] { "m0" }, third.Select(m => m.Id).ToArray());
-        Assert.IsEmpty(beyond);
-        Assert.AreEqual(5, totalBeyond);
+        ClassicAssert.AreEqual(5, total);
+        ClassicAssert.AreEqual(new[] { "m4", "m3" }, first.Select(m => m.Id).ToArray());
+        ClassicAssert.AreEqual(new[] { "m2", "m1" }, second.Select(m => m.Id).ToArray());
+        ClassicAssert.AreEqual(new[] { "m0" }, third.Select(m => m.Id).ToArray());
+        ClassicAssert.IsEmpty(beyond);
+        ClassicAssert.AreEqual(5, totalBeyond);
     }
 
     // A5 against real documents: from is inclusive, to is exclusive.
@@ -286,8 +287,8 @@ public class NetworkDiagnosticsResultRepositoryMongoTests
 
         var (items, total) = await _repo.ListMeasurementsAsync(window, 0, 25);
 
-        Assert.AreEqual(2, total);
-        Assert.AreEqual(new[] { "m2", "m1" }, items.Select(m => m.Id).ToArray());
+        ClassicAssert.AreEqual(2, total);
+        ClassicAssert.AreEqual(new[] { "m2", "m1" }, items.Select(m => m.Id).ToArray());
     }
 
     // The shared filter set against the documents a real submit writes: every field path exists as rendered.
@@ -318,11 +319,11 @@ public class NetworkDiagnosticsResultRepositoryMongoTests
         var (ids, truncated) = await _repo.MeasurementIdsAsync(NetDiagFilters.Observations(query), 100);
         var (items, total) = await _repo.ListMeasurementsAsync(NetDiagFilters.Measurements(query, ids), 0, 25);
 
-        Assert.AreEqual(new[] { SubmissionFixtures.MeasurementId }, ids.ToArray());
-        Assert.IsFalse(truncated);
-        Assert.AreEqual(1, total);
-        Assert.AreEqual(SubmissionFixtures.MeasurementId, items.Single().Id);
-        Assert.AreEqual(20712, items.Single().ClientGeo.Asn);
+        ClassicAssert.AreEqual(new[] { SubmissionFixtures.MeasurementId }, ids.ToArray());
+        ClassicAssert.IsFalse(truncated);
+        ClassicAssert.AreEqual(1, total);
+        ClassicAssert.AreEqual(SubmissionFixtures.MeasurementId, items.Single().Id);
+        ClassicAssert.AreEqual(20712, items.Single().ClientGeo.Asn);
 
         // Each filter alone can also exclude the real result.
         foreach (var miss in new[]
@@ -331,7 +332,7 @@ public class NetworkDiagnosticsResultRepositoryMongoTests
                      query with { TargetIp = "9.9.9.9" }, query with { TargetKey = "flo:13" },
                  })
         {
-            Assert.IsEmpty((await _repo.MeasurementIdsAsync(NetDiagFilters.Observations(miss), 100)).Ids, miss.ToString());
+            ClassicAssert.IsEmpty((await _repo.MeasurementIdsAsync(NetDiagFilters.Observations(miss), 100)).Ids, miss.ToString());
         }
         foreach (var miss in new[]
                  {
@@ -339,7 +340,7 @@ public class NetworkDiagnosticsResultRepositoryMongoTests
                      query with { Vpn = false }, query with { BattleTag = "Other#1" }, query with { RunId = ["run-9"] }, query with { To = Now },
                  })
         {
-            Assert.AreEqual(0, (await _repo.ListMeasurementsAsync(NetDiagFilters.Measurements(miss, ids), 0, 25)).Total, miss.ToString());
+            ClassicAssert.AreEqual(0, (await _repo.ListMeasurementsAsync(NetDiagFilters.Measurements(miss, ids), 0, 25)).Total, miss.ToString());
         }
     }
 
@@ -360,14 +361,14 @@ public class NetworkDiagnosticsResultRepositoryMongoTests
         var exactly = await _repo.MeasurementIdsAsync(filter, 4);
 
         CollectionAssert.AreEquivalent(new[] { "newest", "middle", "oldest" }, all.Ids);
-        Assert.IsFalse(all.Truncated);
+        ClassicAssert.IsFalse(all.Truncated);
         CollectionAssert.AreEquivalent(new[] { "newest", "middle" }, three.Ids);
-        Assert.IsTrue(three.Truncated);
+        ClassicAssert.IsTrue(three.Truncated);
         CollectionAssert.AreEquivalent(new[] { "newest" }, two.Ids);
-        Assert.IsTrue(two.Truncated);
+        ClassicAssert.IsTrue(two.Truncated);
         // Reading exactly `limit` rows cannot tell "all of them" from "more exist": it is reported as reached.
         CollectionAssert.AreEquivalent(new[] { "newest", "middle", "oldest" }, exactly.Ids);
-        Assert.IsTrue(exactly.Truncated);
+        ClassicAssert.IsTrue(exactly.Truncated);
     }
 
     [Test]
@@ -375,7 +376,7 @@ public class NetworkDiagnosticsResultRepositoryMongoTests
     {
         var (ids, truncated) = await _repo.MeasurementIdsAsync(NetDiagFilters.Observations(new NetDiagQuery { Method = "TcpPing" }), 10);
 
-        Assert.IsEmpty(ids);
-        Assert.IsFalse(truncated);
+        ClassicAssert.IsEmpty(ids);
+        ClassicAssert.IsFalse(truncated);
     }
 }

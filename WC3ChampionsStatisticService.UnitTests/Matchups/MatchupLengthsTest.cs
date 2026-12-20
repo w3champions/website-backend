@@ -1,5 +1,6 @@
 using System.Threading.Tasks;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using W3C.Contracts.GameObjects;
 using W3ChampionsStatisticService.W3ChampionsStats;
 using W3ChampionsStatisticService.W3ChampionsStats.MatchupLengths;
@@ -30,29 +31,29 @@ public class MatchupLengthsTest : IntegrationTestBase
 
 
         // Hu vs NE should have 2 games with the key 180
-        Assert.True(matchupLength.LengthsByMmrRange.ContainsKey("all"));
-        Assert.AreEqual(121, matchupLength.LengthsByMmrRange["all"].Count);
-        Assert.AreEqual(1, matchupLength.LengthsByMmrRange["all"][6].Games);
-        Assert.AreEqual(1, matchupLength.LengthsByMmrRange["all"][7].Games);
-        Assert.AreEqual(180, matchupLength.LengthsByMmrRange["all"][6].Seconds);
-        Assert.AreEqual(210, matchupLength.LengthsByMmrRange["all"][7].Seconds);
+        ClassicAssert.True(matchupLength.LengthsByMmrRange.ContainsKey("all"));
+        ClassicAssert.AreEqual(121, matchupLength.LengthsByMmrRange["all"].Count);
+        ClassicAssert.AreEqual(1, matchupLength.LengthsByMmrRange["all"][6].Games);
+        ClassicAssert.AreEqual(1, matchupLength.LengthsByMmrRange["all"][7].Games);
+        ClassicAssert.AreEqual(180, matchupLength.LengthsByMmrRange["all"][6].Seconds);
+        ClassicAssert.AreEqual(210, matchupLength.LengthsByMmrRange["all"][7].Seconds);
 
         // same on mmr 1600
-        Assert.True(matchupLength.LengthsByMmrRange.ContainsKey("1600"));
-        Assert.True(matchupLength.LengthsByMmrRange.ContainsKey("1400"));
-        Assert.AreEqual(121, matchupLength.LengthsByMmrRange["1600"].Count);
-        Assert.AreEqual(121, matchupLength.LengthsByMmrRange["1400"].Count);
-        Assert.AreEqual(1, matchupLength.LengthsByMmrRange["1600"][6].Games);
-        Assert.AreEqual(1, matchupLength.LengthsByMmrRange["1400"][7].Games);
-        Assert.AreEqual(180, matchupLength.LengthsByMmrRange["1600"][6].Seconds);
-        Assert.AreEqual(210, matchupLength.LengthsByMmrRange["1400"][7].Seconds);
+        ClassicAssert.True(matchupLength.LengthsByMmrRange.ContainsKey("1600"));
+        ClassicAssert.True(matchupLength.LengthsByMmrRange.ContainsKey("1400"));
+        ClassicAssert.AreEqual(121, matchupLength.LengthsByMmrRange["1600"].Count);
+        ClassicAssert.AreEqual(121, matchupLength.LengthsByMmrRange["1400"].Count);
+        ClassicAssert.AreEqual(1, matchupLength.LengthsByMmrRange["1600"][6].Games);
+        ClassicAssert.AreEqual(1, matchupLength.LengthsByMmrRange["1400"][7].Games);
+        ClassicAssert.AreEqual(180, matchupLength.LengthsByMmrRange["1600"][6].Seconds);
+        ClassicAssert.AreEqual(210, matchupLength.LengthsByMmrRange["1400"][7].Seconds);
 
 
-        Assert.True(matchupLengthForAllSeasons.LengthsByMmrRange.ContainsKey("all"));
-        Assert.AreEqual(121, matchupLengthForAllSeasons.LengthsByMmrRange["all"].Count);
-        Assert.AreEqual(1, matchupLengthForAllSeasons.LengthsByMmrRange["all"][6].Games);
-        Assert.AreEqual(1, matchupLengthForAllSeasons.LengthsByMmrRange["all"][7].Games);
-        Assert.AreEqual(180, matchupLengthForAllSeasons.LengthsByMmrRange["all"][6].Seconds);
-        Assert.AreEqual(210, matchupLengthForAllSeasons.LengthsByMmrRange["all"][7].Seconds);
+        ClassicAssert.True(matchupLengthForAllSeasons.LengthsByMmrRange.ContainsKey("all"));
+        ClassicAssert.AreEqual(121, matchupLengthForAllSeasons.LengthsByMmrRange["all"].Count);
+        ClassicAssert.AreEqual(1, matchupLengthForAllSeasons.LengthsByMmrRange["all"][6].Games);
+        ClassicAssert.AreEqual(1, matchupLengthForAllSeasons.LengthsByMmrRange["all"][7].Games);
+        ClassicAssert.AreEqual(180, matchupLengthForAllSeasons.LengthsByMmrRange["all"][6].Seconds);
+        ClassicAssert.AreEqual(210, matchupLengthForAllSeasons.LengthsByMmrRange["all"][7].Seconds);
     }
 }

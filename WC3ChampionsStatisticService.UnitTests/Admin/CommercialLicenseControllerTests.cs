@@ -325,12 +325,12 @@ public class CommercialLicenseControllerTests
     }
 
     [Test]
-    public void DeleteTaggedPlayerPropagatesNotFoundFromMatchmaking()
+    public async Task DeleteTaggedPlayerPropagatesNotFoundFromMatchmaking()
     {
         var handler = new StubMatchmakingHandler(HttpStatusCode.NotFound);
         var controller = CreateController(handler);
 
-        var ex = Assert.ThrowsAsync<HttpRequestException>(async () => await controller.DeleteTaggedPlayer("Nobody#1"));
+        var ex = await Assert.ThrowsAsync<HttpRequestException>(async () => await controller.DeleteTaggedPlayer("Nobody#1"));
 
         // HttpRequestExceptionFilter maps this exception to a 404 response.
         Assert.That(ex!.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
@@ -356,10 +356,10 @@ public class CommercialLicenseControllerTests
 
     [TestCase(HttpStatusCode.NotFound, "", 404, null)]
     [TestCase(HttpStatusCode.BadRequest, "{\"error\":\"note too long\"}", 400, "note too long")]
-    public void ExceptionFilterMapsMatchmakingErrorsToStatusAndErrorBody(HttpStatusCode mmStatus, string mmBody, int expectedStatus, string expectedMessage)
+    public async Task ExceptionFilterMapsMatchmakingErrorsToStatusAndErrorBody(HttpStatusCode mmStatus, string mmBody, int expectedStatus, string expectedMessage)
     {
         var controller = CreateController(new StubMatchmakingHandler(mmStatus, mmBody));
-        var ex = Assert.ThrowsAsync<HttpRequestException>(async () => await controller.DeleteTaggedPlayer("Nobody#1"));
+        var ex = await Assert.ThrowsAsync<HttpRequestException>(async () => await controller.DeleteTaggedPlayer("Nobody#1"));
 
         var actionContext = new ActionContext(new DefaultHttpContext(), new RouteData(), new ActionDescriptor());
         var context = new ExceptionContext(actionContext, new List<IFilterMetadata>()) { Exception = ex! };

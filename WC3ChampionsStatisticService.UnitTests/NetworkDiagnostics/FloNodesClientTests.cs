@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http;
 using System.Threading.Tasks;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using W3C.Domain.MatchmakingService;
 using WC3ChampionsStatisticService.Tests.Admin;
 
@@ -27,13 +28,13 @@ public class FloNodesClientTests
         var nodes = await ClientFor(handler).GetFloNodes();
 
         StringAssert.EndsWith("/flo/nodes", handler.Requests[0].RequestUri!.AbsolutePath);
-        Assert.AreEqual(2, nodes.Count);
-        Assert.AreEqual(12, nodes[0].Id);
-        Assert.AreEqual("US East 4", nodes[0].Name);
-        Assert.AreEqual("Ashburn", nodes[0].Location);
-        Assert.AreEqual("US", nodes[0].CountryId);
-        Assert.IsFalse(nodes[0].Settings.IsDisabled);
-        Assert.IsTrue(nodes[1].Settings.IsDisabled);
+        ClassicAssert.AreEqual(2, nodes.Count);
+        ClassicAssert.AreEqual(12, nodes[0].Id);
+        ClassicAssert.AreEqual("US East 4", nodes[0].Name);
+        ClassicAssert.AreEqual("Ashburn", nodes[0].Location);
+        ClassicAssert.AreEqual("US", nodes[0].CountryId);
+        ClassicAssert.IsFalse(nodes[0].Settings.IsDisabled);
+        ClassicAssert.IsTrue(nodes[1].Settings.IsDisabled);
     }
 
     [Test]
@@ -44,11 +45,11 @@ public class FloNodesClientTests
 
         var nodes = await ClientFor(handler).GetFloNodes();
 
-        Assert.AreEqual(2, nodes.Count);
-        Assert.IsNotNull(nodes[0].Settings);
-        Assert.IsFalse(nodes[0].Settings.IsDisabled);
-        Assert.IsNull(nodes[0].Name);
-        Assert.IsNotNull(nodes[1].Settings);
+        ClassicAssert.AreEqual(2, nodes.Count);
+        ClassicAssert.IsNotNull(nodes[0].Settings);
+        ClassicAssert.IsFalse(nodes[0].Settings.IsDisabled);
+        ClassicAssert.IsNull(nodes[0].Name);
+        ClassicAssert.IsNotNull(nodes[1].Settings);
     }
 
     [Test]
@@ -56,14 +57,14 @@ public class FloNodesClientTests
     {
         var nodes = await ClientFor(new StubMatchmakingHandler(HttpStatusCode.OK, "")).GetFloNodes();
 
-        Assert.IsEmpty(nodes);
+        ClassicAssert.IsEmpty(nodes);
     }
 
     [Test]
-    public void GetFloNodes_UpstreamError_ThrowsHttpRequestException()
+    public async Task GetFloNodes_UpstreamError_ThrowsHttpRequestException()
     {
         var handler = new StubMatchmakingHandler(HttpStatusCode.BadGateway, """{"error":"down"}""");
 
-        Assert.ThrowsAsync<HttpRequestException>(() => ClientFor(handler).GetFloNodes());
+        await Assert.ThrowsAsync<HttpRequestException>(() => ClientFor(handler).GetFloNodes());
     }
 }

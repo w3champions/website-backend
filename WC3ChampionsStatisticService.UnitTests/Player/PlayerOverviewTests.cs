@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using W3C.Contracts.GameObjects;
 using W3C.Domain.CommonValueObjects;
 using W3ChampionsStatisticService.Ladder;
@@ -24,8 +25,8 @@ public class PlayerOverviewTests : IntegrationTestBase
         await playerRepository.UpsertPlayerOverview(player);
         var playerLoaded = await playerRepository.LoadOverview(player.Id);
 
-        Assert.AreEqual(player.Id, playerLoaded.Id);
-        Assert.AreEqual(GateWay.Europe, playerLoaded.GateWay);
+        ClassicAssert.AreEqual(player.Id, playerLoaded.Id);
+        ClassicAssert.AreEqual(GateWay.Europe, playerLoaded.GateWay);
     }
 
     [Test]
@@ -36,13 +37,13 @@ public class PlayerOverviewTests : IntegrationTestBase
         player.RecordWin(false, 1240);
         player.RecordWin(false, 1250);
 
-        Assert.AreEqual(3, player.Games);
-        Assert.AreEqual(1, player.Wins);
-        Assert.AreEqual(2, player.Losses);
-        Assert.AreEqual("peter#123", player.PlayerIds[0].BattleTag);
-        Assert.AreEqual("peter", player.PlayerIds[0].Name);
-        Assert.AreEqual("0_peter#123@20_GM_1v1", player.Id);
-        Assert.AreEqual(1250, player.MMR);
+        ClassicAssert.AreEqual(3, player.Games);
+        ClassicAssert.AreEqual(1, player.Wins);
+        ClassicAssert.AreEqual(2, player.Losses);
+        ClassicAssert.AreEqual("peter#123", player.PlayerIds[0].BattleTag);
+        ClassicAssert.AreEqual("peter", player.PlayerIds[0].Name);
+        ClassicAssert.AreEqual("0_peter#123@20_GM_1v1", player.Id);
+        ClassicAssert.AreEqual(1250, player.MMR);
     }
 
     [Test]
@@ -51,13 +52,13 @@ public class PlayerOverviewTests : IntegrationTestBase
         var player = PlayerOverview.Create(new List<PlayerId> { PlayerId.Create("peter#123"), PlayerId.Create("wolf#123") }, GateWay.Europe, GameMode.GM_2v2_AT, 0, null);
         player.RecordWin(true, 1230);
 
-        Assert.AreEqual(1, player.Games);
-        Assert.AreEqual(1, player.Wins);
+        ClassicAssert.AreEqual(1, player.Games);
+        ClassicAssert.AreEqual(1, player.Wins);
 
-        Assert.AreEqual(GameMode.GM_2v2_AT, player.GameMode);
-        Assert.AreEqual(1, player.Games);
-        Assert.AreEqual(1, player.Wins);
-        Assert.AreEqual(0, player.Losses);
+        ClassicAssert.AreEqual(GameMode.GM_2v2_AT, player.GameMode);
+        ClassicAssert.AreEqual(1, player.Games);
+        ClassicAssert.AreEqual(1, player.Wins);
+        ClassicAssert.AreEqual(0, player.Losses);
     }
 
     [Test]
@@ -77,9 +78,9 @@ public class PlayerOverviewTests : IntegrationTestBase
 
         var playerProfile = await playerRepository.LoadOverview("0_peter#123@10_GM_1v1");
 
-        Assert.AreEqual(1, playerProfile.Wins);
-        Assert.AreEqual(0, playerProfile.Losses);
-        Assert.AreEqual(GameMode.GM_1v1, playerProfile.GameMode);
+        ClassicAssert.AreEqual(1, playerProfile.Wins);
+        ClassicAssert.AreEqual(0, playerProfile.Losses);
+        ClassicAssert.AreEqual(GameMode.GM_1v1, playerProfile.GameMode);
     }
 
     [Test]
@@ -101,9 +102,9 @@ public class PlayerOverviewTests : IntegrationTestBase
 
         var playerProfile = await playerRepository.LoadOverview("0_peter#123@10_wolf#123@10_GM_2v2_AT");
 
-        Assert.AreEqual(1, playerProfile.Wins);
-        Assert.AreEqual(0, playerProfile.Losses);
-        Assert.AreEqual(GameMode.GM_2v2_AT, playerProfile.GameMode);
+        ClassicAssert.AreEqual(1, playerProfile.Wins);
+        ClassicAssert.AreEqual(0, playerProfile.Losses);
+        ClassicAssert.AreEqual(GameMode.GM_2v2_AT, playerProfile.GameMode);
     }
 
     [Test]
@@ -117,28 +118,28 @@ public class PlayerOverviewTests : IntegrationTestBase
 
         var winners = matchFinishedEvent.match.players.Where(x => x.won);
 
-        Assert.AreEqual(1, winners.Count());
+        ClassicAssert.AreEqual(1, winners.Count());
 
         foreach (var player in winners)
         {
             var playerProfile = await playerRepository.LoadOverview($"0_{player.battleTag}@20_FFA");
 
-            Assert.AreEqual(1, playerProfile.Wins);
-            Assert.AreEqual(0, playerProfile.Losses);
-            Assert.AreEqual(GameMode.FFA, playerProfile.GameMode);
+            ClassicAssert.AreEqual(1, playerProfile.Wins);
+            ClassicAssert.AreEqual(0, playerProfile.Losses);
+            ClassicAssert.AreEqual(GameMode.FFA, playerProfile.GameMode);
         }
 
         var losers = matchFinishedEvent.match.players.Where(x => !x.won);
 
-        Assert.AreEqual(3, losers.Count());
+        ClassicAssert.AreEqual(3, losers.Count());
 
         foreach (var player in losers)
         {
             var playerProfile = await playerRepository.LoadOverview($"0_{player.battleTag}@20_FFA");
 
-            Assert.AreEqual(0, playerProfile.Wins);
-            Assert.AreEqual(1, playerProfile.Losses);
-            Assert.AreEqual(GameMode.FFA, playerProfile.GameMode);
+            ClassicAssert.AreEqual(0, playerProfile.Wins);
+            ClassicAssert.AreEqual(1, playerProfile.Losses);
+            ClassicAssert.AreEqual(GameMode.FFA, playerProfile.GameMode);
         }
     }
 
@@ -153,29 +154,29 @@ public class PlayerOverviewTests : IntegrationTestBase
 
         var winners = matchFinishedEvent.match.players.Where(x => x.won);
 
-        Assert.AreEqual(3, winners.Count());
+        ClassicAssert.AreEqual(3, winners.Count());
 
         foreach (var player in winners)
         {
             var playerProfile = await playerRepository.LoadOverview($"0_{player.battleTag}@20_GM_FOOTMEN_FRENZY");
 
-            Assert.AreEqual(1, playerProfile.Wins);
-            Assert.AreEqual(0, playerProfile.Losses);
-            Assert.AreEqual(GameMode.GM_FOOTMEN_FRENZY, playerProfile.GameMode);
-            Assert.AreEqual(1, player.team);
+            ClassicAssert.AreEqual(1, playerProfile.Wins);
+            ClassicAssert.AreEqual(0, playerProfile.Losses);
+            ClassicAssert.AreEqual(GameMode.GM_FOOTMEN_FRENZY, playerProfile.GameMode);
+            ClassicAssert.AreEqual(1, player.team);
         }
 
         var losers = matchFinishedEvent.match.players.Where(x => !x.won);
 
-        Assert.AreEqual(9, losers.Count());
+        ClassicAssert.AreEqual(9, losers.Count());
 
         foreach (var player in losers)
         {
             var playerProfile = await playerRepository.LoadOverview($"0_{player.battleTag}@20_GM_FOOTMEN_FRENZY");
 
-            Assert.AreEqual(0, playerProfile.Wins);
-            Assert.AreEqual(1, playerProfile.Losses);
-            Assert.AreEqual(GameMode.GM_FOOTMEN_FRENZY, playerProfile.GameMode);
+            ClassicAssert.AreEqual(0, playerProfile.Wins);
+            ClassicAssert.AreEqual(1, playerProfile.Losses);
+            ClassicAssert.AreEqual(GameMode.GM_FOOTMEN_FRENZY, playerProfile.GameMode);
         }
     }
 
@@ -189,28 +190,28 @@ public class PlayerOverviewTests : IntegrationTestBase
         await playOverviewHandler.Update(matchFinishedEvent);
 
         var winners = matchFinishedEvent.match.players.Where(x => x.won);
-        Assert.AreEqual(2, winners.Count());
+        ClassicAssert.AreEqual(2, winners.Count());
 
         foreach (var player in winners)
         {
             var playerProfile = await playerRepository.LoadOverview($"0_{player.battleTag}@20_GM_2v2");
 
-            Assert.AreEqual(1, playerProfile.Wins);
-            Assert.AreEqual(0, playerProfile.Losses);
-            Assert.AreEqual(GameMode.GM_2v2, playerProfile.GameMode);
+            ClassicAssert.AreEqual(1, playerProfile.Wins);
+            ClassicAssert.AreEqual(0, playerProfile.Losses);
+            ClassicAssert.AreEqual(GameMode.GM_2v2, playerProfile.GameMode);
         }
 
         var losers = matchFinishedEvent.match.players.Where(x => !x.won);
 
-        Assert.AreEqual(2, losers.Count());
+        ClassicAssert.AreEqual(2, losers.Count());
 
         foreach (var player in losers)
         {
             var playerProfile = await playerRepository.LoadOverview($"0_{player.battleTag}@20_GM_2v2");
 
-            Assert.AreEqual(0, playerProfile.Wins);
-            Assert.AreEqual(1, playerProfile.Losses);
-            Assert.AreEqual(GameMode.GM_2v2, playerProfile.GameMode);
+            ClassicAssert.AreEqual(0, playerProfile.Wins);
+            ClassicAssert.AreEqual(1, playerProfile.Losses);
+            ClassicAssert.AreEqual(GameMode.GM_2v2, playerProfile.GameMode);
         }
     }
 
@@ -227,26 +228,26 @@ public class PlayerOverviewTests : IntegrationTestBase
         await playOverviewHandler.Update(matchFinishedEvent);
 
         var winners = matchFinishedEvent.match.players.Where(x => x.won);
-        Assert.AreEqual(2, winners.Count());
+        ClassicAssert.AreEqual(2, winners.Count());
 
         foreach (var player in winners)
         {
             var playerProfile = await playerRepository.LoadOverview($"0_{player.battleTag}@20_GM_2v2");
 
-            Assert.AreEqual(1, playerProfile.Wins);
-            Assert.AreEqual(0, playerProfile.Losses);
-            Assert.AreEqual(GameMode.GM_2v2, playerProfile.GameMode);
+            ClassicAssert.AreEqual(1, playerProfile.Wins);
+            ClassicAssert.AreEqual(0, playerProfile.Losses);
+            ClassicAssert.AreEqual(GameMode.GM_2v2, playerProfile.GameMode);
         }
 
         var losers = matchFinishedEvent.match.players.Where(x => !x.won);
 
-        Assert.AreEqual(2, losers.Count());
+        ClassicAssert.AreEqual(2, losers.Count());
 
         var playerProfileTeam = await playerRepository.LoadOverview($"0_{matchFinishedEvent.match.players[2].battleTag}@20_{matchFinishedEvent.match.players[3].battleTag}@20_GM_2v2_AT");
 
-        Assert.AreEqual(0, playerProfileTeam.Wins);
-        Assert.AreEqual(1, playerProfileTeam.Losses);
-        Assert.AreEqual(GameMode.GM_2v2_AT, playerProfileTeam.GameMode);
+        ClassicAssert.AreEqual(0, playerProfileTeam.Wins);
+        ClassicAssert.AreEqual(1, playerProfileTeam.Losses);
+        ClassicAssert.AreEqual(GameMode.GM_2v2_AT, playerProfileTeam.GameMode);
     }
 
 
@@ -267,9 +268,9 @@ public class PlayerOverviewTests : IntegrationTestBase
 
         var playerProfile = await playerRepository.LoadOverview("0_peter#123@10_GM_1v1");
 
-        Assert.AreEqual(3, playerProfile.Wins);
-        Assert.AreEqual(0, playerProfile.Losses);
-        Assert.AreEqual(GameMode.GM_1v1, playerProfile.GameMode);
+        ClassicAssert.AreEqual(3, playerProfile.Wins);
+        ClassicAssert.AreEqual(0, playerProfile.Losses);
+        ClassicAssert.AreEqual(GameMode.GM_1v1, playerProfile.GameMode);
     }
 
     [Test]
@@ -299,13 +300,13 @@ public class PlayerOverviewTests : IntegrationTestBase
         var playerProfile1 = await playerRepository.LoadOverview("2_peter#123@10_GM_1v1_HU");
         var playerProfile2 = await playerRepository.LoadOverview("2_peter#123@10_GM_1v1_NE");
 
-        Assert.AreEqual(1, playerProfile1.Wins);
-        Assert.AreEqual(0, playerProfile1.Losses);
-        Assert.AreEqual(1, playerProfile2.Wins);
-        Assert.AreEqual(0, playerProfile2.Losses);
+        ClassicAssert.AreEqual(1, playerProfile1.Wins);
+        ClassicAssert.AreEqual(0, playerProfile1.Losses);
+        ClassicAssert.AreEqual(1, playerProfile2.Wins);
+        ClassicAssert.AreEqual(0, playerProfile2.Losses);
 
-        Assert.AreEqual(Race.HU, playerProfile1.Race);
-        Assert.AreEqual(Race.NE, playerProfile2.Race);
+        ClassicAssert.AreEqual(Race.HU, playerProfile1.Race);
+        ClassicAssert.AreEqual(Race.NE, playerProfile2.Race);
     }
 
     [Test]
@@ -362,7 +363,7 @@ public class PlayerOverviewTests : IntegrationTestBase
 
 
                 var distribution = await mmrDistributionHandler.GetDistributions(testing_season, gateWay, gameMode);
-                Assert.IsNotNull(distribution);
+                ClassicAssert.IsNotNull(distribution);
             }
         }
     }

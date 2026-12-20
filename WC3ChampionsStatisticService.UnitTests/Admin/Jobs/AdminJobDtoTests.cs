@@ -1,6 +1,7 @@
 using System;
 using System.Text.Json;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using W3C.Contracts.Admin.Permission;
 using W3ChampionsStatisticService.Admin.Jobs;
 
@@ -61,31 +62,31 @@ public class AdminJobDtoTests
         // instead of stopping at the first.
         Assert.Multiple(() =>
         {
-            Assert.AreEqual(JsonValueKind.String, root.GetProperty("key").ValueKind);
-            Assert.AreEqual(JsonValueKind.String, root.GetProperty("name").ValueKind);
-            Assert.AreEqual(JsonValueKind.String, root.GetProperty("description").ValueKind);
+            ClassicAssert.AreEqual(JsonValueKind.String, root.GetProperty("key").ValueKind);
+            ClassicAssert.AreEqual(JsonValueKind.String, root.GetProperty("name").ValueKind);
+            ClassicAssert.AreEqual(JsonValueKind.String, root.GetProperty("description").ValueKind);
             // The UI's permission enum is numeric, so this one must stay a number.
-            Assert.AreEqual(JsonValueKind.Number, root.GetProperty("requiredPermission").ValueKind);
-            Assert.AreEqual((int)EPermission.Jobs, root.GetProperty("requiredPermission").GetInt32());
-            Assert.AreEqual(JsonValueKind.False, root.GetProperty("requiresConfirmation").ValueKind);
-            Assert.AreEqual("Completed", root.GetProperty("status").GetString());
+            ClassicAssert.AreEqual(JsonValueKind.Number, root.GetProperty("requiredPermission").ValueKind);
+            ClassicAssert.AreEqual((int)EPermission.Jobs, root.GetProperty("requiredPermission").GetInt32());
+            ClassicAssert.AreEqual(JsonValueKind.False, root.GetProperty("requiresConfirmation").ValueKind);
+            ClassicAssert.AreEqual("Completed", root.GetProperty("status").GetString());
 
             var progress = root.GetProperty("progress");
-            Assert.AreEqual(14, progress.GetProperty("current").GetInt64());
-            Assert.AreEqual(14, progress.GetProperty("total").GetInt64());
-            Assert.AreEqual("season 13", progress.GetProperty("message").GetString());
+            ClassicAssert.AreEqual(14, progress.GetProperty("current").GetInt64());
+            ClassicAssert.AreEqual(14, progress.GetProperty("total").GetInt64());
+            ClassicAssert.AreEqual("season 13", progress.GetProperty("message").GetString());
 
             // Dates travel as ISO 8601 strings; the UI hands them to new Date(...).
-            Assert.AreEqual(JsonValueKind.String, root.GetProperty("startedAt").ValueKind);
+            ClassicAssert.AreEqual(JsonValueKind.String, root.GetProperty("startedAt").ValueKind);
             StringAssert.StartsWith("2026-08-08T17:42:23", root.GetProperty("startedAt").GetString());
-            Assert.AreEqual(JsonValueKind.String, root.GetProperty("finishedAt").ValueKind);
+            ClassicAssert.AreEqual(JsonValueKind.String, root.GetProperty("finishedAt").ValueKind);
 
-            Assert.AreEqual(13337, root.GetProperty("durationMs").GetInt64());
-            Assert.AreEqual(173568, root.GetProperty("itemsProcessed").GetInt64());
-            Assert.AreEqual("admin#123", root.GetProperty("triggeredBy").GetString());
-            Assert.AreEqual(1, root.GetProperty("runCount").GetInt32());
-            Assert.AreEqual(JsonValueKind.Null, root.GetProperty("error").ValueKind);
-            Assert.AreEqual(JsonValueKind.True, root.GetProperty("hasCheckpoint").ValueKind);
+            ClassicAssert.AreEqual(13337, root.GetProperty("durationMs").GetInt64());
+            ClassicAssert.AreEqual(173568, root.GetProperty("itemsProcessed").GetInt64());
+            ClassicAssert.AreEqual("admin#123", root.GetProperty("triggeredBy").GetString());
+            ClassicAssert.AreEqual(1, root.GetProperty("runCount").GetInt32());
+            ClassicAssert.AreEqual(JsonValueKind.Null, root.GetProperty("error").ValueKind);
+            ClassicAssert.AreEqual(JsonValueKind.True, root.GetProperty("hasCheckpoint").ValueKind);
         });
     }
 }

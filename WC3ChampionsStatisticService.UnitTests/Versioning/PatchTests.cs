@@ -1,6 +1,7 @@
 using System;
 using System.Threading.Tasks;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using W3C.Domain.CommonValueObjects;
 
 namespace WC3ChampionsStatisticService.Tests.Versioning;
@@ -28,6 +29,6 @@ public class PatchTests : IntegrationTestBase
         var patches = TestDtoHelper.CreateFakePatches();
         await patchRepository.InsertPatches(patches);
 
-        Assert.AreEqual(await patchRepository.GetPatchVersionFromDate(testData.StartDate), testData.ExpectedResult);
+        ClassicAssert.AreEqual(await patchRepository.GetPatchVersionFromDate(testData.StartDate), testData.ExpectedResult);
     }
 }

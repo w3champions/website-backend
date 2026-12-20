@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using System.Collections.Generic;
 using W3C.Contracts.Admin.CloudStorage;
 using Amazon.S3;
+using Amazon.Runtime;
 using Amazon.S3.Model;
 using W3C.Domain.Tracing;
 
@@ -20,25 +21,36 @@ public class S3Service : IS3Service
     private readonly string S3Endpoint = Environment.GetEnvironmentVariable("S3_ENDPOINT") ?? "";
     private readonly string S3Prefix = Environment.GetEnvironmentVariable("S3_PREFIX") ?? "";
 
-    public async Task<List<CloudFile>> ListFiles()
+    // The endpoint is an S3-compatible provider, not AWS. AWS SDK v4 sends the newer data-integrity checksums
+    // (CRC32 trailers) on every request by default, which many S3-compatible services reject, so they are only
+    // calculated and validated when an operation requires them (the behaviour of the v3 SDK this replaced).
+    private AmazonS3Client CreateClient()
     {
         AmazonS3Config config = new()
         {
-            ServiceURL = S3Endpoint
+            ServiceURL = S3Endpoint,
+            RequestChecksumCalculation = RequestChecksumCalculation.WHEN_REQUIRED,
+            ResponseChecksumValidation = ResponseChecksumValidation.WHEN_REQUIRED,
         };
-        var client = new AmazonS3Client(S3AccessKey, S3SecretKey, config);
+        return new AmazonS3Client(S3AccessKey, S3SecretKey, config);
+    }
+
+    public async Task<List<CloudFile>> ListFiles()
+    {
+        using var client = CreateClient();
         ListObjectsRequest listObjectsRequest = new()
         {
             BucketName = S3BucketName,
             Prefix = S3Prefix
         };
         ListObjectsResponse listObjectsResponse = await client.ListObjectsAsync(listObjectsRequest);
-        return listObjectsResponse.S3Objects.Select(x => new CloudFile
+        // AWS SDK v4 leaves collections and numeric/date properties null when the provider omits them.
+        return (listObjectsResponse.S3Objects ?? []).Select(x => new CloudFile
         {
             Name = x.Key.Substring(x.Key.LastIndexOf('/') + 1), // Do not include the prefix
-            Size = x.Size / 1024, // Retained for existing clients.
-            SizeBytes = x.Size,
-            LastModified = x.LastModified,
+            Size = (x.Size ?? 0) / 1024, // Retained for existing clients.
+            SizeBytes = x.Size ?? 0,
+            LastModified = x.LastModified ?? default,
             PreviewPath = GetPreviewPath(x.Key),
         }).ToList();
     }
@@ -53,11 +65,7 @@ public class S3Service : IS3Service
 
     public async Task UploadFile([NoTrace] UploadFileRequest file)
     {
-        AmazonS3Config config = new()
-        {
-            ServiceURL = S3Endpoint
-        };
-        var client = new AmazonS3Client(S3AccessKey, S3SecretKey, config);
+        using var client = CreateClient();
         byte[] bytes = Convert.FromBase64String(file.Content);
         PutObjectRequest putObjectRequest = new()
         {
@@ -74,11 +82,7 @@ public class S3Service : IS3Service
 
     public async Task<byte[]> DownloadFile(string fileName)
     {
-        AmazonS3Config config = new()
-        {
-            ServiceURL = S3Endpoint
-        };
-        var client = new AmazonS3Client(S3AccessKey, S3SecretKey, config);
+        using var client = CreateClient();
         MemoryStream ms = null;
 
         GetObjectRequest getObjectRequest = new()
@@ -106,11 +110,7 @@ public class S3Service : IS3Service
 
     public async Task DeleteFile(string fileName)
     {
-        AmazonS3Config config = new()
-        {
-            ServiceURL = S3Endpoint
-        };
-        var client = new AmazonS3Client(S3AccessKey, S3SecretKey, config);
+        using var client = CreateClient();
         await client.DeleteObjectAsync(S3BucketName, $"{S3Prefix}{fileName}");
     }
 }

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using MongoDB.Bson;
 using Moq;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using W3ChampionsStatisticService.Matches;
 using W3C.Domain.MatchmakingService;
 using W3ChampionsStatisticService.Ports;
@@ -76,13 +77,13 @@ public class ReadModelHandlerBaseTests : IntegrationTestBase
             new MatchReadModelHandler(mockMatchRepo.Object, mockMatchService.Object),
             mockTrackingService.Object);
 
-        Assert.DoesNotThrowAsync(() => handler.Update());
+        await Assert.DoesNotThrowAsync(() => handler.Update());
 
         mockMatchRepo.Verify(m => m.Insert(It.IsAny<Matchup>()), Times.Never);
         mockTrackingService.Verify(m => m.TrackException(It.IsAny<Exception>(), It.IsAny<string>()), Times.Never);
 
         var version = await versionRepository.GetLastVersion<MatchReadModelHandler>();
-        Assert.AreEqual(fakeEvent.Id.ToString(), version.Version);
+        ClassicAssert.AreEqual(fakeEvent.Id.ToString(), version.Version);
     }
 
     [Test]
@@ -141,11 +142,11 @@ public class ReadModelHandlerBaseTests : IntegrationTestBase
 
         var matches = await matchRepository.Load(1, GameMode.GM_1v1);
 
-        Assert.AreEqual(1, version.Season);
-        Assert.AreEqual(fakeEvent5.Id.ToString(), version.Version);
-        Assert.AreEqual(2, matches.Count);
-        Assert.AreEqual(fakeEvent3.match.id, matches[0].MatchId);
-        Assert.AreEqual(fakeEvent3.Id, matches[0].Id);
+        ClassicAssert.AreEqual(1, version.Season);
+        ClassicAssert.AreEqual(fakeEvent5.Id.ToString(), version.Version);
+        ClassicAssert.AreEqual(2, matches.Count);
+        ClassicAssert.AreEqual(fakeEvent3.match.id, matches[0].MatchId);
+        ClassicAssert.AreEqual(fakeEvent3.Id, matches[0].Id);
         mockTrackingService.Verify(m => m.TrackException(It.IsAny<Exception>(), It.IsAny<string>()), Times.Never);
     }
 
@@ -243,17 +244,17 @@ public class ReadModelHandlerBaseTests : IntegrationTestBase
 
         // The exception must bubble up so AsyncServiceBase re-enters Update() in 5s and retries the
         // very same event. There is no attempt limit - a failure keeps being retried until it is fixed.
-        Assert.ThrowsAsync<IOException>(() => handler.Update());
+        await Assert.ThrowsAsync<IOException>(() => handler.Update());
 
         var afterFailure = await versionRepository.GetLastVersion<IMatchFinishedReadModelHandler>();
-        Assert.AreEqual(ObjectId.Empty.ToString(), afterFailure.Version,
+        ClassicAssert.AreEqual(ObjectId.Empty.ToString(), afterFailure.Version,
             "A retryable failure must not advance the watermark - the event would be lost");
 
         shouldFail = false;
         await handler.Update();
 
         var afterSuccess = await versionRepository.GetLastVersion<IMatchFinishedReadModelHandler>();
-        Assert.AreEqual(fakeEvent.Id.ToString(), afterSuccess.Version,
+        ClassicAssert.AreEqual(fakeEvent.Id.ToString(), afterSuccess.Version,
             "Once the transient error clears, the very same event must be processed and committed");
     }
 }

@@ -6,6 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Moq;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using W3C.Domain.Rewards.Abstractions;
 using W3C.Domain.Rewards.Entities;
 using W3C.Domain.Rewards.Events;
@@ -170,7 +171,7 @@ public class RewardServiceTests
 
         // Assert
         // Result should be null because there are no tier changes (user already has tier entitlement)
-        Assert.IsNull(result);
+        ClassicAssert.IsNull(result);
 
         // Verify that no rewards get assigned because there are no tier changes
         _mockAssignmentRepo.Verify(x => x.Create(It.IsAny<RewardAssignment>()), Times.Never);
@@ -239,7 +240,7 @@ public class RewardServiceTests
 
         // Assert
         // Result should be null because there are no tier changes (user already has tier entitlement)
-        Assert.IsNull(result);
+        ClassicAssert.IsNull(result);
 
         // Verify no new assignments are created
         _mockAssignmentRepo.Verify(x => x.Create(It.IsAny<RewardAssignment>()), Times.Never);
@@ -290,7 +291,7 @@ public class RewardServiceTests
         var result = await _rewardService.ProcessRewardEvent(rewardEvent);
 
         // Assert
-        Assert.IsNotNull(result);
+        ClassicAssert.IsNotNull(result);
 
         // Verify both rewards get assigned
         _mockAssignmentRepo.Verify(x => x.Create(It.Is<RewardAssignment>(a =>
@@ -420,7 +421,7 @@ public class RewardServiceTests
 
         // Assert
         // Result should be null because there are no tier changes (user already has tier entitlements)
-        Assert.IsNull(result);
+        ClassicAssert.IsNull(result);
 
         // Verify no new assignments are created because no tier changes occur
         _mockAssignmentRepo.Verify(x => x.Create(It.IsAny<RewardAssignment>()), Times.Never);

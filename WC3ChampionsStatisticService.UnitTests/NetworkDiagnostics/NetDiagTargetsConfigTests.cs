@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using W3ChampionsStatisticService.NetworkDiagnostics.Runs;
 
 namespace WC3ChampionsStatisticService.Tests.NetworkDiagnostics;
@@ -16,14 +17,14 @@ public class NetDiagTargetsConfigTests
     {
         var cfg = NetDiagTargetsConfig.FromEnvironment(Env(new()));
 
-        Assert.IsEmpty(cfg.CoreServers);
-        Assert.AreEqual("/geoip/GeoLite2-City.mmdb", cfg.GeoIpCityDbPath);
-        Assert.AreEqual("/geoip/GeoLite2-ASN.mmdb", cfg.GeoIpAsnDbPath);
-        Assert.AreEqual(new[] { "cloudflare", "google", "quad9", "alidns", "dnspod", "yandex" }, cfg.Baselines.Select(b => b.Key));
+        ClassicAssert.IsEmpty(cfg.CoreServers);
+        ClassicAssert.AreEqual("/geoip/GeoLite2-City.mmdb", cfg.GeoIpCityDbPath);
+        ClassicAssert.AreEqual("/geoip/GeoLite2-ASN.mmdb", cfg.GeoIpAsnDbPath);
+        ClassicAssert.AreEqual(new[] { "cloudflare", "google", "quad9", "alidns", "dnspod", "yandex" }, cfg.Baselines.Select(b => b.Key));
         var dnspod = cfg.Baselines.Single(b => b.Key == "dnspod");
-        Assert.AreEqual("119.29.29.29", dnspod.Ip);
-        Assert.AreEqual(53, dnspod.TcpPort);
-        Assert.IsFalse(cfg.Baselines.Any(b => b.Ip == "114.114.114.114"), "114 does not answer ICMP (spec §7)");
+        ClassicAssert.AreEqual("119.29.29.29", dnspod.Ip);
+        ClassicAssert.AreEqual(53, dnspod.TcpPort);
+        ClassicAssert.IsFalse(cfg.Baselines.Any(b => b.Ip == "114.114.114.114"), "114 does not answer ICMP (spec §7)");
     }
 
     [Test]
@@ -36,9 +37,9 @@ public class NetDiagTargetsConfigTests
             ["GEOIP_CITY_DB_PATH"] = "/x/city.mmdb",
         }));
 
-        Assert.AreEqual(new CoreServerConfig { Key = "bigboi", Label = "bigboi", Ip = "203.0.113.10", TcpPort = 443 }, cfg.CoreServers.Single());
-        Assert.AreEqual("global", cfg.Baselines.Single().Region);
-        Assert.AreEqual("/x/city.mmdb", cfg.GeoIpCityDbPath);
+        ClassicAssert.AreEqual(new CoreServerConfig { Key = "bigboi", Label = "bigboi", Ip = "203.0.113.10", TcpPort = 443 }, cfg.CoreServers.Single());
+        ClassicAssert.AreEqual("global", cfg.Baselines.Single().Region);
+        ClassicAssert.AreEqual("/x/city.mmdb", cfg.GeoIpCityDbPath);
     }
 
     [TestCase("""not json""")]
@@ -72,7 +73,7 @@ public class NetDiagTargetsConfigTests
 
         var endpoints = cfg.ResolveEndpoints(targets);
 
-        Assert.AreEqual(new[]
+        ClassicAssert.AreEqual(new[]
         {
             new RunEndpoint { TargetKey = "core:bigboi", Label = "bigboi", Ip = "203.0.113.10", TcpPort = 443 },
             new RunEndpoint { TargetKey = "baseline:cloudflare", Label = "Cloudflare 1.1.1.1", Ip = "1.1.1.1", TcpPort = 443 },
@@ -88,9 +89,9 @@ public class NetDiagTargetsConfigTests
     {
         var cfg = NetDiagTargetsConfig.FromEnvironment(Env(new() { ["NETDIAG_CORE_SERVERS"] = json, ["NETDIAG_BASELINES"] = json }));
 
-        Assert.AreEqual("bigboi", cfg.CoreServers.Single().Label);
-        Assert.AreEqual("bigboi", cfg.Baselines.Single().Label);
-        Assert.AreEqual(new[] { "bigboi", "bigboi" },
+        ClassicAssert.AreEqual("bigboi", cfg.CoreServers.Single().Label);
+        ClassicAssert.AreEqual("bigboi", cfg.Baselines.Single().Label);
+        ClassicAssert.AreEqual(new[] { "bigboi", "bigboi" },
             cfg.ResolveEndpoints(new RunTargets { CoreServers = ["bigboi"], Baselines = ["bigboi"] }).Select(e => e.Label));
     }
 
@@ -110,16 +111,16 @@ public class NetDiagTargetsConfigTests
         Assert.Throws<InvalidOperationException>(() => Build([null], []));
         Assert.Throws<InvalidOperationException>(() => Build([], [new BaselineConfig { Key = "b", Ip = "1.1.1.1", TcpPort = 70000 }]));
         var ok = Build([Core(port: 1), Core(key: "b", port: 65535)], null);
-        Assert.AreEqual(new[] { "a", "b" }, ok.CoreServers.Select(c => c.Label));
-        Assert.IsEmpty(ok.Baselines);
-        Assert.IsEmpty(Build(null, []).CoreServers);
+        ClassicAssert.AreEqual(new[] { "a", "b" }, ok.CoreServers.Select(c => c.Label));
+        ClassicAssert.IsEmpty(ok.Baselines);
+        ClassicAssert.IsEmpty(Build(null, []).CoreServers);
     }
 
     [Test]
     public void UnknownKeys_AreReportedWithTheirKind()
     {
         var cfg = NetDiagTargetsConfig.FromEnvironment(Env(new()));
-        Assert.AreEqual(new[] { "core:nope", "baseline:nada" },
+        ClassicAssert.AreEqual(new[] { "core:nope", "baseline:nada" },
             cfg.UnknownKeys(new RunTargets { CoreServers = ["nope"], Baselines = ["cloudflare", "nada"] }));
     }
 }

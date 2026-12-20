@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using W3C.Domain.CommonValueObjects;
 using W3ChampionsStatisticService.PlayerProfiles.GameModeStats;
 using W3C.Contracts.Matchmaking;
@@ -25,9 +26,9 @@ public class PlayerReadmodelTests
         gameModeStatPerGateway.RankProgressionStart = RankProgression.Create(90, 200);
         gameModeStatPerGateway.RecordRanking(100, 220.1);
 
-        Assert.GreaterOrEqual(gameModeStatPerGateway.RankingPointsProgress.RankingPoints, 20.099);
-        Assert.LessOrEqual(gameModeStatPerGateway.RankingPointsProgress.RankingPoints, 20.101);
-        Assert.AreEqual(10, gameModeStatPerGateway.RankingPointsProgress.MMR);
+        ClassicAssert.GreaterOrEqual(gameModeStatPerGateway.RankingPointsProgress.RankingPoints, 20.099);
+        ClassicAssert.LessOrEqual(gameModeStatPerGateway.RankingPointsProgress.RankingPoints, 20.101);
+        ClassicAssert.AreEqual(10, gameModeStatPerGateway.RankingPointsProgress.MMR);
     }
 
     [Test]
@@ -47,7 +48,7 @@ public class PlayerReadmodelTests
         gameModeStatPerGateway.RecordRanking(100, 220);
         gameModeStatPerGateway.RecordRanking(100, 230);
 
-        Assert.AreEqual(30, gameModeStatPerGateway.RankingPointsProgress.RankingPoints);
+        ClassicAssert.AreEqual(30, gameModeStatPerGateway.RankingPointsProgress.RankingPoints);
     }
 
     [Test]
@@ -67,7 +68,7 @@ public class PlayerReadmodelTests
         gameModeStatPerGateway.RecordRanking(100, 220);
         gameModeStatPerGateway.RecordRanking(100, 200);
 
-        Assert.AreEqual(0, gameModeStatPerGateway.RankingPointsProgress.RankingPoints);
+        ClassicAssert.AreEqual(0, gameModeStatPerGateway.RankingPointsProgress.RankingPoints);
     }
 
     [Test]
@@ -87,7 +88,7 @@ public class PlayerReadmodelTests
         gameModeStatPerGateway.RecordRanking(100, 180);
         gameModeStatPerGateway.RecordRanking(100, 230);
 
-        Assert.AreEqual(30, gameModeStatPerGateway.RankingPointsProgress.RankingPoints);
+        ClassicAssert.AreEqual(30, gameModeStatPerGateway.RankingPointsProgress.RankingPoints);
     }
 
     [Test]
@@ -106,7 +107,7 @@ public class PlayerReadmodelTests
         gameModeStatPerGateway.RecordRanking(100, 180);
         gameModeStatPerGateway.RecordRanking(100, 230);
 
-        Assert.AreEqual(50, gameModeStatPerGateway.RankingPointsProgress.RankingPoints);
+        ClassicAssert.AreEqual(50, gameModeStatPerGateway.RankingPointsProgress.RankingPoints);
     }
 
     [Test]
@@ -127,6 +128,6 @@ public class PlayerReadmodelTests
         gameModeStatPerGateway.RankProgressionStart.Date = DateTimeOffset.UtcNow.AddDays(-1);
         gameModeStatPerGateway.RecordRanking(100, 230);
 
-        Assert.AreEqual(0, gameModeStatPerGateway.RankingPointsProgress.RankingPoints);
+        ClassicAssert.AreEqual(0, gameModeStatPerGateway.RankingPointsProgress.RankingPoints);
     }
 }

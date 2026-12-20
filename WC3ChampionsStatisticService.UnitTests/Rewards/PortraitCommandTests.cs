@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using MongoDB.Driver;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using W3ChampionsStatisticService.PersonalSettings;
 using W3ChampionsStatisticService.Rewards.Portraits;
 
@@ -21,13 +22,13 @@ public class PortraitCommandTests : IntegrationTestBase
         List<SpecialPicture> specialPictures = [new SpecialPicture(1, "one")];
         personalSettings.UpdateSpecialPictures(specialPictures.ToArray());
 
-        Assert.AreEqual(1, personalSettings.SpecialPictures.Length);
-        Assert.AreEqual(specialPictures.First().PictureId, personalSettings.SpecialPictures.First().PictureId);
+        ClassicAssert.AreEqual(1, personalSettings.SpecialPictures.Length);
+        ClassicAssert.AreEqual(specialPictures.First().PictureId, personalSettings.SpecialPictures.First().PictureId);
 
         specialPictures.RemoveAll(x => x.PictureId == 1);
         personalSettings.UpdateSpecialPictures(specialPictures.ToArray());
 
-        Assert.AreEqual(0, personalSettings.SpecialPictures.Length);
+        ClassicAssert.AreEqual(0, personalSettings.SpecialPictures.Length);
     }
 
     [Test]
@@ -53,9 +54,9 @@ public class PortraitCommandTests : IntegrationTestBase
 
         var settings = await personalSettingsRepository.LoadOrCreate(playerTag);
 
-        Assert.AreEqual(1, settings.SpecialPictures.Length);
-        Assert.AreEqual(5, settings.SpecialPictures.First().PictureId);
-        Assert.AreEqual("testTooltip", settings.SpecialPictures.First().Description);
+        ClassicAssert.AreEqual(1, settings.SpecialPictures.Length);
+        ClassicAssert.AreEqual(5, settings.SpecialPictures.First().PictureId);
+        ClassicAssert.AreEqual("testTooltip", settings.SpecialPictures.First().Description);
     }
 
     [Test]
@@ -77,13 +78,13 @@ public class PortraitCommandTests : IntegrationTestBase
         portraitsCommand.BnetTags.Add(playerTag);
         portraitsCommand.Tooltip = "testTooltip";
 
-        Assert.DoesNotThrowAsync(async () => await portraitCommandHandler.UpsertSpecialPortraits(portraitsCommand));
+        await Assert.DoesNotThrowAsync(async () => await portraitCommandHandler.UpsertSpecialPortraits(portraitsCommand));
 
         var settings = await personalSettingsRepository.LoadOrCreate(playerTag);
 
-        Assert.AreEqual(1, settings.SpecialPictures.Length);
-        Assert.AreEqual(5, settings.SpecialPictures.First().PictureId);
-        Assert.AreEqual("testTooltip", settings.SpecialPictures.First().Description);
+        ClassicAssert.AreEqual(1, settings.SpecialPictures.Length);
+        ClassicAssert.AreEqual(5, settings.SpecialPictures.First().PictureId);
+        ClassicAssert.AreEqual("testTooltip", settings.SpecialPictures.First().Description);
     }
 
     [Test]
@@ -110,9 +111,9 @@ public class PortraitCommandTests : IntegrationTestBase
 
         var settings = await personalSettingsRepository.LoadOrCreate(playerTag);
 
-        Assert.AreEqual(1, settings.SpecialPictures.Length);
-        Assert.AreEqual(3, settings.SpecialPictures.First().PictureId);
-        Assert.AreEqual("testTooltip", settings.SpecialPictures.First().Description);
+        ClassicAssert.AreEqual(1, settings.SpecialPictures.Length);
+        ClassicAssert.AreEqual(3, settings.SpecialPictures.First().PictureId);
+        ClassicAssert.AreEqual("testTooltip", settings.SpecialPictures.First().Description);
     }
 
     [Ignore("Not case insensitive anymore to improve performance.")]
@@ -140,9 +141,9 @@ public class PortraitCommandTests : IntegrationTestBase
 
         var settings = await personalSettingsRepository.LoadOrCreate(playerTagA);
 
-        Assert.AreEqual(1, settings.SpecialPictures.Length);
-        Assert.AreEqual(5, settings.SpecialPictures.First().PictureId);
-        Assert.AreEqual("testTooltip", settings.SpecialPictures.First().Description);
+        ClassicAssert.AreEqual(1, settings.SpecialPictures.Length);
+        ClassicAssert.AreEqual(5, settings.SpecialPictures.First().PictureId);
+        ClassicAssert.AreEqual("testTooltip", settings.SpecialPictures.First().Description);
     }
 
     [Test]
@@ -173,11 +174,11 @@ public class PortraitCommandTests : IntegrationTestBase
 
         var settingsList = await personalSettingsRepository.LoadMany(playerTags);
 
-        Assert.AreEqual(3, settingsList.Count);
-        Assert.AreEqual(8, settingsList.First().SpecialPictures.First().PictureId);
-        Assert.AreEqual(1, settingsList.First().SpecialPictures.Length);
-        Assert.AreEqual(3, settingsList.Count(x => x.SpecialPictures.Length == 1));
-        Assert.AreEqual("multipleTestTooltip", settingsList.Last().SpecialPictures.First().Description);
+        ClassicAssert.AreEqual(3, settingsList.Count);
+        ClassicAssert.AreEqual(8, settingsList.First().SpecialPictures.First().PictureId);
+        ClassicAssert.AreEqual(1, settingsList.First().SpecialPictures.Length);
+        ClassicAssert.AreEqual(3, settingsList.Count(x => x.SpecialPictures.Length == 1));
+        ClassicAssert.AreEqual("multipleTestTooltip", settingsList.Last().SpecialPictures.First().Description);
     }
 
     [Test]
@@ -217,9 +218,9 @@ public class PortraitCommandTests : IntegrationTestBase
 
         var settingsList = await personalSettingsRepository.LoadMany(playerTags);
 
-        Assert.AreEqual(3, settingsList.Count);
-        Assert.AreEqual(3, settingsList.Count(x => x.SpecialPictures.Length == 4));
-        Assert.AreEqual("allTagsUpdatedWithThis",
+        ClassicAssert.AreEqual(3, settingsList.Count);
+        ClassicAssert.AreEqual(3, settingsList.Count(x => x.SpecialPictures.Length == 4));
+        ClassicAssert.AreEqual("allTagsUpdatedWithThis",
             settingsList.Find(x => x.Id == "cepheid#1467")
             .SpecialPictures
             .AsEnumerable()
@@ -266,10 +267,10 @@ public class PortraitCommandTests : IntegrationTestBase
 
         var settingsList = await personalSettingsRepository.LoadMany(playerTags);
 
-        Assert.AreEqual(3, settingsList.Count);
-        Assert.AreEqual(4, settingsList.First().SpecialPictures.Length);
-        Assert.AreEqual(3, settingsList.Count(x => x.SpecialPictures.Length == 4));
-        Assert.AreEqual("Multiple Tags Portrait Test Tooltip", settingsList.Last().SpecialPictures.First().Description);
+        ClassicAssert.AreEqual(3, settingsList.Count);
+        ClassicAssert.AreEqual(4, settingsList.First().SpecialPictures.Length);
+        ClassicAssert.AreEqual(3, settingsList.Count(x => x.SpecialPictures.Length == 4));
+        ClassicAssert.AreEqual("Multiple Tags Portrait Test Tooltip", settingsList.Last().SpecialPictures.First().Description);
     }
 
     [Test]
@@ -314,7 +315,7 @@ public class PortraitCommandTests : IntegrationTestBase
         await portraitCommandHandler.DeleteSpecialPortraits(deleteCommand);
         var settings = await personalSettingsRepository.LoadMany(playerTags);
 
-        Assert.AreEqual(3, settings.First().SpecialPictures.Length);
+        ClassicAssert.AreEqual(3, settings.First().SpecialPictures.Length);
         CollectionAssert.IsEmpty(settings
             .FindAll(x => x.SpecialPictures
                 .AsEnumerable()
@@ -364,7 +365,7 @@ public class PortraitCommandTests : IntegrationTestBase
         await portraitCommandHandler.DeleteSpecialPortraits(deleteCommand);
         var settings = await personalSettingsRepository.LoadOrCreate(playerTags[0]);
 
-        Assert.AreEqual(4, settings.SpecialPictures.Length);
+        ClassicAssert.AreEqual(4, settings.SpecialPictures.Length);
     }
 
     [Test]
@@ -385,10 +386,10 @@ public class PortraitCommandTests : IntegrationTestBase
             Tooltip = "this text is irrelevant"
         };
 
-        Assert.DoesNotThrowAsync(async () => await portraitCommandHandler.DeleteSpecialPortraits(deleteCommand));
+        await Assert.DoesNotThrowAsync(async () => await portraitCommandHandler.DeleteSpecialPortraits(deleteCommand));
         var settings = await personalSettingsRepository.LoadOrCreate(playerTag);
 
-        Assert.IsEmpty(settings.SpecialPictures);
+        ClassicAssert.IsEmpty(settings.SpecialPictures);
     }
 
     [Test]
@@ -412,9 +413,9 @@ public class PortraitCommandTests : IntegrationTestBase
         var definitionsWithGold = portraits.FindAll(x => x.Groups.Count == 1);
         var definitionsWithBronzeSilver = portraits.FindAll(x => x.Groups.Count == 2);
 
-        Assert.AreEqual(4, portraits.Count);
-        Assert.AreEqual(2, definitionsWithGold.Count);
-        Assert.AreEqual(2, definitionsWithBronzeSilver.Count);
+        ClassicAssert.AreEqual(4, portraits.Count);
+        ClassicAssert.AreEqual(2, definitionsWithGold.Count);
+        ClassicAssert.AreEqual(2, definitionsWithBronzeSilver.Count);
     }
 
     [Test]
@@ -435,7 +436,7 @@ public class PortraitCommandTests : IntegrationTestBase
 
         var portraits = await portraitCommandHandler.GetPortraitDefinitions();
 
-        Assert.AreEqual(4, portraits.Count);
+        ClassicAssert.AreEqual(4, portraits.Count);
     }
 
     [Test]
@@ -454,7 +455,7 @@ public class PortraitCommandTests : IntegrationTestBase
 
         await settingsRepo.Save(new PersonalSetting(tag));
         var settings = await settingsRepo.LoadOrCreate(tag);
-        Assert.AreEqual(0, settings.SpecialPictures.Length);
+        ClassicAssert.AreEqual(0, settings.SpecialPictures.Length);
         await settingsRepo.UnsetOne("SpecialPictures", tag);
 
         var portraitsCommand = new PortraitsCommand();
@@ -465,7 +466,7 @@ public class PortraitCommandTests : IntegrationTestBase
         await portraitCommandHandler.UpsertSpecialPortraits(portraitsCommand);
 
         settings = await settingsRepo.LoadOrCreate(tag);
-        Assert.AreEqual(1, settings.SpecialPictures.Length);
+        ClassicAssert.AreEqual(1, settings.SpecialPictures.Length);
     }
 
     [Test]
@@ -501,7 +502,7 @@ public class PortraitCommandTests : IntegrationTestBase
         await settingsRepo.UnsetOne("SpecialPictures", btags[0]); // Cepheid#1467 as the old schema
 
         var flossSettings = await settingsRepo.LoadOrCreate(btags[1]);
-        Assert.AreEqual(3, flossSettings.SpecialPictures.Length);
+        ClassicAssert.AreEqual(3, flossSettings.SpecialPictures.Length);
 
         var portraitsCommand2 = new PortraitsCommand();
         portraitsCommand2.Portraits.Add(4);
@@ -512,9 +513,9 @@ public class PortraitCommandTests : IntegrationTestBase
 
         var cephSettings = await settingsRepo.LoadOrCreate(btags[0]);
         flossSettings = await settingsRepo.LoadOrCreate(btags[1]);
-        Assert.AreEqual(4, flossSettings.SpecialPictures.Length);
-        Assert.IsNotNull(cephSettings.SpecialPictures);
-        Assert.AreEqual(1, cephSettings.SpecialPictures.Length);
+        ClassicAssert.AreEqual(4, flossSettings.SpecialPictures.Length);
+        ClassicAssert.IsNotNull(cephSettings.SpecialPictures);
+        ClassicAssert.AreEqual(1, cephSettings.SpecialPictures.Length);
     }
 
     public static PortraitsDefinitionCommand CreatePortraitsDefinitionCommand(List<int> ids, List<string> groups)

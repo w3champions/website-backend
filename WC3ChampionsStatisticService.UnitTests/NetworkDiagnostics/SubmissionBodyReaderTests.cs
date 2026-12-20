@@ -6,6 +6,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using W3ChampionsStatisticService.NetworkDiagnostics.Submission;
 
 namespace WC3ChampionsStatisticService.Tests.NetworkDiagnostics;
@@ -35,8 +36,8 @@ public class SubmissionBodyReaderTests
     {
         var (dto, error) = await Read(Plain(SubmissionFixtures.FullJson));
 
-        Assert.IsNull(error);
-        Assert.AreEqual(SubmissionFixtures.MeasurementId, dto.MeasurementId);
+        ClassicAssert.IsNull(error);
+        ClassicAssert.AreEqual(SubmissionFixtures.MeasurementId, dto.MeasurementId);
     }
 
     [Test]
@@ -44,9 +45,9 @@ public class SubmissionBodyReaderTests
     {
         var (dto, error) = await Read(Gunzip(Gzip(Encoding.UTF8.GetBytes(SubmissionFixtures.LauncherProducedJson))));
 
-        Assert.IsNull(error);
-        Assert.AreEqual(SubmissionFixtures.MeasurementId, dto.MeasurementId);
-        Assert.AreEqual(2, dto.Targets.Count);
+        ClassicAssert.IsNull(error);
+        ClassicAssert.AreEqual(SubmissionFixtures.MeasurementId, dto.MeasurementId);
+        ClassicAssert.AreEqual(2, dto.Targets.Count);
     }
 
     [TestCase("", "Missing body")]
@@ -58,8 +59,8 @@ public class SubmissionBodyReaderTests
     {
         var (dto, error) = await Read(Plain(body));
 
-        Assert.IsNull(dto);
-        Assert.AreEqual(expected, error);
+        ClassicAssert.IsNull(dto);
+        ClassicAssert.AreEqual(expected, error);
     }
 
     // Content-Encoding: gzip on a body that is not gzip: the decompression stream throws on the first read.
@@ -68,8 +69,8 @@ public class SubmissionBodyReaderTests
     {
         var (dto, error) = await Read(Gunzip(Encoding.UTF8.GetBytes(SubmissionFixtures.FullJson)));
 
-        Assert.IsNull(dto);
-        Assert.AreEqual("Malformed JSON", error);
+        ClassicAssert.IsNull(dto);
+        ClassicAssert.AreEqual("Malformed JSON", error);
     }
 
     [TestCase(2)]    // cut in the middle of the deflate data
@@ -80,8 +81,8 @@ public class SubmissionBodyReaderTests
 
         var (dto, error) = await Read(Gunzip(wire[..(wire.Length / keepOneIn)]));
 
-        Assert.IsNull(dto);
-        Assert.AreEqual("Malformed JSON", error);
+        ClassicAssert.IsNull(dto);
+        ClassicAssert.AreEqual("Malformed JSON", error);
     }
 
     [Test]
@@ -99,9 +100,9 @@ public class SubmissionBodyReaderTests
 
         var (dto, error) = await Read(decompressed);
 
-        Assert.IsNull(dto);
-        Assert.AreEqual("payload_too_large", error);
-        Assert.AreEqual(Cap + 1, decompressed.BytesRead, "reading stops one byte past the cap");
+        ClassicAssert.IsNull(dto);
+        ClassicAssert.AreEqual("payload_too_large", error);
+        ClassicAssert.AreEqual(Cap + 1, decompressed.BytesRead, "reading stops one byte past the cap");
     }
 
     [Test]
@@ -109,7 +110,7 @@ public class SubmissionBodyReaderTests
     {
         var (_, error) = await Read(new MemoryStream(JsonOfLength(Cap)));
 
-        Assert.IsNull(error);
+        ClassicAssert.IsNull(error);
     }
 
     [Test]
@@ -117,8 +118,8 @@ public class SubmissionBodyReaderTests
     {
         var (dto, error) = await Read(new MemoryStream(JsonOfLength(Cap + 1)));
 
-        Assert.IsNull(dto);
-        Assert.AreEqual("payload_too_large", error);
+        ClassicAssert.IsNull(dto);
+        ClassicAssert.AreEqual("payload_too_large", error);
     }
 
     // The server's own request size limit (compressed bytes) surfaces as a 413 exception from the body stream.
@@ -127,19 +128,19 @@ public class SubmissionBodyReaderTests
     {
         var (dto, error) = await Read(new ThrowingStream(new BadHttpRequestException("Request body too large.", StatusCodes.Status413PayloadTooLarge)));
 
-        Assert.IsNull(dto);
-        Assert.AreEqual("payload_too_large", error);
+        ClassicAssert.IsNull(dto);
+        ClassicAssert.AreEqual("payload_too_large", error);
     }
 
     // Anything else the server reports about the request (body timeout 408, bad chunking 400) keeps its own status.
     [Test]
-    public void OtherBadRequestErrors_AreNotSwallowed()
+    public async Task OtherBadRequestErrors_AreNotSwallowed()
     {
         var timeout = new BadHttpRequestException("Reading the request body timed out.", StatusCodes.Status408RequestTimeout);
 
-        var thrown = Assert.ThrowsAsync<BadHttpRequestException>(() => Read(new ThrowingStream(timeout)));
+        var thrown = await Assert.ThrowsAsync<BadHttpRequestException>(() => Read(new ThrowingStream(timeout)));
 
-        Assert.AreEqual(StatusCodes.Status408RequestTimeout, thrown.StatusCode);
+        ClassicAssert.AreEqual(StatusCodes.Status408RequestTimeout, thrown.StatusCode);
     }
 
     private static byte[] JsonOfLength(int length)

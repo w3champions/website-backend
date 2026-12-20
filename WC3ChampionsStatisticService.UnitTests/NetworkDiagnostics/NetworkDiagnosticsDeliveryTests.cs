@@ -8,6 +8,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using W3ChampionsStatisticService.Hubs;
 using W3ChampionsStatisticService.NetworkDiagnostics;
 using W3ChampionsStatisticService.NetworkDiagnostics.Delivery;
@@ -88,13 +89,13 @@ public class NetworkDiagnosticsDeliveryTests
         var a = Assignment();
         _assignments.SetupSequence(x => x.TryMarkDeliveredAsync(a.Id, Now)).ReturnsAsync(true).ReturnsAsync(false);
 
-        Assert.IsTrue(await _delivery.PushAsync(a, UsersRun()));
-        Assert.IsTrue(await _delivery.PushAsync(a, UsersRun()));
+        ClassicAssert.IsTrue(await _delivery.PushAsync(a, UsersRun()));
+        ClassicAssert.IsTrue(await _delivery.PushAsync(a, UsersRun()));
 
         Assert.That(_targets[0], Is.EquivalentTo(new[] { "c1", "c2" }));
         _proxy.Verify(p => p.SendCoreAsync(NetDiagConstants.HubEventName, It.IsAny<object[]>(), It.IsAny<CancellationToken>()), Times.Exactly(2));
         _runs.Verify(r => r.IncrementCountersAsync("run-1", 0, 1, 0, 0), Times.Once);
-        Assert.AreEqual(SentPayload(0).Token, SentPayload(1).Token, "a re-push carries the same token");
+        ClassicAssert.AreEqual(SentPayload(0).Token, SentPayload(1).Token, "a re-push carries the same token");
     }
 
     [Test]
@@ -106,22 +107,22 @@ public class NetworkDiagnosticsDeliveryTests
         await _delivery.PushAsync(a, UsersRun());
 
         var dto = SentPayload();
-        Assert.AreEqual(a.Id, dto.MeasurementId);
-        Assert.AreEqual(a.Token, dto.Token, "A10: the stored token is sent");
-        Assert.AreEqual(43, dto.Token.Length);
-        Assert.AreEqual(a.DeliverBy, dto.DeliverBy);
-        Assert.AreEqual(new[] { "IcmpMtr", "TcpPing" }, dto.Spec.Methods);
-        Assert.AreEqual(60, dto.Spec.WindowSeconds);
-        Assert.AreEqual(new[] { 12 }, dto.Spec.FloNodeIds);
-        Assert.IsFalse(dto.Spec.AllFloNodes);
-        Assert.IsTrue(dto.Spec.IncludeDefaultGateway);
-        Assert.AreEqual("core:bigboi", dto.Spec.Endpoints[0].TargetKey);
+        ClassicAssert.AreEqual(a.Id, dto.MeasurementId);
+        ClassicAssert.AreEqual(a.Token, dto.Token, "A10: the stored token is sent");
+        ClassicAssert.AreEqual(43, dto.Token.Length);
+        ClassicAssert.AreEqual(a.DeliverBy, dto.DeliverBy);
+        ClassicAssert.AreEqual(new[] { "IcmpMtr", "TcpPing" }, dto.Spec.Methods);
+        ClassicAssert.AreEqual(60, dto.Spec.WindowSeconds);
+        ClassicAssert.AreEqual(new[] { 12 }, dto.Spec.FloNodeIds);
+        ClassicAssert.IsFalse(dto.Spec.AllFloNodes);
+        ClassicAssert.IsTrue(dto.Spec.IncludeDefaultGateway);
+        ClassicAssert.AreEqual("core:bigboi", dto.Spec.Endpoints[0].TargetKey);
     }
 
     [Test]
     public async Task Push_Offline_SendsNothing()
     {
-        Assert.IsFalse(await _delivery.PushAsync(Assignment(), UsersRun()));
+        ClassicAssert.IsFalse(await _delivery.PushAsync(Assignment(), UsersRun()));
         _assignments.Verify(x => x.TryMarkDeliveredAsync(It.IsAny<string>(), It.IsAny<DateTime>()), Times.Never);
     }
 
@@ -135,7 +136,7 @@ public class NetworkDiagnosticsDeliveryTests
 
         await _delivery.OnUserConnectedAsync("Name#1234");
 
-        Assert.AreEqual(a.Id, SentPayload().MeasurementId);
+        ClassicAssert.AreEqual(a.Id, SentPayload().MeasurementId);
     }
 
     [Test]
@@ -150,8 +151,8 @@ public class NetworkDiagnosticsDeliveryTests
 
         await _delivery.OnUserConnectedAsync("Name#1234");
 
-        Assert.AreEqual(Now.AddMinutes(5), inserted.DeliverAfter, "QueueRandom(0.5) puts the slot mid-way");
-        Assert.AreEqual(Now.AddMinutes(10) + NetDiagConstants.FleetSubmitGrace, inserted.DeliverBy);
+        ClassicAssert.AreEqual(Now.AddMinutes(5), inserted.DeliverAfter, "QueueRandom(0.5) puts the slot mid-way");
+        ClassicAssert.AreEqual(Now.AddMinutes(10) + NetDiagConstants.FleetSubmitGrace, inserted.DeliverBy);
         _runs.Verify(r => r.IncrementCountersAsync("fleet-1", 1, 0, 0, 0), Times.Once);
     }
 
@@ -202,8 +203,8 @@ public class NetworkDiagnosticsDeliveryTests
 
         await _delivery.OnUserConnectedAsync("Name#1234");
 
-        Assert.AreEqual(a.Token, SentPayload().Token);
-        Assert.AreEqual(Now.AddMinutes(10), SentPayload().DeliverBy);
+        ClassicAssert.AreEqual(a.Token, SentPayload().Token);
+        ClassicAssert.AreEqual(Now.AddMinutes(10), SentPayload().DeliverBy);
     }
 
     [Test]
@@ -220,7 +221,7 @@ public class NetworkDiagnosticsDeliveryTests
 
         await _delivery.OnUserConnectedAsync("Name#1234");
 
-        Assert.IsEmpty(_proxy.Invocations);
+        ClassicAssert.IsEmpty(_proxy.Invocations);
         _assignments.Verify(x => x.TryInsertAsync(It.IsAny<NetworkDiagnosticAssignment>()), Times.Never);
     }
 
@@ -230,17 +231,17 @@ public class NetworkDiagnosticsDeliveryTests
     public void IsDeliverable_FleetWindowRule(int windowEndMinutes, bool delivered, bool expected)
     {
         var a = Assignment("fleet-1") with { DeliveredAt = delivered ? Now.AddMinutes(-20) : null };
-        Assert.AreEqual(expected, DeliveryRules.IsDeliverable(a, FleetRun(Now.AddMinutes(windowEndMinutes)), Now));
+        ClassicAssert.AreEqual(expected, DeliveryRules.IsDeliverable(a, FleetRun(Now.AddMinutes(windowEndMinutes)), Now));
     }
 
     [Test]
     public void IsDeliverable_CancelledOrNotPendingOrOutsideBounds_False()
     {
-        Assert.IsFalse(DeliveryRules.IsDeliverable(Assignment(), UsersRun() with { CancelledAt = Now }, Now));
-        Assert.IsFalse(DeliveryRules.IsDeliverable(Assignment() with { Status = AssignmentStatus.Submitted }, UsersRun(), Now));
-        Assert.IsFalse(DeliveryRules.IsDeliverable(Assignment() with { DeliverAfter = Now.AddSeconds(1) }, UsersRun(), Now));
-        Assert.IsFalse(DeliveryRules.IsDeliverable(Assignment() with { DeliverBy = Now }, UsersRun(), Now));
-        Assert.IsTrue(DeliveryRules.IsDeliverable(Assignment(), UsersRun(), Now));
+        ClassicAssert.IsFalse(DeliveryRules.IsDeliverable(Assignment(), UsersRun() with { CancelledAt = Now }, Now));
+        ClassicAssert.IsFalse(DeliveryRules.IsDeliverable(Assignment() with { Status = AssignmentStatus.Submitted }, UsersRun(), Now));
+        ClassicAssert.IsFalse(DeliveryRules.IsDeliverable(Assignment() with { DeliverAfter = Now.AddSeconds(1) }, UsersRun(), Now));
+        ClassicAssert.IsFalse(DeliveryRules.IsDeliverable(Assignment() with { DeliverBy = Now }, UsersRun(), Now));
+        ClassicAssert.IsTrue(DeliveryRules.IsDeliverable(Assignment(), UsersRun(), Now));
     }
 
     // Ruling P4: one failing push must not starve the assignments after it.
@@ -261,8 +262,8 @@ public class NetworkDiagnosticsDeliveryTests
 
         var pushed = await delivery.PushDueAsync([first, second], Now);
 
-        Assert.AreEqual(1, pushed);
-        Assert.AreEqual(second.Id, SentPayload(1).MeasurementId);
+        ClassicAssert.AreEqual(1, pushed);
+        ClassicAssert.AreEqual(second.Id, SentPayload(1).MeasurementId);
         _assignments.Verify(x => x.TryMarkDeliveredAsync(first.Id, It.IsAny<DateTime>()), Times.Never);
         _assignments.Verify(x => x.TryMarkDeliveredAsync(second.Id, Now), Times.Once);
         _runs.Verify(r => r.IncrementCountersAsync("run-2", 0, 1, 0, 0), Times.Once);
@@ -284,8 +285,8 @@ public class NetworkDiagnosticsDeliveryTests
 
         var pushed = await _delivery.PushDueAsync([first, second], Now);
 
-        Assert.AreEqual(1, pushed);
-        Assert.AreEqual(second.Id, SentPayload().MeasurementId);
+        ClassicAssert.AreEqual(1, pushed);
+        ClassicAssert.AreEqual(second.Id, SentPayload().MeasurementId);
     }
 
     [Test]
@@ -302,8 +303,8 @@ public class NetworkDiagnosticsDeliveryTests
 
         var pushed = await _delivery.PushDueAsync([a, b, notYetDue, runGone, offline], Now);
 
-        Assert.AreEqual(2, pushed, "an offline user and an undeliverable assignment do not count");
-        Assert.AreEqual(2, _proxy.Invocations.Count);
+        ClassicAssert.AreEqual(2, pushed, "an offline user and an undeliverable assignment do not count");
+        ClassicAssert.AreEqual(2, _proxy.Invocations.Count);
         _runs.Verify(r => r.GetAsync("run-1"), Times.Once);
         _runs.Verify(r => r.GetAsync("gone"), Times.Once);
     }
@@ -314,9 +315,9 @@ public class NetworkDiagnosticsDeliveryTests
         _connections.Add("c1", new WebSocketUser { BattleTag = "Name#1234", ConnectionId = "c1" });
         _runs.Setup(r => r.GetAsync("run-1")).ReturnsAsync(UsersRun() with { CancelledAt = Now.AddMinutes(-1) });
 
-        Assert.AreEqual(0, await _delivery.PushDueAsync([Assignment()], Now));
+        ClassicAssert.AreEqual(0, await _delivery.PushDueAsync([Assignment()], Now));
 
-        Assert.IsEmpty(_proxy.Invocations);
+        ClassicAssert.IsEmpty(_proxy.Invocations);
     }
 
     // A cancel whose sweep failed leaves Pending assignments in a cancelled run. They can never be pushed, so the
@@ -328,9 +329,9 @@ public class NetworkDiagnosticsDeliveryTests
         _runs.Setup(r => r.GetAsync("run-1")).ReturnsAsync(UsersRun() with { CancelledAt = Now.AddMinutes(-1) });
         _assignments.Setup(x => x.ExpireAllPendingAsync("run-1")).ReturnsAsync(2);
 
-        Assert.AreEqual(0, await _delivery.PushDueAsync([Assignment(), Assignment()], Now));
+        ClassicAssert.AreEqual(0, await _delivery.PushDueAsync([Assignment(), Assignment()], Now));
 
-        Assert.IsEmpty(_proxy.Invocations);
+        ClassicAssert.IsEmpty(_proxy.Invocations);
         _assignments.Verify(x => x.ExpireAllPendingAsync("run-1"), Times.Once);
         _runs.Verify(r => r.IncrementCountersAsync("run-1", 0, 0, 0, 2), Times.Once);
     }
@@ -348,12 +349,12 @@ public class NetworkDiagnosticsDeliveryTests
         _runs.Setup(r => r.GetAsync("gone")).ReturnsAsync((NetworkDiagnosticRun)null);
         _assignments.Setup(x => x.ExpireAllPendingAsync("gone")).ReturnsAsync(2);
 
-        Assert.AreEqual(0, await delivery.PushDueAsync([first, second], Now));
+        ClassicAssert.AreEqual(0, await delivery.PushDueAsync([first, second], Now));
 
-        Assert.IsEmpty(_proxy.Invocations);
+        ClassicAssert.IsEmpty(_proxy.Invocations);
         _assignments.Verify(x => x.ExpireAllPendingAsync("gone"), Times.Once);
         _runs.Verify(r => r.IncrementCountersAsync(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>()), Times.Never);
-        Assert.AreEqual(1, log.Count(LogLevel.Warning));
+        ClassicAssert.AreEqual(1, log.Count(LogLevel.Warning));
         StringAssert.Contains("gone", log.AllText);
         StringAssert.DoesNotContain(first.Token, log.AllText);
     }
@@ -368,7 +369,7 @@ public class NetworkDiagnosticsDeliveryTests
         var dueSince = NetDiagConstants.OrphanGrace + TimeSpan.FromTicks(ticksPastTheGrace);
         _runs.Setup(r => r.GetAsync("gone")).ReturnsAsync((NetworkDiagnosticRun)null);
 
-        Assert.AreEqual(0, await _delivery.PushDueAsync([Assignment("gone") with { DeliverAfter = Now - dueSince }], Now));
+        ClassicAssert.AreEqual(0, await _delivery.PushDueAsync([Assignment("gone") with { DeliverAfter = Now - dueSince }], Now));
 
         _assignments.Verify(x => x.ExpireAllPendingAsync("gone"), expired ? Times.Once : Times.Never);
     }
@@ -386,9 +387,9 @@ public class NetworkDiagnosticsDeliveryTests
         _runs.Setup(r => r.GetAsync(run.Id)).ReturnsAsync(run);
         _assignments.Setup(x => x.ExpireUndeliveredAsync(run.Id)).ReturnsAsync(3);
 
-        Assert.AreEqual(pushed ? 2 : 0, await _delivery.PushDueAsync([undelivered, undelivered with { Id = "second" }], Now));
+        ClassicAssert.AreEqual(pushed ? 2 : 0, await _delivery.PushDueAsync([undelivered, undelivered with { Id = "second" }], Now));
 
-        Assert.AreEqual(pushed ? 2 : 0, _proxy.Invocations.Count);
+        ClassicAssert.AreEqual(pushed ? 2 : 0, _proxy.Invocations.Count);
         _assignments.Verify(x => x.ExpireUndeliveredAsync(run.Id), pushed ? Times.Never : Times.Once);
         _runs.Verify(r => r.IncrementCountersAsync(run.Id, 0, 0, 0, 3), pushed ? Times.Never : Times.Once);
         // Never the run-wide sweep: delivered assignments of the run may still be submitted until DeliverBy.
@@ -403,7 +404,7 @@ public class NetworkDiagnosticsDeliveryTests
         var delivered = AssignmentFactory.Create(run.Id, "Name#1234", Now.AddMinutes(-20), DeliveryRules.FleetDeliverBy(run)) with { DeliveredAt = Now.AddMinutes(-10) };
         _runs.Setup(r => r.GetAsync(run.Id)).ReturnsAsync(run);
 
-        Assert.AreEqual(1, await _delivery.PushDueAsync([delivered], Now));
+        ClassicAssert.AreEqual(1, await _delivery.PushDueAsync([delivered], Now));
 
         _assignments.Verify(x => x.ExpireUndeliveredAsync(It.IsAny<string>()), Times.Never);
         _assignments.Verify(x => x.ExpireAllPendingAsync(It.IsAny<string>()), Times.Never);
@@ -415,7 +416,7 @@ public class NetworkDiagnosticsDeliveryTests
     {
         _runs.Setup(r => r.GetAsync("run-1")).ReturnsAsync(UsersRun());
 
-        Assert.AreEqual(0, await _delivery.PushDueAsync([Assignment()], Now), "the user is offline");
+        ClassicAssert.AreEqual(0, await _delivery.PushDueAsync([Assignment()], Now), "the user is offline");
 
         _assignments.Verify(x => x.ExpireUndeliveredAsync(It.IsAny<string>()), Times.Never);
         _assignments.Verify(x => x.ExpireAllPendingAsync(It.IsAny<string>()), Times.Never);
@@ -434,9 +435,9 @@ public class NetworkDiagnosticsDeliveryTests
         _runs.Setup(r => r.GetAsync("run-1")).ReturnsAsync(UsersRun());
         _assignments.Setup(x => x.ExpireAllPendingAsync("gone")).ThrowsAsync(new TimeoutException("mongo"));
 
-        Assert.AreEqual(1, await delivery.PushDueAsync([orphan, Orphan(), live], Now));
+        ClassicAssert.AreEqual(1, await delivery.PushDueAsync([orphan, Orphan(), live], Now));
 
-        Assert.AreEqual(live.Id, SentPayload().MeasurementId);
+        ClassicAssert.AreEqual(live.Id, SentPayload().MeasurementId);
         _assignments.Verify(x => x.ExpireAllPendingAsync("gone"), Times.Once, "one attempt per run and call; the next tick retries");
         StringAssert.DoesNotContain(orphan.Token, log.AllText);
     }
@@ -472,7 +473,7 @@ public class NetworkDiagnosticsDeliveryTests
 
         var cancelled = await _delivery.ExpireIfCancelledAsync("fleet-1");
 
-        Assert.IsTrue(cancelled);
+        ClassicAssert.IsTrue(cancelled);
         _runs.Verify(r => r.IncrementCountersAsync("fleet-1", 0, 0, 0, 2), Times.Once);
     }
 
@@ -481,8 +482,8 @@ public class NetworkDiagnosticsDeliveryTests
     {
         _runs.Setup(r => r.GetAsync("fleet-1")).ReturnsAsync(FleetRun(Now.AddMinutes(10)));
 
-        Assert.IsFalse(await _delivery.ExpireIfCancelledAsync("fleet-1"));
-        Assert.IsFalse(await _delivery.ExpireIfCancelledAsync("gone"));
+        ClassicAssert.IsFalse(await _delivery.ExpireIfCancelledAsync("fleet-1"));
+        ClassicAssert.IsFalse(await _delivery.ExpireIfCancelledAsync("gone"));
 
         _assignments.Verify(x => x.ExpireAllPendingAsync(It.IsAny<string>()), Times.Never);
     }
@@ -540,7 +541,7 @@ public class NetworkDiagnosticsDeliveryTests
 
         await _delivery.OnUserConnectedAsync("Name#1234");
 
-        Assert.AreEqual(a.Id, SentPayload().MeasurementId);
+        ClassicAssert.AreEqual(a.Id, SentPayload().MeasurementId);
     }
 
     // Ruling P13 / A10: a positional record's generated ToString would print every member, the token included.
@@ -569,22 +570,22 @@ public class NetworkDiagnosticsDeliveryTests
         using var doc = System.Text.Json.JsonDocument.Parse(json);
         var root = doc.RootElement;
 
-        Assert.AreEqual(a.Id, root.GetProperty("measurementId").GetString());
-        Assert.AreEqual(a.Token, root.GetProperty("token").GetString());
-        Assert.AreEqual(a.DeliverBy, root.GetProperty("deliverBy").GetDateTime());
+        ClassicAssert.AreEqual(a.Id, root.GetProperty("measurementId").GetString());
+        ClassicAssert.AreEqual(a.Token, root.GetProperty("token").GetString());
+        ClassicAssert.AreEqual(a.DeliverBy, root.GetProperty("deliverBy").GetDateTime());
         StringAssert.EndsWith("Z", root.GetProperty("deliverBy").GetString(), "the launcher needs an explicit UTC instant");
         var spec = root.GetProperty("spec");
-        Assert.AreEqual("IcmpMtr", spec.GetProperty("methods")[0].GetString());
-        Assert.IsFalse(spec.GetProperty("allowDuringGame").GetBoolean());
-        Assert.AreEqual(60, spec.GetProperty("windowSeconds").GetInt32());
-        Assert.AreEqual(12, spec.GetProperty("floNodeIds")[0].GetInt32());
-        Assert.IsFalse(spec.GetProperty("allFloNodes").GetBoolean());
-        Assert.IsTrue(spec.GetProperty("includeDefaultGateway").GetBoolean());
+        ClassicAssert.AreEqual("IcmpMtr", spec.GetProperty("methods")[0].GetString());
+        ClassicAssert.IsFalse(spec.GetProperty("allowDuringGame").GetBoolean());
+        ClassicAssert.AreEqual(60, spec.GetProperty("windowSeconds").GetInt32());
+        ClassicAssert.AreEqual(12, spec.GetProperty("floNodeIds")[0].GetInt32());
+        ClassicAssert.IsFalse(spec.GetProperty("allFloNodes").GetBoolean());
+        ClassicAssert.IsTrue(spec.GetProperty("includeDefaultGateway").GetBoolean());
         var endpoint = spec.GetProperty("endpoints")[0];
-        Assert.AreEqual("core:bigboi", endpoint.GetProperty("targetKey").GetString());
-        Assert.AreEqual("203.0.113.10", endpoint.GetProperty("ip").GetString());
-        Assert.AreEqual("bigboi", endpoint.GetProperty("label").GetString());
-        Assert.AreEqual(443, endpoint.GetProperty("tcpPort").GetInt32());
+        ClassicAssert.AreEqual("core:bigboi", endpoint.GetProperty("targetKey").GetString());
+        ClassicAssert.AreEqual("203.0.113.10", endpoint.GetProperty("ip").GetString());
+        ClassicAssert.AreEqual("bigboi", endpoint.GetProperty("label").GetString());
+        ClassicAssert.AreEqual(443, endpoint.GetProperty("tcpPort").GetInt32());
     }
 
     // Stored instants are UTC. Whatever DateTimeKind reaches the DTO, the wire value is that UTC instant with a "Z".
@@ -597,8 +598,8 @@ public class NetworkDiagnosticsDeliveryTests
 
         await _delivery.PushAsync(a, UsersRun());
 
-        Assert.AreEqual(DateTimeKind.Utc, SentPayload().DeliverBy.Kind);
-        Assert.AreEqual("\"2026-10-26T12:00:00Z\"", System.Text.Json.JsonSerializer.Serialize(SentPayload().DeliverBy));
+        ClassicAssert.AreEqual(DateTimeKind.Utc, SentPayload().DeliverBy.Kind);
+        ClassicAssert.AreEqual("\"2026-10-26T12:00:00Z\"", System.Text.Json.JsonSerializer.Serialize(SentPayload().DeliverBy));
     }
 
     [Test]
@@ -610,8 +611,8 @@ public class NetworkDiagnosticsDeliveryTests
 
         await _delivery.PushAsync(a, UsersRun());
 
-        Assert.AreEqual(DateTimeKind.Utc, SentPayload().DeliverBy.Kind);
-        Assert.AreEqual(utc, SentPayload().DeliverBy);
+        ClassicAssert.AreEqual(DateTimeKind.Utc, SentPayload().DeliverBy.Kind);
+        ClassicAssert.AreEqual(utc, SentPayload().DeliverBy);
     }
 
     // The launcher's #[serde(default)] covers an absent key, not an explicit null.
@@ -623,9 +624,9 @@ public class NetworkDiagnosticsDeliveryTests
         await _delivery.PushAsync(Assignment(), UsersRun() with { Methods = null, ResolvedEndpoints = null, Targets = null });
 
         var spec = SentPayload().Spec;
-        Assert.IsEmpty(spec.Methods);
-        Assert.IsEmpty(spec.Endpoints);
-        Assert.IsEmpty(spec.FloNodeIds);
+        ClassicAssert.IsEmpty(spec.Methods);
+        ClassicAssert.IsEmpty(spec.Endpoints);
+        ClassicAssert.IsEmpty(spec.FloNodeIds);
     }
 
     [Test]
@@ -641,7 +642,7 @@ public class NetworkDiagnosticsDeliveryTests
 
         await delivery.OnUserConnectedAsync("Name#1234");
 
-        Assert.AreEqual(a.Id, SentPayload().MeasurementId);
+        ClassicAssert.AreEqual(a.Id, SentPayload().MeasurementId);
         StringAssert.Contains("Name#1234", log.AllText);
     }
 
@@ -681,8 +682,8 @@ public class NetworkDiagnosticsDeliveryRegistrationTests
 
         var delivery = provider.GetRequiredService<INetworkDiagnosticsDelivery>();
 
-        Assert.AreEqual(typeof(NetworkDiagnosticsDelivery), delivery.GetType());
-        Assert.AreSame(delivery, provider.GetRequiredService<INetworkDiagnosticsDelivery>());
-        Assert.IsInstanceOf<SystemRandom>(provider.GetRequiredService<IRandom>());
+        ClassicAssert.AreEqual(typeof(NetworkDiagnosticsDelivery), delivery.GetType());
+        ClassicAssert.AreSame(delivery, provider.GetRequiredService<INetworkDiagnosticsDelivery>());
+        ClassicAssert.IsInstanceOf<SystemRandom>(provider.GetRequiredService<IRandom>());
     }
 }

@@ -14,22 +14,22 @@ public class HttpResponseMessageHandleErrorExtensionTests
         new(status) { Content = new StringContent(body, Encoding.UTF8, "application/json") };
 
     [Test]
-    public void ClientErrorSurfacesUpstreamMessageAndKeepsStatusCode()
+    public async Task ClientErrorSurfacesUpstreamMessageAndKeepsStatusCode()
     {
         using var response = Response(HttpStatusCode.BadRequest, "{\"error\":\"x\"}");
 
-        var ex = Assert.ThrowsAsync<HttpRequestException>(async () => await response.ThrowIfError());
+        var ex = await Assert.ThrowsAsync<HttpRequestException>(async () => await response.ThrowIfError());
 
         Assert.That(ex!.Message, Is.EqualTo("x"));
         Assert.That(ex.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
     }
 
     [Test]
-    public void ServerErrorDoesNotLeakUpstreamMessage()
+    public async Task ServerErrorDoesNotLeakUpstreamMessage()
     {
         using var response = Response(HttpStatusCode.InternalServerError, "{\"error\":\"connect ECONNREFUSED mongo-internal:27017\"}");
 
-        var ex = Assert.ThrowsAsync<HttpRequestException>(async () => await response.ThrowIfError());
+        var ex = await Assert.ThrowsAsync<HttpRequestException>(async () => await response.ThrowIfError());
 
         Assert.That(ex!.Message, Does.Not.Contain("mongo-internal"));
         Assert.That(ex.StatusCode, Is.EqualTo(HttpStatusCode.InternalServerError));
@@ -38,11 +38,11 @@ public class HttpResponseMessageHandleErrorExtensionTests
     [TestCase("<html>bad gateway</html>")]
     [TestCase("{\"error\":{\"code\":1}}")]
     [TestCase("")]
-    public void NonStandardBodyStillThrowsWithStatusCode(string body)
+    public async Task NonStandardBodyStillThrowsWithStatusCode(string body)
     {
         using var response = Response(HttpStatusCode.BadRequest, body);
 
-        var ex = Assert.ThrowsAsync<HttpRequestException>(async () => await response.ThrowIfError());
+        var ex = await Assert.ThrowsAsync<HttpRequestException>(async () => await response.ThrowIfError());
 
         Assert.That(ex!.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
     }

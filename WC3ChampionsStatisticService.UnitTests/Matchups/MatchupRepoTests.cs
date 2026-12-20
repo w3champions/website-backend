@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using W3C.Contracts.Matchmaking;
 using W3ChampionsStatisticService.Matches;
 using W3C.Contracts.GameObjects;
@@ -63,17 +64,17 @@ public class MatchupRepoTests : IntegrationTestBase
 
         // Only mid MMR match should be returned
         var matches = await matchRepository.Load(matchLowMmr.match.season, matchLowMmr.match.gameMode, minMmr: 1200, maxMmr: 2000);
-        Assert.AreEqual(1, matches.Count);
-        Assert.IsTrue(matches.All(m => m.Teams.SelectMany(t => t.Players).Any(p => p.CurrentMmr >= 1200 && p.CurrentMmr <= 2000)));
+        ClassicAssert.AreEqual(1, matches.Count);
+        ClassicAssert.IsTrue(matches.All(m => m.Teams.SelectMany(t => t.Players).Any(p => p.CurrentMmr >= 1200 && p.CurrentMmr <= 2000)));
 
         // Only high MMR match should be returned
         var matchesHigh = await matchRepository.Load(matchLowMmr.match.season, matchLowMmr.match.gameMode, minMmr: 2000, maxMmr: MmrConstants.MaxMmr);
-        Assert.AreEqual(1, matchesHigh.Count);
-        Assert.IsTrue(matchesHigh.All(m => m.Teams.SelectMany(t => t.Players).Any(p => p.CurrentMmr >= 2000 && p.CurrentMmr <= MmrConstants.MaxMmr)));
+        ClassicAssert.AreEqual(1, matchesHigh.Count);
+        ClassicAssert.IsTrue(matchesHigh.All(m => m.Teams.SelectMany(t => t.Players).Any(p => p.CurrentMmr >= 2000 && p.CurrentMmr <= MmrConstants.MaxMmr)));
 
         // All matches should be returned for wide range
         var matchesAll = await matchRepository.Load(matchLowMmr.match.season, matchLowMmr.match.gameMode, minMmr: 0, maxMmr: MmrConstants.MaxMmr);
-        Assert.AreEqual(3, matchesAll.Count);
+        ClassicAssert.AreEqual(3, matchesAll.Count);
     }
 
     [Test]
@@ -109,13 +110,13 @@ public class MatchupRepoTests : IntegrationTestBase
         await matchRepository.Insert(matchupHigh);
 
         var countMid = await matchRepository.Count(matchLowMmr.match.season, matchLowMmr.match.gameMode, minMmr: 1200, maxMmr: 2000);
-        Assert.AreEqual(1, countMid);
+        ClassicAssert.AreEqual(1, countMid);
 
         var countHigh = await matchRepository.Count(matchLowMmr.match.season, matchLowMmr.match.gameMode, minMmr: 2000, maxMmr: MmrConstants.MaxMmr);
-        Assert.AreEqual(1, countHigh);
+        ClassicAssert.AreEqual(1, countHigh);
 
         var countAll = await matchRepository.Count(matchLowMmr.match.season, matchLowMmr.match.gameMode, minMmr: 0, maxMmr: MmrConstants.MaxMmr);
-        Assert.AreEqual(3, countAll);
+        ClassicAssert.AreEqual(3, countAll);
     }
 
     [Test]
@@ -128,7 +129,7 @@ public class MatchupRepoTests : IntegrationTestBase
         await matchRepository.Insert(Matchup.Create(matchFinishedEvent2));
         var matches = await matchRepository.Load(matchFinishedEvent1.match.season, matchFinishedEvent1.match.gameMode);
 
-        Assert.AreEqual(2, matches.Count);
+        ClassicAssert.AreEqual(2, matches.Count);
     }
 
     [Test]
@@ -157,7 +158,7 @@ public class MatchupRepoTests : IntegrationTestBase
 
         var mapNames = await matchRepository.LoadMapNames(1, amazonia.match.gameMode);
 
-        Assert.AreEqual(new[] { "Amazonia", "Concealed Hill" }, mapNames);
+        ClassicAssert.AreEqual(new[] { "Amazonia", "Concealed Hill" }, mapNames);
     }
 
     [Test]
@@ -177,9 +178,9 @@ public class MatchupRepoTests : IntegrationTestBase
         var matches = await matchRepository.Load(1, amazonia.match.gameMode, mapName: "Amazonia");
         var count = await matchRepository.Count(1, amazonia.match.gameMode, mapName: "Amazonia");
 
-        Assert.AreEqual(1, matches.Count);
-        Assert.AreEqual(1, count);
-        Assert.AreEqual("Amazonia", matches.Single().MapName);
+        ClassicAssert.AreEqual(1, matches.Count);
+        ClassicAssert.AreEqual(1, count);
+        ClassicAssert.AreEqual("Amazonia", matches.Single().MapName);
     }
 
     [Test]
@@ -226,20 +227,20 @@ public class MatchupRepoTests : IntegrationTestBase
             hero: W3ChampionsStatisticService.Heroes.HeroType.Archmage
         );
 
-        Assert.AreEqual(1, matches.Count);
-        Assert.AreEqual(matchFinishedEvent.Id, matches.First().Id);
+        ClassicAssert.AreEqual(1, matches.Count);
+        ClassicAssert.AreEqual(matchFinishedEvent.Id, matches.First().Id);
 
         var firstPlayerHeroes = matches.First().Teams.First().Players.First().Heroes;
         var expectedHeroes = matchFinishedEvent.result.players.First().heroes.Select(h => new W3ChampionsStatisticService.Heroes.Hero(h)).ToList();
-        Assert.AreEqual(expectedHeroes.Count, firstPlayerHeroes.Count);
-        Assert.AreEqual(expectedHeroes.First().Id, firstPlayerHeroes.First().Id);
-        Assert.AreEqual(expectedHeroes.Last().Id, firstPlayerHeroes.Last().Id);
+        ClassicAssert.AreEqual(expectedHeroes.Count, firstPlayerHeroes.Count);
+        ClassicAssert.AreEqual(expectedHeroes.First().Id, firstPlayerHeroes.First().Id);
+        ClassicAssert.AreEqual(expectedHeroes.Last().Id, firstPlayerHeroes.Last().Id);
 
         var secondPlayerHeroes = matches.First().Teams.Last().Players.First().Heroes;
         var secondExpectedHeroes = matchFinishedEvent.result.players.Last().heroes.Select(h => new W3ChampionsStatisticService.Heroes.Hero(h)).ToList();
-        Assert.AreEqual(secondExpectedHeroes.Count, secondPlayerHeroes.Count);
-        Assert.AreEqual(secondExpectedHeroes.First().Id, secondPlayerHeroes.First().Id);
-        Assert.AreEqual(secondExpectedHeroes.Last().Id, secondPlayerHeroes.Last().Id);
+        ClassicAssert.AreEqual(secondExpectedHeroes.Count, secondPlayerHeroes.Count);
+        ClassicAssert.AreEqual(secondExpectedHeroes.First().Id, secondPlayerHeroes.First().Id);
+        ClassicAssert.AreEqual(secondExpectedHeroes.Last().Id, secondPlayerHeroes.Last().Id);
     }
 
     [Test]
@@ -286,7 +287,7 @@ public class MatchupRepoTests : IntegrationTestBase
             hero: W3ChampionsStatisticService.Heroes.HeroType.KeeperOfTheGrove
         );
 
-        Assert.AreEqual(0, matches.Count);
+        ClassicAssert.AreEqual(0, matches.Count);
     }
 
     [Test]
@@ -307,8 +308,8 @@ public class MatchupRepoTests : IntegrationTestBase
 
         var matches = await matchRepository.LoadFor("KOMISCHER#123");
 
-        Assert.AreEqual(1, matches.Count);
-        Assert.AreEqual("KOMISCHER#123", matches[0].Teams[0].Players[0].BattleTag);
+        ClassicAssert.AreEqual(1, matches.Count);
+        ClassicAssert.AreEqual("KOMISCHER#123", matches[0].Teams[0].Players[0].BattleTag);
     }
 
     [Test]
@@ -324,7 +325,7 @@ public class MatchupRepoTests : IntegrationTestBase
 
         var matches = await matchRepository.LoadFor("asd#123");
 
-        Assert.AreEqual(0, matches.Count);
+        ClassicAssert.AreEqual(0, matches.Count);
     }
 
     [Test]
@@ -336,7 +337,7 @@ public class MatchupRepoTests : IntegrationTestBase
         await matchRepository.Insert(Matchup.Create(matchFinishedEvent));
         var matches = await matchRepository.Load(matchFinishedEvent.match.season, matchFinishedEvent.match.gameMode);
 
-        Assert.AreEqual(1, matches.Count);
+        ClassicAssert.AreEqual(1, matches.Count);
     }
 
     [Test]
@@ -368,7 +369,7 @@ public class MatchupRepoTests : IntegrationTestBase
         await matchRepository.Insert(Matchup.Create(matchFinishedEvent2));
         var count = await matchRepository.CountFor(matchup.Teams[0].Players[0].BattleTag);
 
-        Assert.AreEqual(2, count);
+        ClassicAssert.AreEqual(2, count);
     }
 
     [Test]
@@ -402,15 +403,15 @@ public class MatchupRepoTests : IntegrationTestBase
         await matchRepository.Insert(Matchup.Create(matchFinishedEvent2));
 
         var matchesArchmage = await matchRepository.LoadFor("heroTester#111", hero: HeroType.Archmage);
-        Assert.AreEqual(1, matchesArchmage.Count, "Should return only matches where first hero matches filter");
-        Assert.AreEqual(HeroType.Archmage, matchesArchmage[0].Teams.First().Players.First(p => p.BattleTag == "heroTester#111").Heroes.First().Id);
+        ClassicAssert.AreEqual(1, matchesArchmage.Count, "Should return only matches where first hero matches filter");
+        ClassicAssert.AreEqual(HeroType.Archmage, matchesArchmage[0].Teams.First().Players.First(p => p.BattleTag == "heroTester#111").Heroes.First().Id);
 
         var matchesBlade = await matchRepository.LoadFor("heroTester#111", hero: HeroType.Blademaster);
-        Assert.AreEqual(1, matchesBlade.Count);
-        Assert.AreEqual(HeroType.Blademaster, matchesBlade[0].Teams.First().Players.First(p => p.BattleTag == "heroTester#111").Heroes.First().Id);
+        ClassicAssert.AreEqual(1, matchesBlade.Count);
+        ClassicAssert.AreEqual(HeroType.Blademaster, matchesBlade[0].Teams.First().Players.First(p => p.BattleTag == "heroTester#111").Heroes.First().Id);
 
         var matchesKeeper = await matchRepository.LoadFor("heroTester#111", hero: HeroType.KeeperOfTheGrove);
-        Assert.AreEqual(0, matchesKeeper.Count, "No match should have Keeper as first hero for player");
+        ClassicAssert.AreEqual(0, matchesKeeper.Count, "No match should have Keeper as first hero for player");
     }
 
     [Test]
@@ -439,17 +440,17 @@ public class MatchupRepoTests : IntegrationTestBase
         await matchRepository.Insert(Matchup.Create(matchFinishedEvent3));
 
         var countArchmage = await matchRepository.CountFor("heroCounter#222", hero: HeroType.Archmage);
-        Assert.AreEqual(2, countArchmage, "Two matches should have Archmage as first hero");
+        ClassicAssert.AreEqual(2, countArchmage, "Two matches should have Archmage as first hero");
 
         var countBlade = await matchRepository.CountFor("heroCounter#222", hero: HeroType.Blademaster);
-        Assert.AreEqual(1, countBlade);
+        ClassicAssert.AreEqual(1, countBlade);
 
         var countKeeper = await matchRepository.CountFor("heroCounter#222", hero: HeroType.KeeperOfTheGrove);
-        Assert.AreEqual(0, countKeeper);
+        ClassicAssert.AreEqual(0, countKeeper);
 
         // AllFilter should return all three
         var countAll = await matchRepository.CountFor("heroCounter#222", hero: HeroType.AllFilter);
-        Assert.AreEqual(3, countAll);
+        ClassicAssert.AreEqual(3, countAll);
     }
 
     [Test]
@@ -470,9 +471,9 @@ public class MatchupRepoTests : IntegrationTestBase
         var matches = await matchRepository.LoadFor("peter#123", "wolf#456");
         var count = await matchRepository.CountFor("peter#123", "wolf#456");
 
-        Assert.AreEqual(1, count);
-        Assert.AreEqual("peter#123", matches.Single().Teams.First().Players.Single().BattleTag);
-        Assert.AreEqual("wolf#456", matches.Single().Teams.Last().Players.Single().BattleTag);
+        ClassicAssert.AreEqual(1, count);
+        ClassicAssert.AreEqual("peter#123", matches.Single().Teams.First().Players.Single().BattleTag);
+        ClassicAssert.AreEqual("wolf#456", matches.Single().Teams.Last().Players.Single().BattleTag);
     }
 
     [Test]
@@ -497,8 +498,8 @@ public class MatchupRepoTests : IntegrationTestBase
         var matches = await matchRepository.LoadFor("peter#123", null, GateWay.America);
         var count = await matchRepository.CountFor("peter#123", null, GateWay.America);
 
-        Assert.AreEqual(1, count);
-        Assert.AreEqual("peter#123", matches.Single().Teams.First().Players.Single().BattleTag);
+        ClassicAssert.AreEqual(1, count);
+        ClassicAssert.AreEqual("peter#123", matches.Single().Teams.First().Players.Single().BattleTag);
     }
 
     [Test]
@@ -522,8 +523,8 @@ public class MatchupRepoTests : IntegrationTestBase
         var matches = await matchRepository.LoadFor("peter#123", null, GateWay.Europe, GameMode.GM_1v1, Race.UD, Race.HU, 100, 0, 0);
         var count = await matchRepository.CountFor("peter#123", null, GateWay.Europe, GameMode.GM_1v1, Race.UD, Race.HU, 0);
 
-        Assert.AreEqual(1, count);
-        Assert.AreEqual(Matchup.Create(matchFinishedEvent1).ToString(), matches.Single().ToString());
+        ClassicAssert.AreEqual(1, count);
+        ClassicAssert.AreEqual(Matchup.Create(matchFinishedEvent1).ToString(), matches.Single().ToString());
     }
 
     [TestCase(1, "ANDERER#456")]
@@ -546,9 +547,9 @@ public class MatchupRepoTests : IntegrationTestBase
         var matches = await matchRepository.LoadFor("peter#123", null, season: season);
         var count = await matchRepository.CountFor("peter#123", null, season: season);
 
-        Assert.AreEqual(1, count);
-        Assert.AreEqual("peter#123", matches.Single().Teams.First().Players.Single().BattleTag);
-        Assert.AreEqual(playerTwo, matches.Single().Teams.Last().Players.Single().BattleTag);
+        ClassicAssert.AreEqual(1, count);
+        ClassicAssert.AreEqual("peter#123", matches.Single().Teams.First().Players.Single().BattleTag);
+        ClassicAssert.AreEqual(playerTwo, matches.Single().Teams.Last().Players.Single().BattleTag);
     }
 
     [TestCase(1)]
@@ -565,7 +566,7 @@ public class MatchupRepoTests : IntegrationTestBase
         var matches = await matchRepository.LoadFor("peter#123", null, season: season);
         var count = await matchRepository.CountFor("peter#123", null, season: season);
 
-        Assert.AreEqual(0, count);
+        ClassicAssert.AreEqual(0, count);
     }
 
     [Test]
@@ -589,7 +590,7 @@ public class MatchupRepoTests : IntegrationTestBase
         var matches = await matchRepository.LoadFor("peter#123@10", "wolf#456");
         var count = await matchRepository.CountFor("peter#123@10", "wolf#456");
 
-        Assert.AreEqual(0, count);
+        ClassicAssert.AreEqual(0, count);
     }
 
     [Test]
@@ -617,9 +618,9 @@ public class MatchupRepoTests : IntegrationTestBase
         var matches = await matchRepository.LoadFor("peter#123", "wolf#456");
         var count = await matchRepository.CountFor("peter#123", "wolf#456");
 
-        Assert.AreEqual(1, count);
-        Assert.AreEqual("peter#123", matches.Single().Teams[0].Players[0].BattleTag);
-        Assert.AreEqual("wolf#456", matches.Single().Teams[1].Players[0].BattleTag);
+        ClassicAssert.AreEqual(1, count);
+        ClassicAssert.AreEqual("peter#123", matches.Single().Teams[0].Players[0].BattleTag);
+        ClassicAssert.AreEqual("wolf#456", matches.Single().Teams[1].Players[0].BattleTag);
     }
 
     [Test]
@@ -648,9 +649,9 @@ public class MatchupRepoTests : IntegrationTestBase
         var matches = await matchRepository.LoadFor("peter#123", "wolf#456");
         var count = await matchRepository.CountFor("peter#123", "wolf#456");
 
-        Assert.AreEqual(2, count);
-        Assert.AreEqual("peter#123", matches[0].Teams[0].Players[0].BattleTag);
-        Assert.AreEqual("peter#123", matches[1].Teams[0].Players[0].BattleTag);
+        ClassicAssert.AreEqual(2, count);
+        ClassicAssert.AreEqual("peter#123", matches[0].Teams[0].Players[0].BattleTag);
+        ClassicAssert.AreEqual("peter#123", matches[1].Teams[0].Players[0].BattleTag);
     }
 
     [Test]
@@ -662,7 +663,7 @@ public class MatchupRepoTests : IntegrationTestBase
         await matchRepository.Insert(Matchup.Create(matchFinishedEvent1));
         var matches = await matchRepository.Load(0, GameMode.GM_2v2_AT);
 
-        Assert.AreEqual(0, matches.Count);
+        ClassicAssert.AreEqual(0, matches.Count);
     }
 
     [Test]
@@ -674,7 +675,7 @@ public class MatchupRepoTests : IntegrationTestBase
         await matchRepository.Insert(Matchup.Create(matchFinishedEvent1));
         var matches = await matchRepository.Load(0, GameMode.GM_2v2_AT);
 
-        Assert.AreEqual(1, matches.Count);
+        ClassicAssert.AreEqual(1, matches.Count);
     }
 
     [Test]
@@ -686,7 +687,7 @@ public class MatchupRepoTests : IntegrationTestBase
         await matchRepository.Insert(Matchup.Create(matchFinishedEvent1));
         var matches = await matchRepository.Load(matchFinishedEvent1.match.season, matchFinishedEvent1.match.gameMode);
 
-        Assert.AreEqual(1, matches.Count);
+        ClassicAssert.AreEqual(1, matches.Count);
     }
 
     [Test]
@@ -707,7 +708,7 @@ public class MatchupRepoTests : IntegrationTestBase
 
         var result = await matchRepository.LoadFinishedMatchDetails(matchFinishedEvent1.Id);
 
-        Assert.AreEqual("archmage", result.PlayerScores[0].Heroes[0].Icon);
+        ClassicAssert.AreEqual("archmage", result.PlayerScores[0].Heroes[0].Icon);
     }
 
     [Test]
@@ -724,8 +725,8 @@ public class MatchupRepoTests : IntegrationTestBase
             storedEvent.match.gameMode,
             storedEvent.match.gateway);
 
-        Assert.AreEqual(1, result.Count);
-        Assert.AreEqual(storedEvent.match.id, result[0].MatchId);
+        ClassicAssert.AreEqual(1, result.Count);
+        ClassicAssert.AreEqual(storedEvent.match.id, result[0].MatchId);
 
         var notCachedEvent = TestDtoHelper.CreateFakeStartedEvent();
         await matchRepository.InsertOnGoingMatch(OnGoingMatchup.Create(notCachedEvent));
@@ -736,8 +737,8 @@ public class MatchupRepoTests : IntegrationTestBase
             notCachedEvent.match.gameMode,
             notCachedEvent.match.gateway);
 
-        Assert.AreEqual(2, result2.Count);
-        Assert.AreEqual(storedEvent.match.id, result[0].MatchId);
+        ClassicAssert.AreEqual(2, result2.Count);
+        ClassicAssert.AreEqual(storedEvent.match.id, result[0].MatchId);
     }
 
     [Test]
@@ -750,8 +751,8 @@ public class MatchupRepoTests : IntegrationTestBase
 
         var result = await matchRepository.TryLoadOnGoingMatchForPlayer(storedEvent.match.players[0].battleTag);
 
-        Assert.IsNotNull(result);
-        Assert.AreEqual(storedEvent.match.id, result.MatchId);
+        ClassicAssert.IsNotNull(result);
+        ClassicAssert.AreEqual(storedEvent.match.id, result.MatchId);
 
         var notCachedEvent = TestDtoHelper.CreateFakeStartedEvent();
         await matchRepository.InsertOnGoingMatch(OnGoingMatchup.Create(notCachedEvent));
@@ -760,9 +761,9 @@ public class MatchupRepoTests : IntegrationTestBase
 
         var result2 = await matchRepository.TryLoadOnGoingMatchForPlayer(storedEvent.match.players[0].battleTag);
 
-        Assert.IsNotNull(result2);
-        Assert.AreEqual(storedEvent.match.id, result.MatchId);
-        Assert.AreEqual(notCachedEvent.match.id, result2.MatchId);
+        ClassicAssert.IsNotNull(result2);
+        ClassicAssert.AreEqual(storedEvent.match.id, result.MatchId);
+        ClassicAssert.AreEqual(notCachedEvent.match.id, result2.MatchId);
     }
 
     [Test]
@@ -776,8 +777,8 @@ public class MatchupRepoTests : IntegrationTestBase
 
         var result = await matchRepository.TryLoadOnGoingMatchForPlayer(storedEvent.match.players[0].battleTag);
 
-        Assert.IsNotNull(result);
-        Assert.AreEqual(storedEvent.match.id, result.MatchId);
+        ClassicAssert.IsNotNull(result);
+        ClassicAssert.AreEqual(storedEvent.match.id, result.MatchId);
 
         var notCachedEvent = TestDtoHelper.Create1v1StartedEvent();
         await matchRepository.InsertOnGoingMatch(OnGoingMatchup.Create(notCachedEvent));
@@ -786,9 +787,9 @@ public class MatchupRepoTests : IntegrationTestBase
 
         var result2 = await matchRepository.TryLoadOnGoingMatchForPlayer(storedEvent.match.players[0].battleTag);
 
-        Assert.IsNotNull(result2);
-        Assert.AreEqual(storedEvent.match.id, result.MatchId);
-        Assert.AreEqual(notCachedEvent.match.id, result2.MatchId);
+        ClassicAssert.IsNotNull(result2);
+        ClassicAssert.AreEqual(storedEvent.match.id, result.MatchId);
+        ClassicAssert.AreEqual(notCachedEvent.match.id, result2.MatchId);
     }
 
     [Test]
@@ -798,7 +799,7 @@ public class MatchupRepoTests : IntegrationTestBase
         await rankRepository.UpsertSeason(new Season(1));
         await rankRepository.UpsertSeason(new Season(2));
         var result = await matchRepository.LoadLastSeason();
-        Assert.IsNotNull(result);
-        Assert.AreEqual(2, result.Id);
+        ClassicAssert.IsNotNull(result);
+        ClassicAssert.AreEqual(2, result.Id);
     }
 }

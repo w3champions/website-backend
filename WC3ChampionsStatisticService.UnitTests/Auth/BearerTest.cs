@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Primitives;
 using Microsoft.IdentityModel.Tokens;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using W3ChampionsStatisticService.WebApi.ActionFilters;
 
 namespace WC3ChampionsStatisticService.Tests.Auth;
@@ -19,6 +20,6 @@ public class BearerTest
     public void GetTokenSuccess()
     {
         var result = BearerHasPermissionFilter.GetToken(new StringValues("Bearer fake_token_value"));
-        Assert.AreEqual("fake_token_value", result);
+        ClassicAssert.AreEqual("fake_token_value", result);
     }
 }

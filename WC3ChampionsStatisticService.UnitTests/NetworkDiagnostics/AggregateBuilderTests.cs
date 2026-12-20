@@ -1,6 +1,7 @@
 using System.Linq;
 using MongoDB.Bson;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using W3ChampionsStatisticService.NetworkDiagnostics;
 using W3ChampionsStatisticService.NetworkDiagnostics.Results;
 
@@ -14,7 +15,7 @@ public class AggregateBuilderTests
     [TestCase("asn,asn", new[] { "asn" })]
     [TestCase("country,city,asn", new[] { "country", "city", "asn" })]
     public void ParseGroupBy_Valid(string input, string[] expected) =>
-        Assert.AreEqual(expected, AggregateBuilder.ParseGroupBy(input));
+        ClassicAssert.AreEqual(expected, AggregateBuilder.ParseGroupBy(input));
 
     [TestCase(null)]
     [TestCase("")]
@@ -23,7 +24,7 @@ public class AggregateBuilderTests
     [TestCase("asn,battleTag")]
     [TestCase("ASN")]
     [TestCase("$where")]
-    public void ParseGroupBy_Invalid_IsNull(string input) => Assert.IsNull(AggregateBuilder.ParseGroupBy(input));
+    public void ParseGroupBy_Invalid_IsNull(string input) => ClassicAssert.IsNull(AggregateBuilder.ParseGroupBy(input));
 
     [Test]
     public void GroupKeys_AreTheTenC6Keys() =>
@@ -38,24 +39,24 @@ public class AggregateBuilderTests
     {
         var stage = AggregateBuilder.GroupStages(["asn", "adapterType", "vpn"])[0];
 
-        Assert.AreEqual(
+        ClassicAssert.AreEqual(
             new BsonDocument
             {
                 { "k", new BsonDocument { { "asn", "$Asn" }, { "adapterType", "$PrimaryAdapterType" }, { "vpn", "$VpnSuspected" } } },
                 { "m", "$MeasurementId" },
             },
             stage["_id"]);
-        Assert.AreEqual(new BsonDocument("$sum", 1), stage["count"]);
-        Assert.AreEqual(new BsonDocument("$push", "$P50Ms"), stage["p50s"]);
-        Assert.AreEqual(new BsonDocument("$push", "$LossPct"), stage["losses"]);
+        ClassicAssert.AreEqual(new BsonDocument("$sum", 1), stage["count"]);
+        ClassicAssert.AreEqual(new BsonDocument("$push", "$P50Ms"), stage["p50s"]);
+        ClassicAssert.AreEqual(new BsonDocument("$push", "$LossPct"), stage["losses"]);
         // Rows that sent nothing have a null LossPct and stay out of the loss-share denominator.
-        Assert.AreEqual(
+        ClassicAssert.AreEqual(
             new BsonDocument("$sum", new BsonDocument("$cond", new BsonArray { new BsonDocument("$isNumber", "$LossPct"), 1, 0 })),
             stage["lossRows"]);
         // $max skips null: one measurement without an ASN name must not blank the name of the group.
-        Assert.AreEqual(new BsonDocument("$max", "$AsnOrg"), stage["asnOrg"]);
-        Assert.AreEqual(new BsonDocument("$first", "$Lat"), stage["lat"]);
-        Assert.AreEqual(new BsonDocument("$first", "$Lon"), stage["lon"]);
+        ClassicAssert.AreEqual(new BsonDocument("$max", "$AsnOrg"), stage["asnOrg"]);
+        ClassicAssert.AreEqual(new BsonDocument("$first", "$Lat"), stage["lat"]);
+        ClassicAssert.AreEqual(new BsonDocument("$first", "$Lon"), stage["lon"]);
     }
 
     [Test]
@@ -63,16 +64,16 @@ public class AggregateBuilderTests
     {
         var stages = AggregateBuilder.GroupStages(["asn"]);
 
-        Assert.AreEqual(2, stages.Count);
+        ClassicAssert.AreEqual(2, stages.Count);
         var stage = stages[1];
-        Assert.AreEqual((BsonValue)"$_id.k", stage["_id"]);
-        Assert.AreEqual(new BsonDocument("$sum", "$count"), stage["count"]);
-        Assert.AreEqual(new BsonDocument("$push", "$p50s"), stage["p50s"]);
-        Assert.AreEqual(new BsonDocument("$push", "$losses"), stage["losses"]);
-        Assert.AreEqual(new BsonDocument("$sum", "$lossRows"), stage["lossRows"]);
-        Assert.AreEqual(new BsonDocument("$max", "$asnOrg"), stage["asnOrg"]);
-        Assert.AreEqual(new BsonDocument("$avg", "$lat"), stage["lat"]);
-        Assert.AreEqual(new BsonDocument("$avg", "$lon"), stage["lon"]);
+        ClassicAssert.AreEqual((BsonValue)"$_id.k", stage["_id"]);
+        ClassicAssert.AreEqual(new BsonDocument("$sum", "$count"), stage["count"]);
+        ClassicAssert.AreEqual(new BsonDocument("$push", "$p50s"), stage["p50s"]);
+        ClassicAssert.AreEqual(new BsonDocument("$push", "$losses"), stage["losses"]);
+        ClassicAssert.AreEqual(new BsonDocument("$sum", "$lossRows"), stage["lossRows"]);
+        ClassicAssert.AreEqual(new BsonDocument("$max", "$asnOrg"), stage["asnOrg"]);
+        ClassicAssert.AreEqual(new BsonDocument("$avg", "$lat"), stage["lat"]);
+        ClassicAssert.AreEqual(new BsonDocument("$avg", "$lon"), stage["lon"]);
         // Nothing in the final group grows with the number of measurements except the two value lists.
         CollectionAssert.AreEquivalent(
             new[] { "_id", "count", "p50s", "losses", "lossRows", "lossOver1", "unreachable", "asnOrg", "lat", "lon" },
@@ -99,17 +100,17 @@ public class AggregateBuilderTests
 
         var dto = AggregateBuilder.Finalize(row, ["asn", "path"]);
 
-        Assert.AreEqual(3320L, dto.Key["asn"]);
-        Assert.AreEqual("direct", dto.Key["path"]);
-        Assert.AreEqual(4, dto.Count);
-        Assert.AreEqual(20.0, dto.P50MsMedian);      // sorted 10,20,30: rank ceil(1.5)=2
-        Assert.AreEqual(30.0, dto.P50MsP90);         // rank ceil(2.7)=3
-        Assert.AreEqual(0.0, dto.LossPctMedian);     // sorted 0,0,5: rank 2
-        Assert.AreEqual(0.3333, dto.ShareLossOver1Pct);   // 1 of the 3 rows that sent something; the 4th row sent nothing
-        Assert.AreEqual(0.25, dto.ShareUnreachable);
-        Assert.AreEqual("Deutsche Telekom AG", dto.AsnOrg);
-        Assert.AreEqual(53.0, dto.Lat);
-        Assert.AreEqual(12.0, dto.Lon);
+        ClassicAssert.AreEqual(3320L, dto.Key["asn"]);
+        ClassicAssert.AreEqual("direct", dto.Key["path"]);
+        ClassicAssert.AreEqual(4, dto.Count);
+        ClassicAssert.AreEqual(20.0, dto.P50MsMedian);      // sorted 10,20,30: rank ceil(1.5)=2
+        ClassicAssert.AreEqual(30.0, dto.P50MsP90);         // rank ceil(2.7)=3
+        ClassicAssert.AreEqual(0.0, dto.LossPctMedian);     // sorted 0,0,5: rank 2
+        ClassicAssert.AreEqual(0.3333, dto.ShareLossOver1Pct);   // 1 of the 3 rows that sent something; the 4th row sent nothing
+        ClassicAssert.AreEqual(0.25, dto.ShareUnreachable);
+        ClassicAssert.AreEqual("Deutsche Telekom AG", dto.AsnOrg);
+        ClassicAssert.AreEqual(53.0, dto.Lat);
+        ClassicAssert.AreEqual(12.0, dto.Lon);
     }
 
     [Test]
@@ -131,14 +132,14 @@ public class AggregateBuilderTests
 
         var dto = AggregateBuilder.Finalize(row, ["country"]);
 
-        Assert.IsNull(dto.Key["country"]);
-        Assert.IsNull(dto.AsnOrg);
-        Assert.IsNull(dto.P50MsMedian);
-        Assert.IsNull(dto.P50MsP90);
-        Assert.IsNull(dto.LossPctMedian);
-        Assert.IsNull(dto.Lat);
-        Assert.IsNull(dto.Lon);
-        Assert.AreEqual(1.0, dto.ShareUnreachable);
+        ClassicAssert.IsNull(dto.Key["country"]);
+        ClassicAssert.IsNull(dto.AsnOrg);
+        ClassicAssert.IsNull(dto.P50MsMedian);
+        ClassicAssert.IsNull(dto.P50MsP90);
+        ClassicAssert.IsNull(dto.LossPctMedian);
+        ClassicAssert.IsNull(dto.Lat);
+        ClassicAssert.IsNull(dto.Lon);
+        ClassicAssert.AreEqual(1.0, dto.ShareUnreachable);
     }
 
     // A row that sent nothing has no loss figure: it counts as a row but is not "a row without loss".
@@ -158,10 +159,10 @@ public class AggregateBuilderTests
 
         var dto = AggregateBuilder.Finalize(row, ["path"]);
 
-        Assert.AreEqual(4, dto.Count);
-        Assert.AreEqual(1.0, dto.ShareLossOver1Pct);
-        Assert.AreEqual(50.0, dto.LossPctMedian);
-        Assert.AreEqual(10.0, dto.P50MsMedian);
+        ClassicAssert.AreEqual(4, dto.Count);
+        ClassicAssert.AreEqual(1.0, dto.ShareLossOver1Pct);
+        ClassicAssert.AreEqual(50.0, dto.LossPctMedian);
+        ClassicAssert.AreEqual(10.0, dto.P50MsMedian);
     }
 
     // A field no row of the group has is absent from the group id (not null): the key is still listed.
@@ -181,9 +182,9 @@ public class AggregateBuilderTests
 
         var dto = AggregateBuilder.Finalize(row, ["city"]);
 
-        Assert.IsTrue(dto.Key.ContainsKey("city"));
-        Assert.IsNull(dto.Key["city"]);
-        Assert.IsNull(dto.Lat);
+        ClassicAssert.IsTrue(dto.Key.ContainsKey("city"));
+        ClassicAssert.IsNull(dto.Key["city"]);
+        ClassicAssert.IsNull(dto.Lat);
     }
 
     // The same nearest-rank function as StatsDto (plan deviation 10): one implementation, two callers.
@@ -204,9 +205,9 @@ public class AggregateBuilderTests
 
         var dto = AggregateBuilder.Finalize(row, ["path"]);
 
-        Assert.AreEqual(SeriesStats.NearestRank(values, 50), dto.P50MsMedian);
-        Assert.AreEqual(SeriesStats.NearestRank(values, 90), dto.P50MsP90);
-        Assert.AreEqual((5.0, 9.0), (dto.P50MsMedian, dto.P50MsP90));
+        ClassicAssert.AreEqual(SeriesStats.NearestRank(values, 50), dto.P50MsMedian);
+        ClassicAssert.AreEqual(SeriesStats.NearestRank(values, 90), dto.P50MsP90);
+        ClassicAssert.AreEqual((5.0, 9.0), (dto.P50MsMedian, dto.P50MsP90));
     }
 
     // P6: the largest document the pipeline can build is a final group holding every scanned row. Its size is the
@@ -218,7 +219,7 @@ public class AggregateBuilderTests
     {
         const int BsonDocumentLimitBytes = 16 * 1024 * 1024;
         const int MaxStringLength = 500;
-        Assert.GreaterOrEqual(measurements * rowsPerMeasurement, NetDiagConstants.MaxScannedObservations);
+        ClassicAssert.GreaterOrEqual(measurements * rowsPerMeasurement, NetDiagConstants.MaxScannedObservations);
         BsonArray Lists() => new(Enumerable.Range(0, measurements).Select(_ => new BsonArray(Enumerable.Repeat((BsonValue)123.456, rowsPerMeasurement))));
         var longest = new string('x', MaxStringLength);
         var group = new BsonDocument
@@ -238,6 +239,6 @@ public class AggregateBuilderTests
 
         var bytes = group.ToBson().Length;
 
-        Assert.Less(bytes, BsonDocumentLimitBytes * 3 / 4, $"{bytes} bytes");
+        ClassicAssert.Less(bytes, BsonDocumentLimitBytes * 3 / 4, $"{bytes} bytes");
     }
 }

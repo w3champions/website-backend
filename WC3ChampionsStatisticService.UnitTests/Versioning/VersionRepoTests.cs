@@ -1,5 +1,6 @@
 using System.Threading.Tasks;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using W3ChampionsStatisticService.ReadModelBase;
 
 namespace WC3ChampionsStatisticService.Tests.Versioning;
@@ -15,7 +16,7 @@ public class VersionRepoTest : IntegrationTestBase
         await versionRepository.SaveLastVersion<IntegrationTestBase>("123");
         var version = await versionRepository.GetLastVersion<IntegrationTestBase>();
 
-        Assert.AreEqual("123", version.Version);
+        ClassicAssert.AreEqual("123", version.Version);
     }
 
     [Test]
@@ -29,8 +30,8 @@ public class VersionRepoTest : IntegrationTestBase
         var version1 = await versionRepository.GetLastVersion<IntegrationTestBase>();
         var version2 = await versionRepository.GetLastVersion<VersionRepoTest>();
 
-        Assert.AreEqual("123", version1.Version);
-        Assert.AreEqual("456", version2.Version);
+        ClassicAssert.AreEqual("123", version1.Version);
+        ClassicAssert.AreEqual("456", version2.Version);
     }
 
     [Test]
@@ -42,7 +43,7 @@ public class VersionRepoTest : IntegrationTestBase
         await versionRepository.SaveLastVersion<IntegrationTestBase>("1234");
         var version = await versionRepository.GetLastVersion<IntegrationTestBase>();
 
-        Assert.AreEqual("1234", version.Version);
+        ClassicAssert.AreEqual("1234", version.Version);
     }
 
     [Test]
@@ -52,6 +53,6 @@ public class VersionRepoTest : IntegrationTestBase
 
         var version = await versionRepository.GetLastVersion<IntegrationTestBase>();
 
-        Assert.AreEqual("000000000000000000000000", version.Version);
+        ClassicAssert.AreEqual("000000000000000000000000", version.Version);
     }
 }

@@ -8,6 +8,7 @@ using Microsoft.Extensions.Logging;
 using Moq;
 using Moq.Protected;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using W3ChampionsStatisticService.Services;
 
 namespace WC3ChampionsStatisticService.Tests.Services;
@@ -62,10 +63,10 @@ public class TurnstileServiceTests
         var result = await _turnstileService.VerifyTokenAsync(TestToken, TestRemoteIp, maxAgeSeconds: null);
 
         // Assert
-        Assert.IsTrue(result.IsValid);
-        Assert.IsFalse(result.IsExpiredByAge);
-        Assert.IsNotNull(result.ChallengeTimestamp);
-        Assert.IsNull(result.ErrorMessage);
+        ClassicAssert.IsTrue(result.IsValid);
+        ClassicAssert.IsFalse(result.IsExpiredByAge);
+        ClassicAssert.IsNotNull(result.ChallengeTimestamp);
+        ClassicAssert.IsNull(result.ErrorMessage);
     }
 
     [Test]
@@ -83,10 +84,10 @@ public class TurnstileServiceTests
         var result = await _turnstileService.VerifyTokenAsync(TestToken, TestRemoteIp, maxAgeSeconds: null);
 
         // Assert
-        Assert.IsFalse(result.IsValid);
-        Assert.IsFalse(result.IsExpiredByAge);
-        Assert.IsNull(result.ChallengeTimestamp);
-        Assert.AreEqual("Token verification failed", result.ErrorMessage);
+        ClassicAssert.IsFalse(result.IsValid);
+        ClassicAssert.IsFalse(result.IsExpiredByAge);
+        ClassicAssert.IsNull(result.ChallengeTimestamp);
+        ClassicAssert.AreEqual("Token verification failed", result.ErrorMessage);
     }
 
     [Test]
@@ -108,10 +109,10 @@ public class TurnstileServiceTests
         var result = await _turnstileService.VerifyTokenAsync(TestToken, TestRemoteIp, maxAgeSeconds);
 
         // Assert
-        Assert.IsFalse(result.IsValid);
-        Assert.IsTrue(result.IsExpiredByAge);
-        Assert.IsNotNull(result.ChallengeTimestamp);
-        Assert.AreEqual("Token has expired. Please refresh and try again.", result.ErrorMessage);
+        ClassicAssert.IsFalse(result.IsValid);
+        ClassicAssert.IsTrue(result.IsExpiredByAge);
+        ClassicAssert.IsNotNull(result.ChallengeTimestamp);
+        ClassicAssert.AreEqual("Token has expired. Please refresh and try again.", result.ErrorMessage);
 
         // Verify logging
         _loggerMock.Verify(
@@ -143,10 +144,10 @@ public class TurnstileServiceTests
         var result = await _turnstileService.VerifyTokenAsync(TestToken, TestRemoteIp, maxAgeSeconds);
 
         // Assert
-        Assert.IsTrue(result.IsValid);
-        Assert.IsFalse(result.IsExpiredByAge);
-        Assert.IsNotNull(result.ChallengeTimestamp);
-        Assert.IsNull(result.ErrorMessage);
+        ClassicAssert.IsTrue(result.IsValid);
+        ClassicAssert.IsFalse(result.IsExpiredByAge);
+        ClassicAssert.IsNotNull(result.ChallengeTimestamp);
+        ClassicAssert.IsNull(result.ErrorMessage);
     }
 
     [Test]
@@ -164,7 +165,7 @@ public class TurnstileServiceTests
 
         // Act 1 - First verification (should cache)
         var result1 = await _turnstileService.VerifyTokenAsync(TestToken, TestRemoteIp, maxAgeSeconds: 300);
-        Assert.IsTrue(result1.IsValid);
+        ClassicAssert.IsTrue(result1.IsValid);
 
         // Simulate time passing (we can't actually change the cached timestamp, 
         // but we can verify the cache is used)
@@ -173,8 +174,8 @@ public class TurnstileServiceTests
         var result2 = await _turnstileService.VerifyTokenAsync(TestToken, TestRemoteIp, maxAgeSeconds: 300);
 
         // Assert
-        Assert.IsTrue(result2.IsValid);
-        Assert.AreEqual(result1.ChallengeTimestamp, result2.ChallengeTimestamp);
+        ClassicAssert.IsTrue(result2.IsValid);
+        ClassicAssert.AreEqual(result1.ChallengeTimestamp, result2.ChallengeTimestamp);
 
         // Verify HTTP was called only once (cache was used)
         _httpMessageHandlerMock.Protected().Verify(
@@ -192,8 +193,8 @@ public class TurnstileServiceTests
         var result = await _turnstileService.VerifyTokenAsync("", TestRemoteIp, maxAgeSeconds: null);
 
         // Assert
-        Assert.IsFalse(result.IsValid);
-        Assert.AreEqual("Token is missing", result.ErrorMessage);
+        ClassicAssert.IsFalse(result.IsValid);
+        ClassicAssert.AreEqual("Token is missing", result.ErrorMessage);
 
         // Verify no HTTP call was made
         _httpMessageHandlerMock.Protected().Verify(
@@ -215,9 +216,9 @@ public class TurnstileServiceTests
         var result = await service.VerifyTokenAsync(TestToken, TestRemoteIp, maxAgeSeconds: 60);
 
         // Assert
-        Assert.IsTrue(result.IsValid);
-        Assert.IsNull(result.ChallengeTimestamp);
-        Assert.IsFalse(service.IsEnabled);
+        ClassicAssert.IsTrue(result.IsValid);
+        ClassicAssert.IsNull(result.ChallengeTimestamp);
+        ClassicAssert.IsFalse(service.IsEnabled);
 
         // Verify no HTTP call was made
         _httpMessageHandlerMock.Protected().Verify(
@@ -244,17 +245,17 @@ public class TurnstileServiceTests
         var result = await _turnstileService.VerifyTokenAsync(TestToken, TestRemoteIp);
 
         // Assert
-        Assert.IsTrue(result);
+        ClassicAssert.IsTrue(result);
     }
 
     [Test]
-    public void VerifyTokenAsync_ApiError_ThrowsTurnstileVerificationException()
+    public async Task VerifyTokenAsync_ApiError_ThrowsTurnstileVerificationException()
     {
         // Arrange
         SetupHttpResponse(HttpStatusCode.ServiceUnavailable, "Service Unavailable");
 
         // Act & Assert
-        var ex = Assert.ThrowsAsync<TurnstileVerificationException>(
+        var ex = await Assert.ThrowsAsync<TurnstileVerificationException>(
             async () => await _turnstileService.VerifyTokenAsync(TestToken, TestRemoteIp, maxAgeSeconds: null)
         );
 

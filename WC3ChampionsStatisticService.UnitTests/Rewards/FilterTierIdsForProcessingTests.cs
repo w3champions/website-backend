@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using W3C.Domain.Rewards.Entities;
 using W3ChampionsStatisticService.Rewards.Services;
 using WC3ChampionsStatisticService.UnitTests.Rewards.Builders;
@@ -30,7 +31,7 @@ public class FilterTierIdsForProcessingTests
     {
         var input = new List<EntitledTier> { EntitledTierBuilder.Bronze(), EntitledTierBuilder.Gold() };
         var result = PatreonTierFilter.Filter(input, _mappings);
-        Assert.AreEqual(new[] { "6482070" }, result.ToArray());
+        ClassicAssert.AreEqual(new[] { "6482070" }, result.ToArray());
     }
 
     [Test]
@@ -38,7 +39,7 @@ public class FilterTierIdsForProcessingTests
     {
         var input = new List<EntitledTier> { EntitledTierBuilder.Bronze(), EntitledTierBuilder.Silver(), EntitledTierBuilder.Gold() };
         var result = PatreonTierFilter.Filter(input, _mappings);
-        Assert.AreEqual(new[] { "6482070" }, result.ToArray(), "Defeats .First() regression: must pick last (Gold) by amount, not first (Bronze) by position.");
+        ClassicAssert.AreEqual(new[] { "6482070" }, result.ToArray(), "Defeats .First() regression: must pick last (Gold) by amount, not first (Bronze) by position.");
     }
 
     [Test]
@@ -52,7 +53,7 @@ public class FilterTierIdsForProcessingTests
             new ProductMapping { Type = ProductMappingType.Tiered, ProductProviders = new() { new ProductProviderPair { ProviderId = "patreon", ProductId = "A-tier" } } },
         };
         var result = PatreonTierFilter.Filter(new List<EntitledTier> { t1, t2 }, mappings);
-        Assert.AreEqual(new[] { "A-tier" }, result.ToArray(), "Lexicographic tiebreaker: A-tier < Z-tier, A wins.");
+        ClassicAssert.AreEqual(new[] { "A-tier" }, result.ToArray(), "Lexicographic tiebreaker: A-tier < Z-tier, A wins.");
     }
 
     [Test]
@@ -61,7 +62,7 @@ public class FilterTierIdsForProcessingTests
         var bronze = EntitledTierBuilder.Bronze();
         var nullTier = new EntitledTierBuilder().WithTierId("6482057").WithAmountCents(null).Build();
         var result = PatreonTierFilter.Filter(new List<EntitledTier> { nullTier, bronze }, _mappings);
-        Assert.AreEqual(new[] { "6482051" }, result.ToArray(), "Null amounts treated as lowest priority; explicit Bronze wins.");
+        ClassicAssert.AreEqual(new[] { "6482051" }, result.ToArray(), "Null amounts treated as lowest priority; explicit Bronze wins.");
     }
 
     [Test]
@@ -70,7 +71,7 @@ public class FilterTierIdsForProcessingTests
         var t1 = new EntitledTierBuilder().WithTierId("6482051").WithAmountCents(0).Build();
         var t2 = new EntitledTierBuilder().WithTierId("6482057").WithAmountCents(0).Build();
         var result = PatreonTierFilter.Filter(new List<EntitledTier> { t2, t1 }, _mappings);
-        Assert.AreEqual(new[] { "6482051" }, result.ToArray(), "Tiebreaker by tier ID applies even at 0 amount.");
+        ClassicAssert.AreEqual(new[] { "6482051" }, result.ToArray(), "Tiebreaker by tier ID applies even at 0 amount.");
     }
 
     [Test]
@@ -79,7 +80,7 @@ public class FilterTierIdsForProcessingTests
         var negative = new EntitledTierBuilder().WithTierId("6482051").WithAmountCents(-100).Build();
         var positive = new EntitledTierBuilder().WithTierId("6482070").WithAmountCents(100).Build();
         var result = PatreonTierFilter.Filter(new List<EntitledTier> { negative, positive }, _mappings);
-        Assert.AreEqual(new[] { "6482070" }, result.ToArray());
+        ClassicAssert.AreEqual(new[] { "6482070" }, result.ToArray());
     }
 
     [Test]
@@ -94,7 +95,7 @@ public class FilterTierIdsForProcessingTests
             new ProductMapping { Type = ProductMappingType.Tiered, ProductProviders = new() { new ProductProviderPair { ProviderId = "patreon", ProductId = "A-tier" } } },
         };
         var result = PatreonTierFilter.Filter(new List<EntitledTier> { negative, nullAmt }, mappings);
-        Assert.AreEqual(new[] { "A-tier" }, result.ToArray(),
+        ClassicAssert.AreEqual(new[] { "A-tier" }, result.ToArray(),
             "Negative and null amounts both rank as long.MinValue; lexicographic tiebreaker → A-tier wins.");
     }
 
@@ -104,7 +105,7 @@ public class FilterTierIdsForProcessingTests
         var huge = new EntitledTierBuilder().WithTierId("6482051").WithAmountCents(long.MaxValue).Build();
         var small = new EntitledTierBuilder().WithTierId("6482070").WithAmountCents(100).Build();
         var result = PatreonTierFilter.Filter(new List<EntitledTier> { small, huge }, _mappings);
-        Assert.AreEqual(new[] { "6482051" }, result.ToArray());
+        ClassicAssert.AreEqual(new[] { "6482051" }, result.ToArray());
     }
 
     [Test]

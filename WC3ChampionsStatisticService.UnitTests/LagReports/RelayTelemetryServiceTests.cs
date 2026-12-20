@@ -106,12 +106,12 @@ public class RelayTelemetryServiceTests
     }
 
     [Test]
-    public void FetchForPlayer_ClientExceptionIsContainedAndNothingIsStored()
+    public async Task FetchForPlayer_ClientExceptionIsContainedAndNothingIsStored()
     {
         StoredReport(Player(5));
         _client.Setup(c => c.GetGameRelayTelemetry(FloGameId, 5)).ThrowsAsync(new InvalidOperationException("boom"));
 
-        Assert.DoesNotThrowAsync(() => _service.FetchForPlayer(FloGameId, 5));
+        await Assert.DoesNotThrowAsync(() => _service.FetchForPlayer(FloGameId, 5));
 
         _store.Verify(s => s.UpdatePlayerRelayChain(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<IReadOnlyCollection<string>>(), It.IsAny<PlayerRelayChain>()), Times.Never);
     }
@@ -198,11 +198,11 @@ public class RelayTelemetryServiceTests
     }
 
     [Test]
-    public void FetchForPlayer_StoreFailureIsContained()
+    public async Task FetchForPlayer_StoreFailureIsContained()
     {
         _store.Setup(s => s.GetForRelayTelemetry(FloGameId)).ThrowsAsync(new TimeoutException("mongo"));
 
-        Assert.DoesNotThrowAsync(() => _service.FetchForPlayer(FloGameId, 5));
+        await Assert.DoesNotThrowAsync(() => _service.FetchForPlayer(FloGameId, 5));
     }
 
     [Test]

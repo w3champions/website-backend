@@ -9,6 +9,7 @@ using Microsoft.Extensions.DependencyInjection;
 using MongoDB.Bson;
 using MongoDB.Driver;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using W3ChampionsStatisticService.NetworkDiagnostics.Api;
 using W3ChampionsStatisticService.NetworkDiagnostics.Results;
 
@@ -45,9 +46,9 @@ public class ObservationStreamResultTests
 
         await Execute(rows, ObservationFormats.Csv);
 
-        Assert.AreEqual(ObservationText.ToCsv([ObservationDto.From(Obs("m1")), ObservationDto.From(Obs("m2")), ObservationDto.From(Obs("m3"))]), Written);
-        Assert.AreEqual((200, "text/csv; charset=utf-8"), (_http.Response.StatusCode, _http.Response.ContentType));
-        Assert.IsFalse(_lifetime.Aborted);
+        ClassicAssert.AreEqual(ObservationText.ToCsv([ObservationDto.From(Obs("m1")), ObservationDto.From(Obs("m2")), ObservationDto.From(Obs("m3"))]), Written);
+        ClassicAssert.AreEqual((200, "text/csv; charset=utf-8"), (_http.Response.StatusCode, _http.Response.ContentType));
+        ClassicAssert.IsFalse(_lifetime.Aborted);
     }
 
     // What was written stays written, but the transfer must not end as if it were complete.
@@ -58,7 +59,7 @@ public class ObservationStreamResultTests
 
         await Execute(rows, ObservationFormats.Ndjson);
 
-        Assert.IsTrue(_lifetime.Aborted);
+        ClassicAssert.IsTrue(_lifetime.Aborted);
         StringAssert.StartsWith("""{"measurementId":"m1",""", Written);
     }
 
@@ -78,9 +79,9 @@ public class ObservationStreamResultTests
 
         await Execute(rows, ObservationFormats.Ndjson);
 
-        Assert.AreEqual(gone.Token, rows.LastToken, "the cursor is read with the request's token");
-        Assert.AreEqual(1, rows.BatchesRead);
-        Assert.IsFalse(_lifetime.Aborted);
+        ClassicAssert.AreEqual(gone.Token, rows.LastToken, "the cursor is read with the request's token");
+        ClassicAssert.AreEqual(1, rows.BatchesRead);
+        ClassicAssert.IsFalse(_lifetime.Aborted);
     }
 
     private sealed class RecordingLifetime : IHttpRequestLifetimeFeature

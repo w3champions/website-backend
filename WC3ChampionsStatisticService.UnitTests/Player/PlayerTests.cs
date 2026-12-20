@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using W3C.Contracts.GameObjects;
 using W3C.Domain.CommonValueObjects;
 using W3ChampionsStatisticService.PersonalSettings;
@@ -27,7 +28,7 @@ public class PlayerTests : IntegrationTestBase
         await playerRepository.UpsertPlayer(player);
         var playerLoaded = await playerRepository.LoadPlayerOverallStats(player.BattleTag);
 
-        Assert.AreEqual(player.BattleTag, playerLoaded.BattleTag);
+        ClassicAssert.AreEqual(player.BattleTag, playerLoaded.BattleTag);
     }
 
     [Test]
@@ -41,8 +42,8 @@ public class PlayerTests : IntegrationTestBase
         await playerRepository.UpsertPlayer(player2);
         var playerLoaded = await playerRepository.SearchForPlayer("ete");
 
-        Assert.AreEqual(player.BattleTag, playerLoaded[0].BattleTag);
-        Assert.AreEqual(1, playerLoaded.Count);
+        ClassicAssert.AreEqual(player.BattleTag, playerLoaded[0].BattleTag);
+        ClassicAssert.AreEqual(1, playerLoaded.Count);
     }
 
     [Test]
@@ -56,9 +57,9 @@ public class PlayerTests : IntegrationTestBase
         await playerRepository.UpsertPlayer(player2);
         var playerLoaded = await playerRepository.SearchForPlayer("thunder");
 
-        Assert.AreEqual(player.BattleTag, playerLoaded[1].BattleTag);
-        Assert.AreEqual(player2.BattleTag, playerLoaded[0].BattleTag);
-        Assert.AreEqual(2, playerLoaded.Count);
+        ClassicAssert.AreEqual(player.BattleTag, playerLoaded[1].BattleTag);
+        ClassicAssert.AreEqual(player2.BattleTag, playerLoaded[0].BattleTag);
+        ClassicAssert.AreEqual(2, playerLoaded.Count);
     }
 
     [Test]
@@ -72,8 +73,8 @@ public class PlayerTests : IntegrationTestBase
         await playerRepository.UpsertPlayer(player2);
         var playerLoaded = await playerRepository.SearchForPlayer("thunderhorn#2481");
 
-        Assert.AreEqual(player.BattleTag, playerLoaded[0].BattleTag);
-        Assert.AreEqual(1, playerLoaded.Count);
+        ClassicAssert.AreEqual(player.BattleTag, playerLoaded[0].BattleTag);
+        ClassicAssert.AreEqual(1, playerLoaded.Count);
     }
 
     [Test]
@@ -103,15 +104,15 @@ public class PlayerTests : IntegrationTestBase
         await personalSettingsRepository.Save(player3);
 
         var players = await playerService.GlobalSearchForPlayer("under");
-        Assert.AreEqual(2, players.Count);
-        Assert.AreEqual(player2.Id, players[0].BattleTag);
-        Assert.AreEqual(player1.Id, players[1].BattleTag);
+        ClassicAssert.AreEqual(2, players.Count);
+        ClassicAssert.AreEqual(player2.Id, players[0].BattleTag);
+        ClassicAssert.AreEqual(player1.Id, players[1].BattleTag);
 
         players = await playerService.GlobalSearchForPlayer("under", "9_ThunderHorn#21132");
-        Assert.AreEqual(1, players.Count);
-        Assert.AreEqual(player1.Id, players[0].BattleTag);
-        Assert.AreEqual(player1.ProfilePicture.PictureId, players[0].ProfilePicture.PictureId);
-        Assert.AreEqual(1, players[0].Seasons.Count);
+        ClassicAssert.AreEqual(1, players.Count);
+        ClassicAssert.AreEqual(player1.Id, players[0].BattleTag);
+        ClassicAssert.AreEqual(player1.ProfilePicture.PictureId, players[0].ProfilePicture.PictureId);
+        ClassicAssert.AreEqual(1, players[0].Seasons.Count);
     }
 
     [Test]
@@ -128,8 +129,8 @@ public class PlayerTests : IntegrationTestBase
 
         var playerLoadedAgain = await playerRepository.LoadPlayerOverallStats(player.BattleTag);
 
-        Assert.AreEqual(player.BattleTag, playerLoaded.BattleTag);
-        Assert.AreEqual(player.BattleTag, playerLoadedAgain.BattleTag);
+        ClassicAssert.AreEqual(player.BattleTag, playerLoaded.BattleTag);
+        ClassicAssert.AreEqual(player.BattleTag, playerLoadedAgain.BattleTag);
     }
 
     [Test]
@@ -152,8 +153,8 @@ public class PlayerTests : IntegrationTestBase
 
         var playerLoadedAgain = await playerRepository.LoadGameModeStatPerGateway("peter#123", GateWay.Europe, 1);
 
-        Assert.AreEqual(234, playerLoadedAgain.Single().MMR);
-        Assert.AreEqual(123, playerLoadedAgain.Single().RankingPoints);
+        ClassicAssert.AreEqual(234, playerLoadedAgain.Single().MMR);
+        ClassicAssert.AreEqual(123, playerLoadedAgain.Single().RankingPoints);
     }
 
     [Test]
@@ -169,8 +170,8 @@ public class PlayerTests : IntegrationTestBase
 
         var playerLoaded = await playerRepository.LoadPlayerOverallStats(player2.BattleTag);
 
-        Assert.IsNotNull(playerLoaded);
-        Assert.AreEqual(player2.BattleTag, playerLoaded.BattleTag);
+        ClassicAssert.IsNotNull(playerLoaded);
+        ClassicAssert.AreEqual(player2.BattleTag, playerLoaded.BattleTag);
     }
 
     [Test]
@@ -202,8 +203,8 @@ public class PlayerTests : IntegrationTestBase
         var playerLoaded = await playerRepository.LoadRaceStatPerGateway("peter#123", Race.HU, GateWay.Europe, 1);
         var playerLoadedStats = await playerRepository.LoadGameModeStatPerGateway("peter#123", GateWay.Europe, 1);
 
-        Assert.AreEqual(5, playerLoadedStats.Single().Wins);
-        Assert.AreEqual(5, playerLoaded.Wins);
+        ClassicAssert.AreEqual(5, playerLoadedStats.Single().Wins);
+        ClassicAssert.AreEqual(5, playerLoaded.Wins);
     }
 
 
@@ -227,10 +228,10 @@ public class PlayerTests : IntegrationTestBase
         var winnerStatGateWay = await playerRepository.LoadGameModeStatPerGateway("peter#123", GateWay.Europe, 1);
         var loser = await playerRepository.LoadGameModeStatPerGateway("wolf#456", GateWay.Europe, 1);
 
-        Assert.AreEqual(1, winnerStatGateWay.First(x => x.GameMode == GameMode.GM_1v1).Wins);
+        ClassicAssert.AreEqual(1, winnerStatGateWay.First(x => x.GameMode == GameMode.GM_1v1).Wins);
 
-        Assert.AreEqual(1, loser.First(x => x.GameMode == GameMode.GM_1v1).Losses);
-        Assert.AreEqual(0, loser.First(x => x.GameMode == GameMode.GM_1v1).Wins);
+        ClassicAssert.AreEqual(1, loser.First(x => x.GameMode == GameMode.GM_1v1).Losses);
+        ClassicAssert.AreEqual(0, loser.First(x => x.GameMode == GameMode.GM_1v1).Wins);
     }
 
     [Test]
@@ -259,11 +260,11 @@ public class PlayerTests : IntegrationTestBase
         var winners = await playerRepository.LoadGameModeStatPerGateway("1_peter#123@10_wolf#456@10_GM_2v2_AT");
         var losers = await playerRepository.LoadGameModeStatPerGateway("1_TEAM2#123@10_TEAM2#456@10_GM_2v2_AT");
 
-        Assert.AreEqual(1, winners.Wins);
-        Assert.AreEqual(0, winners.Losses);
+        ClassicAssert.AreEqual(1, winners.Wins);
+        ClassicAssert.AreEqual(0, winners.Losses);
 
-        Assert.AreEqual(1, losers.Losses);
-        Assert.AreEqual(0, losers.Wins);
+        ClassicAssert.AreEqual(1, losers.Losses);
+        ClassicAssert.AreEqual(0, losers.Wins);
     }
 
     [Test]
@@ -295,14 +296,14 @@ public class PlayerTests : IntegrationTestBase
         var winnerP2 = await playerRepository.LoadGameModeStatPerGateway($"1_wolf#456@10_GM_2v2");
         var losers = await playerRepository.LoadGameModeStatPerGateway("1_TEAM2#123@10_TEAM2#456@10_GM_2v2_AT");
 
-        Assert.AreEqual(1, winnerP1.Wins);
-        Assert.AreEqual(0, winnerP1.Losses);
+        ClassicAssert.AreEqual(1, winnerP1.Wins);
+        ClassicAssert.AreEqual(0, winnerP1.Losses);
 
-        Assert.AreEqual(1, winnerP2.Wins);
-        Assert.AreEqual(0, winnerP2.Losses);
+        ClassicAssert.AreEqual(1, winnerP2.Wins);
+        ClassicAssert.AreEqual(0, winnerP2.Losses);
 
-        Assert.AreEqual(1, losers.Losses);
-        Assert.AreEqual(0, losers.Wins);
+        ClassicAssert.AreEqual(1, losers.Losses);
+        ClassicAssert.AreEqual(0, losers.Wins);
     }
 
     [Test]
@@ -333,16 +334,16 @@ public class PlayerTests : IntegrationTestBase
         var loser2 = await playerRepository.LoadGameModeStatPerGateway("TEAM3#123", GateWay.Europe, 1);
         var loser3 = await playerRepository.LoadGameModeStatPerGateway("TEAM4#456", GateWay.Europe, 1);
 
-        Assert.AreEqual(1, winnerStatGateWay.First(x => x.GameMode == GameMode.FFA).Wins);
+        ClassicAssert.AreEqual(1, winnerStatGateWay.First(x => x.GameMode == GameMode.FFA).Wins);
 
-        Assert.AreEqual(1, loser1.First(x => x.GameMode == GameMode.FFA).Losses);
-        Assert.AreEqual(0, loser1.First(x => x.GameMode == GameMode.FFA).Wins);
+        ClassicAssert.AreEqual(1, loser1.First(x => x.GameMode == GameMode.FFA).Losses);
+        ClassicAssert.AreEqual(0, loser1.First(x => x.GameMode == GameMode.FFA).Wins);
 
-        Assert.AreEqual(1, loser2.First(x => x.GameMode == GameMode.FFA).Losses);
-        Assert.AreEqual(0, loser2.First(x => x.GameMode == GameMode.FFA).Wins);
+        ClassicAssert.AreEqual(1, loser2.First(x => x.GameMode == GameMode.FFA).Losses);
+        ClassicAssert.AreEqual(0, loser2.First(x => x.GameMode == GameMode.FFA).Wins);
 
-        Assert.AreEqual(1, loser3.First(x => x.GameMode == GameMode.FFA).Losses);
-        Assert.AreEqual(0, loser3.First(x => x.GameMode == GameMode.FFA).Wins);
+        ClassicAssert.AreEqual(1, loser3.First(x => x.GameMode == GameMode.FFA).Losses);
+        ClassicAssert.AreEqual(0, loser3.First(x => x.GameMode == GameMode.FFA).Wins);
     }
 
     [Test]
@@ -357,26 +358,26 @@ public class PlayerTests : IntegrationTestBase
 
         var winners = matchFinishedEvent.match.players.Where(x => x.won);
 
-        Assert.AreEqual(3, winners.Count());
+        ClassicAssert.AreEqual(3, winners.Count());
 
         foreach (var player in winners)
         {
             var winnerStatGateWay = await playerRepository.LoadGameModeStatPerGateway(player.battleTag, GateWay.Europe, matchFinishedEvent.match.season);
 
-            Assert.AreEqual(1, winnerStatGateWay.First(x => x.GameMode == GameMode.GM_FOOTMEN_FRENZY).Wins);
-            Assert.AreEqual(0, winnerStatGateWay.First(x => x.GameMode == GameMode.GM_FOOTMEN_FRENZY).Losses);
+            ClassicAssert.AreEqual(1, winnerStatGateWay.First(x => x.GameMode == GameMode.GM_FOOTMEN_FRENZY).Wins);
+            ClassicAssert.AreEqual(0, winnerStatGateWay.First(x => x.GameMode == GameMode.GM_FOOTMEN_FRENZY).Losses);
         }
 
         var losers = matchFinishedEvent.match.players.Where(x => !x.won);
 
-        Assert.AreEqual(9, losers.Count());
+        ClassicAssert.AreEqual(9, losers.Count());
 
         foreach (var player in losers)
         {
             var winnerStatGateWay = await playerRepository.LoadGameModeStatPerGateway(player.battleTag, GateWay.Europe, matchFinishedEvent.match.season);
 
-            Assert.AreEqual(0, winnerStatGateWay.First(x => x.GameMode == GameMode.GM_FOOTMEN_FRENZY).Wins);
-            Assert.AreEqual(1, winnerStatGateWay.First(x => x.GameMode == GameMode.GM_FOOTMEN_FRENZY).Losses);
+            ClassicAssert.AreEqual(0, winnerStatGateWay.First(x => x.GameMode == GameMode.GM_FOOTMEN_FRENZY).Wins);
+            ClassicAssert.AreEqual(1, winnerStatGateWay.First(x => x.GameMode == GameMode.GM_FOOTMEN_FRENZY).Losses);
         }
     }
 
@@ -439,14 +440,14 @@ public class PlayerTests : IntegrationTestBase
         var peterMmrRpTimeline = await playerRepository.LoadPlayerMmrRpTimeline("peter#123", Race.OC, GateWay.Europe, 0, GameMode.GM_1v1);
         var wolfMmrRpTimeline = await playerRepository.LoadPlayerMmrRpTimeline("wolf#456", Race.NE, GateWay.Europe, 0, GameMode.GM_1v1);
 
-        Assert.IsNotNull(peterMmrRpTimeline);
-        Assert.IsNotNull(wolfMmrRpTimeline);
+        ClassicAssert.IsNotNull(peterMmrRpTimeline);
+        ClassicAssert.IsNotNull(wolfMmrRpTimeline);
 
-        Assert.IsTrue(peterMmrRpTimeline.MmrRpAtDates[0].Mmr > peterMmrRpTimeline.MmrRpAtDates[1].Mmr);
-        Assert.IsTrue(peterMmrRpTimeline.MmrRpAtDates[1].Mmr < peterMmrRpTimeline.MmrRpAtDates[2].Mmr);
+        ClassicAssert.IsTrue(peterMmrRpTimeline.MmrRpAtDates[0].Mmr > peterMmrRpTimeline.MmrRpAtDates[1].Mmr);
+        ClassicAssert.IsTrue(peterMmrRpTimeline.MmrRpAtDates[1].Mmr < peterMmrRpTimeline.MmrRpAtDates[2].Mmr);
 
-        Assert.IsTrue(wolfMmrRpTimeline.MmrRpAtDates[0].Mmr < wolfMmrRpTimeline.MmrRpAtDates[1].Mmr);
-        Assert.IsTrue(wolfMmrRpTimeline.MmrRpAtDates[1].Mmr > wolfMmrRpTimeline.MmrRpAtDates[2].Mmr);
+        ClassicAssert.IsTrue(wolfMmrRpTimeline.MmrRpAtDates[0].Mmr < wolfMmrRpTimeline.MmrRpAtDates[1].Mmr);
+        ClassicAssert.IsTrue(wolfMmrRpTimeline.MmrRpAtDates[1].Mmr > wolfMmrRpTimeline.MmrRpAtDates[2].Mmr);
     }
 
     [Test]
@@ -519,10 +520,10 @@ public class PlayerTests : IntegrationTestBase
         var rt3Timeline = await playerRepository.LoadPlayerMmrRpTimeline("rt3#890", Race.UD, GateWay.Europe, 0, GameMode.GM_4v4);
         var rt4Timeline = await playerRepository.LoadPlayerMmrRpTimeline("rt4#112", Race.NE, GateWay.Europe, 0, GameMode.GM_4v4);
 
-        Assert.IsNotNull(rt1Timeline);
-        Assert.IsNotNull(rt2Timeline);
-        Assert.IsNotNull(rt3Timeline);
-        Assert.IsNotNull(rt4Timeline);
+        ClassicAssert.IsNotNull(rt1Timeline);
+        ClassicAssert.IsNotNull(rt2Timeline);
+        ClassicAssert.IsNotNull(rt3Timeline);
+        ClassicAssert.IsNotNull(rt4Timeline);
 
         // Verify AT players do NOT have MMR timeline updates
         var at1Timeline = await playerRepository.LoadPlayerMmrRpTimeline("at1#123", Race.HU, GateWay.Europe, 0, GameMode.GM_4v4);
@@ -530,10 +531,10 @@ public class PlayerTests : IntegrationTestBase
         var at3Timeline = await playerRepository.LoadPlayerMmrRpTimeline("at3#234", Race.HU, GateWay.Europe, 0, GameMode.GM_4v4);
         var at4Timeline = await playerRepository.LoadPlayerMmrRpTimeline("at4#567", Race.OC, GateWay.Europe, 0, GameMode.GM_4v4);
 
-        Assert.IsNull(at1Timeline);
-        Assert.IsNull(at2Timeline);
-        Assert.IsNull(at3Timeline);
-        Assert.IsNull(at4Timeline);
+        ClassicAssert.IsNull(at1Timeline);
+        ClassicAssert.IsNull(at2Timeline);
+        ClassicAssert.IsNull(at3Timeline);
+        ClassicAssert.IsNull(at4Timeline);
     }
 
     [Test]
@@ -581,6 +582,6 @@ public class PlayerTests : IntegrationTestBase
         if (expectedQuantile.HasValue)
             Assert.That(quantile, Is.EqualTo(expectedQuantile.Value).Within(1e-6f));
         else
-            Assert.IsNull(quantile);
+            ClassicAssert.IsNull(quantile);
     }
 }

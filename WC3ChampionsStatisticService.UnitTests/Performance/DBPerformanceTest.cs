@@ -1,5 +1,6 @@
-﻿using Moq;
+using Moq;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using System;
 using System.Diagnostics;
 using System.Threading.Tasks;
@@ -32,14 +33,14 @@ public class DBPerformanceTest : IntegrationTestBase
         var w3StatsRepo = new W3StatsRepo(MongoClient);
         var hourOfPlayStatsLoaded = await w3StatsRepo.LoadPopularHoursStat(GameMode.GM_1v1);
 
-        Assert.AreEqual(0, hourOfPlayStatsLoaded.PopularHoursTotal.Timeslots[0].Minutes);
-        Assert.AreEqual(0, hourOfPlayStatsLoaded.PopularHoursTotal.Timeslots[0].Hours);
+        ClassicAssert.AreEqual(0, hourOfPlayStatsLoaded.PopularHoursTotal.Timeslots[0].Minutes);
+        ClassicAssert.AreEqual(0, hourOfPlayStatsLoaded.PopularHoursTotal.Timeslots[0].Hours);
 
-        Assert.AreEqual(15, hourOfPlayStatsLoaded.PopularHoursTotal.Timeslots[1].Minutes);
-        Assert.AreEqual(0, hourOfPlayStatsLoaded.PopularHoursTotal.Timeslots[1].Hours);
+        ClassicAssert.AreEqual(15, hourOfPlayStatsLoaded.PopularHoursTotal.Timeslots[1].Minutes);
+        ClassicAssert.AreEqual(0, hourOfPlayStatsLoaded.PopularHoursTotal.Timeslots[1].Hours);
 
-        Assert.AreEqual(0, hourOfPlayStatsLoaded.PopularHoursTotal.Timeslots[4].Minutes);
-        Assert.AreEqual(1, hourOfPlayStatsLoaded.PopularHoursTotal.Timeslots[4].Hours);
+        ClassicAssert.AreEqual(0, hourOfPlayStatsLoaded.PopularHoursTotal.Timeslots[4].Minutes);
+        ClassicAssert.AreEqual(1, hourOfPlayStatsLoaded.PopularHoursTotal.Timeslots[4].Hours);
     }
     [Test]
     public async Task LoadMatchesColorful()
@@ -62,7 +63,7 @@ public class DBPerformanceTest : IntegrationTestBase
         }
         sw.Stop();
         Console.WriteLine("Call took " + sw.ElapsedMilliseconds + " ms - Collection size " + result.Count);
-        Assert.IsTrue(result.Count > 0);
+        ClassicAssert.IsTrue(result.Count > 0);
     }
     [Test]
     public async Task LoadCountColorful()
@@ -83,7 +84,7 @@ public class DBPerformanceTest : IntegrationTestBase
         }
         sw.Stop();
         Console.WriteLine("Call took " + sw.ElapsedMilliseconds + " ms - Collection size " + result);
-        Assert.IsTrue(result > 0);
+        ClassicAssert.IsTrue(result > 0);
     }
     [Test]
     public async Task LoadMatchesShaDe()
@@ -106,7 +107,7 @@ public class DBPerformanceTest : IntegrationTestBase
         }
         sw.Stop();
         Console.WriteLine("Call took " + sw.ElapsedMilliseconds + " ms - Collection size " + result.Count);
-        Assert.IsTrue(result.Count > 0);
+        ClassicAssert.IsTrue(result.Count > 0);
     }
     [Test]
     public async Task LoadCountShaDe()
@@ -127,7 +128,7 @@ public class DBPerformanceTest : IntegrationTestBase
         }
         sw.Stop();
         Console.WriteLine("Call took " + sw.ElapsedMilliseconds + " ms - Collection size " + result);
-        Assert.IsTrue(result > 0);
+        ClassicAssert.IsTrue(result > 0);
     }
 
     [Test]

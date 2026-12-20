@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using System.Text.Json;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using W3ChampionsStatisticService.LagReports;
 
 namespace WC3ChampionsStatisticService.Tests.LagReports;
@@ -144,7 +145,7 @@ public class LagReportHostStallTests
     [Test]
     public void Validate_HostStalls_IsValid()
     {
-        Assert.IsNull(LagReportController.ValidateSubmission(CreateValidDto()));
+        ClassicAssert.IsNull(LagReportController.ValidateSubmission(CreateValidDto()));
     }
 
     [Test]
@@ -153,7 +154,7 @@ public class LagReportHostStallTests
         var dto = CreateValidDto();
         dto.Diagnostics.HostStalls = Enumerable.Range(0, 201).Select(_ => CreateHostStall()).ToList();
 
-        Assert.AreEqual("Too many host_stalls", LagReportController.ValidateSubmission(dto));
+        ClassicAssert.AreEqual("Too many host_stalls", LagReportController.ValidateSubmission(dto));
     }
 
     [Test]
@@ -163,7 +164,7 @@ public class LagReportHostStallTests
         var dto = CreateValidDto();
         dto.Diagnostics.HostStalls = Enumerable.Range(0, 200).Select(_ => CreateHostStall()).ToList();
 
-        Assert.IsNull(LagReportController.ValidateSubmission(dto));
+        ClassicAssert.IsNull(LagReportController.ValidateSubmission(dto));
     }
 
     [Test]
@@ -172,7 +173,7 @@ public class LagReportHostStallTests
         var dto = CreateValidDto();
         dto.Diagnostics.HostStalls = [CreateHostStall(new string('x', 501))];
 
-        Assert.AreEqual("host_stall outcome too long", LagReportController.ValidateSubmission(dto));
+        ClassicAssert.AreEqual("host_stall outcome too long", LagReportController.ValidateSubmission(dto));
     }
 
     [Test]
@@ -181,7 +182,7 @@ public class LagReportHostStallTests
         var dto = CreateValidDto();
         dto.Diagnostics.HostStalls = null;
 
-        Assert.IsNull(LagReportController.ValidateSubmission(dto));
+        ClassicAssert.IsNull(LagReportController.ValidateSubmission(dto));
     }
 
     // ── Mapping ───────────────────────────────────────────────────────
@@ -209,8 +210,8 @@ public class LagReportHostStallTests
 
         var player = LagReportController.MapToPlayer(dto, "P#1");
 
-        Assert.IsNotNull(player.Diagnostics.HostStalls);
-        Assert.IsEmpty(player.Diagnostics.HostStalls);
+        ClassicAssert.IsNotNull(player.Diagnostics.HostStalls);
+        ClassicAssert.IsEmpty(player.Diagnostics.HostStalls);
     }
 
     [Test]
@@ -223,6 +224,6 @@ public class LagReportHostStallTests
 
         var player = LagReportController.MapToPlayer(dto, "P#1");
 
-        Assert.AreEqual("future_outcome_v2", player.Diagnostics.HostStalls[0].Outcome);
+        ClassicAssert.AreEqual("future_outcome_v2", player.Diagnostics.HostStalls[0].Outcome);
     }
 }

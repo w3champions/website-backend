@@ -1,6 +1,7 @@
 using System.Linq;
 using System.Threading.Tasks;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using W3C.Domain.MatchmakingService;
 using W3ChampionsStatisticService.W3ChampionsStats;
 using W3ChampionsStatisticService.W3ChampionsStats.HeroWinrate;
@@ -23,13 +24,13 @@ public class HeroWinratesOverallStatsTests : IntegrationTestBase
         var amStats = await w3StatsRepo.LoadHeroWinrate("archmage");
         var dkStats = await w3StatsRepo.LoadHeroWinrate("deathknight_lich");
 
-        Assert.AreEqual(1, amStats.WinRates[0].WinLoss.Losses);
-        Assert.AreEqual(0, amStats.WinRates[0].WinLoss.Wins);
-        Assert.AreEqual("deathknight_lich", amStats.WinRates[0].HeroCombo);
+        ClassicAssert.AreEqual(1, amStats.WinRates[0].WinLoss.Losses);
+        ClassicAssert.AreEqual(0, amStats.WinRates[0].WinLoss.Wins);
+        ClassicAssert.AreEqual("deathknight_lich", amStats.WinRates[0].HeroCombo);
 
-        Assert.AreEqual(0, dkStats.WinRates[0].WinLoss.Losses);
-        Assert.AreEqual(1, dkStats.WinRates[0].WinLoss.Wins);
-        Assert.AreEqual("archmage", dkStats.WinRates[0].HeroCombo);
+        ClassicAssert.AreEqual(0, dkStats.WinRates[0].WinLoss.Losses);
+        ClassicAssert.AreEqual(1, dkStats.WinRates[0].WinLoss.Wins);
+        ClassicAssert.AreEqual("archmage", dkStats.WinRates[0].HeroCombo);
     }
 
     [Test]
@@ -51,17 +52,17 @@ public class HeroWinratesOverallStatsTests : IntegrationTestBase
         var dkStats = await w3StatsRepo.LoadHeroWinrate("deathknight_lich");
         var lichStats = await w3StatsRepo.LoadHeroWinrate("lich");
 
-        Assert.AreEqual(0, dkStats.WinRates[0].WinLoss.Losses);
-        Assert.AreEqual(1, dkStats.WinRates[0].WinLoss.Wins);
-        Assert.AreEqual("archmage", dkStats.WinRates[0].HeroCombo);
+        ClassicAssert.AreEqual(0, dkStats.WinRates[0].WinLoss.Losses);
+        ClassicAssert.AreEqual(1, dkStats.WinRates[0].WinLoss.Wins);
+        ClassicAssert.AreEqual("archmage", dkStats.WinRates[0].HeroCombo);
 
-        Assert.AreEqual(1, dkStats.WinRates[1].WinLoss.Losses);
-        Assert.AreEqual(1, dkStats.WinRates[1].WinLoss.Wins);
-        Assert.AreEqual("moutainking", dkStats.WinRates[1].HeroCombo);
+        ClassicAssert.AreEqual(1, dkStats.WinRates[1].WinLoss.Losses);
+        ClassicAssert.AreEqual(1, dkStats.WinRates[1].WinLoss.Wins);
+        ClassicAssert.AreEqual("moutainking", dkStats.WinRates[1].HeroCombo);
 
-        Assert.AreEqual(0, lichStats.WinRates[0].WinLoss.Losses);
-        Assert.AreEqual(1, lichStats.WinRates[0].WinLoss.Wins);
-        Assert.AreEqual("archmage", lichStats.WinRates[0].HeroCombo);
+        ClassicAssert.AreEqual(0, lichStats.WinRates[0].WinLoss.Losses);
+        ClassicAssert.AreEqual(1, lichStats.WinRates[0].WinLoss.Wins);
+        ClassicAssert.AreEqual("archmage", lichStats.WinRates[0].HeroCombo);
     }
 
     [Test]
@@ -85,8 +86,8 @@ public class HeroWinratesOverallStatsTests : IntegrationTestBase
         var heroStatsQueryHandler = new HeroStatsQueryHandler(new W3StatsRepo(MongoClient));
         var heroWinrateDto = await heroStatsQueryHandler.GetStats("deathknight", "lich", "all", "archmage", "all", "all");
 
-        Assert.AreEqual(2, heroWinrateDto.Wins);
-        Assert.AreEqual(1, heroWinrateDto.Losses);
+        ClassicAssert.AreEqual(2, heroWinrateDto.Wins);
+        ClassicAssert.AreEqual(1, heroWinrateDto.Losses);
     }
 
     [Test]
@@ -110,8 +111,8 @@ public class HeroWinratesOverallStatsTests : IntegrationTestBase
         var heroStatsQueryHandler = new HeroStatsQueryHandler(new W3StatsRepo(MongoClient));
         var heroWinrateDto = await heroStatsQueryHandler.GetStats("deathknight", "all", "all", "archmage", "all", "all");
 
-        Assert.AreEqual(2, heroWinrateDto.Wins);
-        Assert.AreEqual(1, heroWinrateDto.Losses);
+        ClassicAssert.AreEqual(2, heroWinrateDto.Wins);
+        ClassicAssert.AreEqual(1, heroWinrateDto.Losses);
     }
 
     [Test]
@@ -129,8 +130,8 @@ public class HeroWinratesOverallStatsTests : IntegrationTestBase
         var heroStatsQueryHandler = new HeroStatsQueryHandler(new W3StatsRepo(MongoClient));
         var heroWinrateDto = await heroStatsQueryHandler.GetStats("archmage", "all", "all", "archmage", "all", "all");
 
-        Assert.AreEqual(5, heroWinrateDto.Losses);
-        Assert.AreEqual(5, heroWinrateDto.Wins);
+        ClassicAssert.AreEqual(5, heroWinrateDto.Losses);
+        ClassicAssert.AreEqual(5, heroWinrateDto.Wins);
     }
 
     private static MatchFinishedEvent CreatFakeEvent(string[] winnerHeroes, string[] looserHeroes)

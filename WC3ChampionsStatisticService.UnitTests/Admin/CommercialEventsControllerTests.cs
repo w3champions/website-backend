@@ -265,11 +265,11 @@ public class CommercialEventsControllerTests
     }
 
     [Test]
-    public void MatchmakingErrorsReachTheWebsiteVerbatim()
+    public async Task MatchmakingErrorsReachTheWebsiteVerbatim()
     {
         var controller = CreateController(new StubMatchmakingHandler(HttpStatusCode.Conflict, CommercialEventsTestJson.AllocationInUseError));
 
-        var ex = Assert.ThrowsAsync<MatchmakingPassthroughException>(async () => await controller.DeleteAllocation("alloc-1", "Admin#1"));
+        var ex = await Assert.ThrowsAsync<MatchmakingPassthroughException>(async () => await controller.DeleteAllocation("alloc-1", "Admin#1"));
 
         var actionContext = new ActionContext(new DefaultHttpContext(), new RouteData(), new ActionDescriptor());
         var context = new ExceptionContext(actionContext, new List<IFilterMetadata>()) { Exception = ex! };

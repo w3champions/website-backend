@@ -287,12 +287,12 @@ public class MapMetadataRecomputeServiceTests
     }
 
     [Test]
-    public void AFailedUpdateServiceChunk_AbortsBeforeAnyMatchmakingPatch()
+    public async Task AFailedUpdateServiceChunk_AbortsBeforeAnyMatchmakingPatch()
     {
         var (handler, _) = ManyMaps(120, (call, _) =>
             call == 2 ? RoutingHandler.Json(HttpStatusCode.InternalServerError, "{\"message\":\"boom\"}") : null);
 
-        var ex = Assert.ThrowsAsync<MapMetadataRecomputeUpstreamException>(() => CreateService(handler).Recompute(dryRun: false));
+        var ex = await Assert.ThrowsAsync<MapMetadataRecomputeUpstreamException>(() => CreateService(handler).Recompute(dryRun: false));
 
         Assert.That(handler.RequestsFor(HttpMethod.Post, RoutingHandler.UpdateRecomputePath), Has.Count.EqualTo(2), "later chunks are not sent");
         Assert.That(handler.RequestsFor(HttpMethod.Post, RoutingHandler.MmGameMapMetadataPath), Is.Empty);
@@ -446,11 +446,11 @@ public class MapMetadataRecomputeServiceTests
 
     [TestCase("{\"total\":0,\"items\":[]}")]
     [TestCase("{\"total\":2,\"items\":[{\"id\":1,\"name\":\"a\"}]}")]
-    public void AnEmptyOrIncompleteMatchmakingMapList_FailsBeforeCallingUpdateService(string mapsJson)
+    public async Task AnEmptyOrIncompleteMatchmakingMapList_FailsBeforeCallingUpdateService(string mapsJson)
     {
         var handler = NomadChanged(dryRun: false).On(HttpMethod.Get, RoutingHandler.MmMapsPath, HttpStatusCode.OK, mapsJson);
 
-        var ex = Assert.ThrowsAsync<MapMetadataRecomputeUpstreamException>(() => CreateService(handler).Recompute(dryRun: false));
+        var ex = await Assert.ThrowsAsync<MapMetadataRecomputeUpstreamException>(() => CreateService(handler).Recompute(dryRun: false));
 
         Assert.That(ex!.Service, Is.EqualTo(MapMetadataRecomputeUpstreamException.Matchmaking));
         Assert.That(handler.RequestsFor(HttpMethod.Post, RoutingHandler.UpdateRecomputePath), Is.Empty);
@@ -551,12 +551,12 @@ public class MapMetadataRecomputeServiceTests
     }
 
     [Test]
-    public void UpdateServiceOmittingDryRun_AbortsBeforeAnyMatchmakingPatch()
+    public async Task UpdateServiceOmittingDryRun_AbortsBeforeAnyMatchmakingPatch()
     {
         var handler = NomadChanged(dryRun: false).On(HttpMethod.Post, RoutingHandler.UpdateRecomputePath, HttpStatusCode.OK,
             JsonConvert.SerializeObject(new { results = new[] { Result(NomadFilePath, Sha1A, "changed", 111, 333, 222, 444) } }));
 
-        var ex = Assert.ThrowsAsync<MapMetadataRecomputeUpstreamException>(() => CreateService(handler).Recompute(dryRun: false));
+        var ex = await Assert.ThrowsAsync<MapMetadataRecomputeUpstreamException>(() => CreateService(handler).Recompute(dryRun: false));
 
         Assert.That(ex!.Reason, Is.EqualTo(MapMetadataRecomputeUpstreamException.DryRunMismatch));
         Assert.That(handler.RequestsFor(HttpMethod.Post, RoutingHandler.MmGameMapMetadataPath), Is.Empty);
@@ -564,11 +564,11 @@ public class MapMetadataRecomputeServiceTests
 
     [TestCase(false, true)]
     [TestCase(true, false)]
-    public void UpdateServiceAnsweringInTheOtherMode_AbortsBeforeAnyMatchmakingPatch(bool requested, bool answered)
+    public async Task UpdateServiceAnsweringInTheOtherMode_AbortsBeforeAnyMatchmakingPatch(bool requested, bool answered)
     {
         var handler = NomadChanged(dryRun: answered);
 
-        var ex = Assert.ThrowsAsync<MapMetadataRecomputeUpstreamException>(() => CreateService(handler).Recompute(dryRun: requested));
+        var ex = await Assert.ThrowsAsync<MapMetadataRecomputeUpstreamException>(() => CreateService(handler).Recompute(dryRun: requested));
 
         Assert.That(ex!.Reason, Is.EqualTo(MapMetadataRecomputeUpstreamException.DryRunMismatch));
         Assert.That(ex.Service, Is.EqualTo(MapMetadataRecomputeUpstreamException.UpdateService));
@@ -576,13 +576,13 @@ public class MapMetadataRecomputeServiceTests
     }
 
     [Test]
-    public void ADryRunMismatchInALaterChunk_AlsoAborts()
+    public async Task ADryRunMismatchInALaterChunk_AlsoAborts()
     {
         var (handler, _) = ManyMaps(60, (call, body) => call == 2
             ? RoutingHandler.Json(HttpStatusCode.OK, Recompute(true, Result("W3Champions/m51.w3x", Sha1Of(51), "changed", 1, 3, 2, 4)))
             : null);
 
-        var ex = Assert.ThrowsAsync<MapMetadataRecomputeUpstreamException>(() => CreateService(handler).Recompute(dryRun: false));
+        var ex = await Assert.ThrowsAsync<MapMetadataRecomputeUpstreamException>(() => CreateService(handler).Recompute(dryRun: false));
 
         Assert.That(ex!.Reason, Is.EqualTo(MapMetadataRecomputeUpstreamException.DryRunMismatch));
         Assert.That(ex.PathsCompleted, Is.EqualTo(50));
@@ -621,12 +621,12 @@ public class MapMetadataRecomputeServiceTests
     }
 
     [Test]
-    public void UpdateServiceErrorStatus_FailsWithoutPatchingMatchmaking()
+    public async Task UpdateServiceErrorStatus_FailsWithoutPatchingMatchmaking()
     {
         var handler = NomadChanged(dryRun: false)
             .On(HttpMethod.Post, RoutingHandler.UpdateRecomputePath, HttpStatusCode.InternalServerError, "{\"message\":\"boom\"}");
 
-        var ex = Assert.ThrowsAsync<MapMetadataRecomputeUpstreamException>(() => CreateService(handler).Recompute(dryRun: false));
+        var ex = await Assert.ThrowsAsync<MapMetadataRecomputeUpstreamException>(() => CreateService(handler).Recompute(dryRun: false));
 
         Assert.That(ex!.Service, Is.EqualTo(MapMetadataRecomputeUpstreamException.UpdateService));
         Assert.That(ex.UpstreamStatus, Is.EqualTo(500));
@@ -636,25 +636,25 @@ public class MapMetadataRecomputeServiceTests
     [TestCase("{\"message\":\"Unauthorized\"}")]
     [TestCase("<html>bad gateway</html>")]
     [TestCase("")]
-    public void UpdateServiceErrorBodiesOfAnyShape_FailTheRequest(string body)
+    public async Task UpdateServiceErrorBodiesOfAnyShape_FailTheRequest(string body)
     {
         var handler = NomadChanged(dryRun: false)
             .On(HttpMethod.Post, RoutingHandler.UpdateRecomputePath, HttpStatusCode.Unauthorized, body);
 
-        var ex = Assert.ThrowsAsync<MapMetadataRecomputeUpstreamException>(() => CreateService(handler).Recompute(dryRun: false));
+        var ex = await Assert.ThrowsAsync<MapMetadataRecomputeUpstreamException>(() => CreateService(handler).Recompute(dryRun: false));
 
         Assert.That(ex!.UpstreamStatus, Is.EqualTo(401));
         Assert.That(handler.RequestsFor(HttpMethod.Post, RoutingHandler.MmGameMapMetadataPath), Is.Empty);
     }
 
     [Test]
-    public void UpdateServiceUnreachableOrTimingOut_FailsWithoutPatchingMatchmaking()
+    public async Task UpdateServiceUnreachableOrTimingOut_FailsWithoutPatchingMatchmaking()
     {
         foreach (var exception in new Exception[] { new HttpRequestException("connection refused"), new TaskCanceledException("timeout") })
         {
             var handler = NomadChanged(dryRun: false).OnThrow(HttpMethod.Post, RoutingHandler.UpdateRecomputePath, exception);
 
-            var ex = Assert.ThrowsAsync<MapMetadataRecomputeUpstreamException>(() => CreateService(handler).Recompute(dryRun: false));
+            var ex = await Assert.ThrowsAsync<MapMetadataRecomputeUpstreamException>(() => CreateService(handler).Recompute(dryRun: false));
 
             Assert.That(ex!.UpstreamStatus, Is.Null);
             Assert.That(handler.RequestsFor(HttpMethod.Post, RoutingHandler.MmGameMapMetadataPath), Is.Empty);
@@ -662,22 +662,22 @@ public class MapMetadataRecomputeServiceTests
     }
 
     [Test]
-    public void UpdateServiceAnsweringWithoutResults_FailsTheRequest()
+    public async Task UpdateServiceAnsweringWithoutResults_FailsTheRequest()
     {
         var handler = NomadChanged(dryRun: false)
             .On(HttpMethod.Post, RoutingHandler.UpdateRecomputePath, HttpStatusCode.OK, "{\"dryRun\":false}");
 
-        Assert.ThrowsAsync<MapMetadataRecomputeUpstreamException>(() => CreateService(handler).Recompute(dryRun: false));
+        await Assert.ThrowsAsync<MapMetadataRecomputeUpstreamException>(() => CreateService(handler).Recompute(dryRun: false));
         Assert.That(handler.RequestsFor(HttpMethod.Post, RoutingHandler.MmGameMapMetadataPath), Is.Empty);
     }
 
     [Test]
-    public void MatchmakingMapListFailure_FailsBeforeCallingUpdateService()
+    public async Task MatchmakingMapListFailure_FailsBeforeCallingUpdateService()
     {
         var handler = NomadChanged(dryRun: false)
             .On(HttpMethod.Get, RoutingHandler.MmMapsPath, HttpStatusCode.InternalServerError, "{\"error\":\"down\"}");
 
-        var ex = Assert.ThrowsAsync<MapMetadataRecomputeUpstreamException>(() => CreateService(handler).Recompute(dryRun: false));
+        var ex = await Assert.ThrowsAsync<MapMetadataRecomputeUpstreamException>(() => CreateService(handler).Recompute(dryRun: false));
 
         Assert.That(ex!.Service, Is.EqualTo(MapMetadataRecomputeUpstreamException.Matchmaking));
         Assert.That(handler.RequestsFor(HttpMethod.Post, RoutingHandler.UpdateRecomputePath), Is.Empty);

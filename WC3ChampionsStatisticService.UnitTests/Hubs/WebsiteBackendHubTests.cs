@@ -19,6 +19,7 @@ using System.Linq;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Http.Features;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using W3C.Domain.ChatService;
 
 // Minimal in-memory implementations for testing (no inheritance)
@@ -538,8 +539,8 @@ public class WebsiteBackendHubTests
         await hub.MakeFriendRequest(req);
 
         // Assert: Sender must be overwritten with JWT BattleTag
-        Assert.IsNotNull(capturedReq, "CreateFriendRequest should have been called.");
-        Assert.AreEqual("JwtUser#1234", capturedReq.Sender, "Sender must be overwritten with JWT BattleTag.");
+        ClassicAssert.IsNotNull(capturedReq, "CreateFriendRequest should have been called.");
+        ClassicAssert.AreEqual("JwtUser#1234", capturedReq.Sender, "Sender must be overwritten with JWT BattleTag.");
     }
 
     [Test]
@@ -948,7 +949,7 @@ public class WebsiteBackendHubTests
     }
 
     [Test]
-    public void OnDisconnectedAsync_UnknownConnection_DoesNotThrow()
+    public async Task OnDisconnectedAsync_UnknownConnection_DoesNotThrow()
     {
         // Arrange: connection never completed authentication, so `connections.GetUser(...)` is null.
         // Pins the boyscout NRE fix: `user.BattleTag` used to be dereferenced outside the `user != null`
@@ -959,7 +960,7 @@ public class WebsiteBackendHubTests
         SetHubContext(hub, "never-authenticated-conn");
 
         // Act + Assert
-        Assert.DoesNotThrowAsync(async () => await hub.OnDisconnectedAsync(null));
+        await Assert.DoesNotThrowAsync(async () => await hub.OnDisconnectedAsync(null));
     }
 
     // --- Relationship change-ping wiring (Task 3) ---------------------------------------------
@@ -1229,7 +1230,7 @@ public class WebsiteBackendHubTests
     }
 
     [Test]
-    public void BlockPlayer_ThrowingNotifier_UserVisibleBehaviorUnchanged()
+    public async Task BlockPlayer_ThrowingNotifier_UserVisibleBehaviorUnchanged()
     {
         var friendList = new Friendlist("User#1234");
         friendListCache.Upsert(friendList);
@@ -1243,7 +1244,7 @@ public class WebsiteBackendHubTests
         connections.Add("conn1", new WebSocketUser { BattleTag = "User#1234", ConnectionId = "conn1" });
         SetHubContext(hub, "conn1");
 
-        Assert.DoesNotThrowAsync(async () => await hub.BlockPlayer("Blocked#5678"));
+        await Assert.DoesNotThrowAsync(async () => await hub.BlockPlayer("Blocked#5678"));
 
         Assert.That(friendList.BlockedBattleTags, Does.Contain("Blocked#5678"));
         mockCaller.Verify(
@@ -1351,7 +1352,7 @@ public class WebsiteBackendHubTests
 
         var result = await hub.BlockPlayer(AdminTag);
 
-        Assert.IsFalse(result);
+        ClassicAssert.IsFalse(result);
         Assert.That(friendList.BlockedBattleTags, Does.Not.Contain(AdminTag));
         mockCaller.Verify(c => c.SendCoreAsync("FriendResponseMessage",
             It.Is<object[]>(a => a.Length == 1 && (string)a[0] == "Admins can't be blocked."), It.IsAny<CancellationToken>()), Times.Once);
@@ -1371,7 +1372,7 @@ public class WebsiteBackendHubTests
 
         var result = await hub.BlockPlayer(AdminTag);
 
-        Assert.IsFalse(result);
+        ClassicAssert.IsFalse(result);
         mockCaller.Verify(c => c.SendCoreAsync("FriendResponseMessage",
             It.Is<object[]>(a => a.Length == 1 && (string)a[0] == "Admins can't be blocked."), It.IsAny<CancellationToken>()), Times.Once);
         mockCaller.Verify(c => c.SendCoreAsync("FriendResponseMessage", It.IsAny<object[]>(), It.IsAny<CancellationToken>()), Times.Once);
@@ -1397,7 +1398,7 @@ public class WebsiteBackendHubTests
             It.Is<object[]>(a => (string)a[0] == "Admins can't be blocked."), It.IsAny<CancellationToken>()), Times.Once);
         Assert.That(pending.IsCompleted, Is.False);
         sendGate.SetResult();
-        Assert.IsFalse(await pending);
+        ClassicAssert.IsFalse(await pending);
     }
 
     [Test]
@@ -1415,7 +1416,7 @@ public class WebsiteBackendHubTests
         mockCaller.Verify(c => c.SendCoreAsync("BattleTagResolutionError", It.IsAny<object[]>(), It.IsAny<CancellationToken>()), Times.Once);
         Assert.That(pending.IsCompleted, Is.False);
         sendGate.SetResult();
-        Assert.IsFalse(await pending);
+        ClassicAssert.IsFalse(await pending);
     }
 
     [Test]
@@ -1429,7 +1430,7 @@ public class WebsiteBackendHubTests
 
         var result = await hub.BlockPlayer("admin#1");
 
-        Assert.IsFalse(result);
+        ClassicAssert.IsFalse(result);
         mockCaller.Verify(c => c.SendCoreAsync("BattleTagResolutionError",
             It.Is<object[]>(a => (string)ReadAnonymousProperty(a[0], "reason") == "non_canonical_battletag"), It.IsAny<CancellationToken>()), Times.Once);
         mockCaller.Verify(c => c.SendCoreAsync("FriendResponseMessage", It.IsAny<object[]>(), It.IsAny<CancellationToken>()), Times.Never);
@@ -1447,7 +1448,7 @@ public class WebsiteBackendHubTests
 
         var result = await hub.BlockPlayer("Ghost#1");
 
-        Assert.IsFalse(result);
+        ClassicAssert.IsFalse(result);
         Assert.That(friendList.BlockedBattleTags, Is.Empty);
         adminRoster.Verify(r => r.GetSnapshotAsync(), Times.Never);
         mockCaller.Verify(c => c.SendCoreAsync("FriendResponseMessage", It.IsAny<object[]>(), It.IsAny<CancellationToken>()), Times.Never);
@@ -1463,7 +1464,7 @@ public class WebsiteBackendHubTests
         var hub = CreateHub(new TestFriendCommandHandler(friendRepository, friendListCache, friendRequestCache));
         SetHubContext(hub, "unknown-conn");
 
-        Assert.IsFalse(await hub.BlockPlayer("Blocked#5678"));
+        ClassicAssert.IsFalse(await hub.BlockPlayer("Blocked#5678"));
         adminRoster.Verify(r => r.GetSnapshotAsync(), Times.Never);
     }
 
@@ -1474,7 +1475,7 @@ public class WebsiteBackendHubTests
         friendListCache.Upsert(friendList);
         var hub = CreateConnectedHub("User#1234");
 
-        Assert.IsTrue(await hub.BlockPlayer("Blocked#5678"));
+        ClassicAssert.IsTrue(await hub.BlockPlayer("Blocked#5678"));
         Assert.That(friendList.BlockedBattleTags, Does.Contain("Blocked#5678"));
         mockCaller.Verify(c => c.SendCoreAsync("FriendResponseData",
             It.Is<object[]>(a => (string)a[3] == "Player Blocked#5678 blocked!"), It.IsAny<CancellationToken>()), Times.Once);
@@ -1488,7 +1489,7 @@ public class WebsiteBackendHubTests
         friendListCache.Upsert(friendList);
         var hub = CreateConnectedHub("User#1234");
 
-        Assert.IsFalse(await hub.BlockPlayer("Blocked#5678"));
+        ClassicAssert.IsFalse(await hub.BlockPlayer("Blocked#5678"));
         mockCaller.Verify(c => c.SendCoreAsync("FriendResponseMessage",
             It.Is<object[]>(a => (string)a[0] == "You have already blocked this player."), It.IsAny<CancellationToken>()), Times.Once);
     }
@@ -1507,7 +1508,7 @@ public class WebsiteBackendHubTests
         connections.Add("conn1", new WebSocketUser { BattleTag = "User#1234", ConnectionId = "conn1" });
         SetHubContext(hub, "conn1");
 
-        Assert.IsFalse(await hub.BlockPlayer("Blocked#5678"));
+        ClassicAssert.IsFalse(await hub.BlockPlayer("Blocked#5678"));
         mockCaller.Verify(c => c.SendCoreAsync("FriendResponseMessage",
             It.Is<object[]>(a => (string)a[0] == "db down"), It.IsAny<CancellationToken>()), Times.Once);
         relationshipNotifier.Verify(n => n.NotifyChange(It.IsAny<RelationshipChangeType>(), It.IsAny<string>(), It.IsAny<string>()), Times.Never);
@@ -1523,7 +1524,7 @@ public class WebsiteBackendHubTests
             .ThrowsAsync(new Exception("connection gone"));
         var hub = CreateConnectedHub("User#1234");
 
-        Assert.IsTrue(await hub.BlockPlayer("Blocked#5678"));
+        ClassicAssert.IsTrue(await hub.BlockPlayer("Blocked#5678"));
         Assert.That(friendList.BlockedBattleTags, Does.Contain("Blocked#5678"));
     }
 
@@ -1545,7 +1546,7 @@ public class WebsiteBackendHubTests
         var result = await hub.BlockPlayer(AdminTag);
 
         // Consistent with the single (stale) view: blocked, and the response shows the block it reports.
-        Assert.IsTrue(result);
+        ClassicAssert.IsTrue(result);
         Assert.That(friendList.BlockedBattleTags, Is.EqualTo(new List<string> { AdminTag }));
         Assert.That(sent, Has.Count.EqualTo(1));
         Assert.That(sent[0].BlockedBattleTags, Is.EqualTo(new List<string> { AdminTag }));
@@ -1562,7 +1563,7 @@ public class WebsiteBackendHubTests
 
         var result = await hub.BlockPlayer(AdminTag);
 
-        Assert.IsFalse(result);
+        ClassicAssert.IsFalse(result);
         Assert.That(friendList.BlockedBattleTags, Is.Empty);
         mockCaller.Verify(c => c.SendCoreAsync("FriendResponseMessage",
             It.Is<object[]>(a => (string)a[0] == WebsiteBackendHub.AdminsCantBeBlockedMessage), It.IsAny<CancellationToken>()), Times.Once);
@@ -1674,7 +1675,7 @@ public class WebsiteBackendHubTests
 
         await hub.BlockIncomingFriendRequest(new FriendRequest(AdminTag, "User#1234"));
 
-        Assert.IsFalse(await friendRequestCache.FriendRequestExists(new FriendRequest(AdminTag, "User#1234")));
+        ClassicAssert.IsFalse(await friendRequestCache.FriendRequestExists(new FriendRequest(AdminTag, "User#1234")));
         Assert.That(friendList.BlockedBattleTags, Does.Not.Contain(AdminTag));
         mockCaller.Verify(c => c.SendCoreAsync("FriendResponseData",
             It.Is<object[]>(a => (string)a[3] == "Admins can't be blocked."), It.IsAny<CancellationToken>()), Times.Once);
@@ -1767,7 +1768,7 @@ public class WebsiteBackendHubTests
         friendListCache.Upsert(friendList);
         var hub = CreateConnectedHub("User#1234");
 
-        Assert.IsFalse(await hub.BlockPlayer("Blocked#5678"));
+        ClassicAssert.IsFalse(await hub.BlockPlayer("Blocked#5678"));
         Assert.That(friendList.BlockedBattleTags, Is.EqualTo(new List<string> { "blocked#5678" }));
         mockCaller.Verify(c => c.SendCoreAsync("FriendResponseMessage",
             It.Is<object[]>(a => (string)a[0] == "You have already blocked this player."), It.IsAny<CancellationToken>()), Times.Once);
@@ -1781,7 +1782,7 @@ public class WebsiteBackendHubTests
         friendListCache.Upsert(friendList);
         var hub = CreateConnectedHub("User#1234");
 
-        Assert.IsFalse(await hub.BlockPlayer("Pal#4"));
+        ClassicAssert.IsFalse(await hub.BlockPlayer("Pal#4"));
         Assert.That(friendList.BlockedBattleTags, Is.Empty);
         mockCaller.Verify(c => c.SendCoreAsync("FriendResponseMessage",
             It.Is<object[]>(a => (string)a[0] == "You cannot block a player you are friends with."), It.IsAny<CancellationToken>()), Times.Once);
@@ -1946,7 +1947,7 @@ public class WebsiteBackendHubTests
         friendListCache.Upsert(friendList);
         var hub = CreateConnectedHub("User#1234");
 
-        Assert.IsTrue(await hub.BlockPlayer("Foe#3"));
+        ClassicAssert.IsTrue(await hub.BlockPlayer("Foe#3"));
         Assert.That(friendList.BlockedBattleTags, Is.EqualTo(new List<string> { AdminTag, "Foe#3" }));
     }
 
@@ -1977,7 +1978,7 @@ public class WebsiteBackendHubTests
         mockCaller.Verify(c => c.SendCoreAsync("Connected", It.IsAny<object[]>(), default), Times.Once);
         Assert.That(connections.GetUser("conn1")?.BattleTag, Is.EqualTo("Ticket#1"));
         // conn1 now holds the ticket, so no other connection can redeem it.
-        Assert.IsFalse(ticketStore.TryRedeem(ticket, "conn-other", time.GetUtcNow().UtcDateTime, out _));
+        ClassicAssert.IsFalse(ticketStore.TryRedeem(ticket, "conn-other", time.GetUtcNow().UtcDateTime, out _));
     }
 
     private async Task<WebsiteBackendHub> ConnectWithTicketMintedAgo(TimeSpan age, string connectionId)
@@ -2029,7 +2030,7 @@ public class WebsiteBackendHubTests
     }
 
     [Test]
-    public void OnConnectedAsync_NetDiagDeliveryThrows_StillConnects()
+    public async Task OnConnectedAsync_NetDiagDeliveryThrows_StillConnects()
     {
         // Mongo down during the diagnostics on-connect path must not cost the user the hub connection.
         IFriendCommandHandler friendCommandHandler = new TestFriendCommandHandler(friendRepository, friendListCache, friendRequestCache);
@@ -2041,14 +2042,14 @@ public class WebsiteBackendHubTests
         contextAccessor.Setup(a => a.HttpContext).Returns(httpContext);
         SetHubContext(hub, "conn1");
 
-        Assert.DoesNotThrowAsync(() => hub.OnConnectedAsync());
+        await Assert.DoesNotThrowAsync(() => hub.OnConnectedAsync());
 
         mockCaller.Verify(c => c.SendCoreAsync("Connected", It.IsAny<object[]>(), default), Times.Once);
         Assert.That(connections.GetUser("conn1")?.BattleTag, Is.EqualTo("Ticket#1"));
     }
 
     [Test]
-    public void OnConnectedAsync_NetDiagDeliveryThrowsSynchronously_StillConnects()
+    public async Task OnConnectedAsync_NetDiagDeliveryThrowsSynchronously_StillConnects()
     {
         // A delivery that throws before returning a task is contained the same way.
         IFriendCommandHandler friendCommandHandler = new TestFriendCommandHandler(friendRepository, friendListCache, friendRequestCache);
@@ -2060,7 +2061,7 @@ public class WebsiteBackendHubTests
         contextAccessor.Setup(a => a.HttpContext).Returns(httpContext);
         SetHubContext(hub, "conn1");
 
-        Assert.DoesNotThrowAsync(() => hub.OnConnectedAsync());
+        await Assert.DoesNotThrowAsync(() => hub.OnConnectedAsync());
 
         mockCaller.Verify(c => c.SendCoreAsync("Connected", It.IsAny<object[]>(), default), Times.Once);
     }
@@ -2087,23 +2088,23 @@ public class WebsiteBackendHubTests
             // Time only moves via the FakeTimeProvider: the connect is pending until exactly the bound.
             var pending = hub.OnConnectedAsync();
             netDiagDelivery.Verify(d => d.OnUserConnectedAsync("Ticket#1"), Times.Once);
-            Assert.IsFalse(pending.IsCompleted, "waits for the delivery");
+            ClassicAssert.IsFalse(pending.IsCompleted, "waits for the delivery");
             time.Advance(WebsiteBackendHub.NetDiagOnConnectBound - TimeSpan.FromTicks(1));
-            Assert.IsFalse(pending.IsCompleted, "still waiting just before the bound");
+            ClassicAssert.IsFalse(pending.IsCompleted, "still waiting just before the bound");
             time.Advance(TimeSpan.FromTicks(1));
-            Assert.IsTrue(pending.IsCompleted, "returns at the bound although the delivery never completes");
+            ClassicAssert.IsTrue(pending.IsCompleted, "returns at the bound although the delivery never completes");
             await pending;
 
             mockCaller.Verify(c => c.SendCoreAsync("Connected", It.IsAny<object[]>(), default), Times.Once);
             Assert.That(connections.GetUser("conn1")?.BattleTag, Is.EqualTo("Ticket#1"));
-            Assert.AreEqual(1, sink.Events.Count, "one line for the timeout");
+            ClassicAssert.AreEqual(1, sink.Events.Count, "one line for the timeout");
             Assert.That(sink.Events[0].Properties.Keys, Is.EquivalentTo(new[] { "BattleTag" }), "the timeout line names only the BattleTag");
 
             // The abandoned work fails later: that failure is observed and logged, not left as an unobserved task exception.
             neverCompletes.SetException(new InvalidOperationException("late failure"));
 
-            Assert.AreEqual(2, sink.Events.Count);
-            Assert.IsInstanceOf<InvalidOperationException>(sink.Events[1].Exception);
+            ClassicAssert.AreEqual(2, sink.Events.Count);
+            ClassicAssert.IsInstanceOf<InvalidOperationException>(sink.Events[1].Exception);
             Assert.That(sink.Events[1].Properties.Keys, Is.EquivalentTo(new[] { "BattleTag" }));
         }
         finally
@@ -2115,7 +2116,7 @@ public class WebsiteBackendHubTests
     [Test]
     public void NetDiagOnConnectBound_IsFiveSeconds()
     {
-        Assert.AreEqual(TimeSpan.FromSeconds(5), WebsiteBackendHub.NetDiagOnConnectBound);
+        ClassicAssert.AreEqual(TimeSpan.FromSeconds(5), WebsiteBackendHub.NetDiagOnConnectBound);
     }
 
     private sealed class CollectingSink : Serilog.Core.ILogEventSink

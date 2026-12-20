@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.Time.Testing;
 using Moq;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using Serilog.Events;
 using W3ChampionsStatisticService.Services;
 
@@ -73,8 +74,8 @@ public class AdminRosterTests
     {
         SetupTags("Admin#1");
 
-        Assert.IsTrue(await IsAdmin("Admin#1"));
-        Assert.IsFalse(await IsAdmin("Other#2"));
+        ClassicAssert.IsTrue(await IsAdmin("Admin#1"));
+        ClassicAssert.IsFalse(await IsAdmin("Other#2"));
     }
 
     [Test]
@@ -82,9 +83,9 @@ public class AdminRosterTests
     {
         SetupTags("Admin#1");
 
-        Assert.IsTrue(await IsAdmin("ADMIN#1"));
+        ClassicAssert.IsTrue(await IsAdmin("ADMIN#1"));
         var snapshot = await _roster.GetSnapshotAsync();
-        Assert.IsTrue(snapshot.Tags.Contains("admin#1"));
+        ClassicAssert.IsTrue(snapshot.Tags.Contains("admin#1"));
     }
 
     [Test]
@@ -111,13 +112,13 @@ public class AdminRosterTests
         // Stale-while-revalidate: the expired set is served while the refresh runs.
         var gate = SetupGate();
         var stale = IsAdmin("Admin#1");
-        Assert.IsTrue(stale.IsCompleted, "served without waiting for the refresh");
-        Assert.IsTrue(await stale);
+        ClassicAssert.IsTrue(stale.IsCompleted, "served without waiting for the refresh");
+        ClassicAssert.IsTrue(await stale);
         gate.SetResult(new List<string> { "New#2" });
         await Settle();
 
-        Assert.IsFalse(await IsAdmin("Admin#1"));
-        Assert.IsTrue(await IsAdmin("New#2"));
+        ClassicAssert.IsFalse(await IsAdmin("Admin#1"));
+        ClassicAssert.IsTrue(await IsAdmin("New#2"));
     }
 
     [Test]
@@ -130,11 +131,11 @@ public class AdminRosterTests
         // The refresh never completes; callers must not wait for it.
         var isAdmin = IsAdmin("Admin#1");
         var tags = _roster.GetSnapshotAsync();
-        Assert.IsTrue(isAdmin.IsCompleted, "IsAdmin completed synchronously");
-        Assert.IsTrue(tags.IsCompleted, "GetSnapshotAsync completed synchronously");
-        Assert.IsTrue(await isAdmin);
-        Assert.IsTrue((await tags).Tags.Contains("Admin#1"));
-        Assert.IsFalse(_roster.PendingRefresh.IsCompleted, "refresh still in flight");
+        ClassicAssert.IsTrue(isAdmin.IsCompleted, "IsAdmin completed synchronously");
+        ClassicAssert.IsTrue(tags.IsCompleted, "GetSnapshotAsync completed synchronously");
+        ClassicAssert.IsTrue(await isAdmin);
+        ClassicAssert.IsTrue((await tags).Tags.Contains("Admin#1"));
+        ClassicAssert.IsFalse(_roster.PendingRefresh.IsCompleted, "refresh still in flight");
 
         gate.SetResult(new List<string> { "Admin#1" });
         await Settle();
@@ -173,7 +174,7 @@ public class AdminRosterTests
         await IsAdmin("Admin#1");
         await Settle();
 
-        Assert.IsTrue(await IsAdmin("Admin#1"));
+        ClassicAssert.IsTrue(await IsAdmin("Admin#1"));
     }
 
     [Test]
@@ -203,7 +204,7 @@ public class AdminRosterTests
     {
         _identityClientMock.Setup(c => c.GetAdminBattleTags()).ThrowsAsync(new TaskCanceledException());
 
-        Assert.IsFalse(await IsAdmin("Admin#1"));
+        ClassicAssert.IsFalse(await IsAdmin("Admin#1"));
         Assert.That(await _roster.GetSnapshotAsync(), Is.SameAs(AdminSnapshot.Empty));
     }
 
@@ -214,20 +215,20 @@ public class AdminRosterTests
 
         var pending = IsAdmin("Admin#1");
         await GateEntered();
-        Assert.IsFalse(pending.IsCompleted, "waits for the in-flight first load");
+        ClassicAssert.IsFalse(pending.IsCompleted, "waits for the in-flight first load");
 
         Advance(AdminRoster.FirstLoadWait - TimeSpan.FromTicks(1));
-        Assert.IsFalse(pending.IsCompleted, "still waiting just before FirstLoadWait");
+        ClassicAssert.IsFalse(pending.IsCompleted, "still waiting just before FirstLoadWait");
 
         Advance(TimeSpan.FromTicks(1));
-        Assert.IsTrue(pending.IsCompleted, "the wait is driven by the injected TimeProvider, not wall-clock time");
-        Assert.IsFalse(await pending, "fails open (no admins) once FirstLoadWait elapses");
-        Assert.IsFalse(_roster.PendingRefresh.IsCompleted, "the load keeps running");
+        ClassicAssert.IsTrue(pending.IsCompleted, "the wait is driven by the injected TimeProvider, not wall-clock time");
+        ClassicAssert.IsFalse(await pending, "fails open (no admins) once FirstLoadWait elapses");
+        ClassicAssert.IsFalse(_roster.PendingRefresh.IsCompleted, "the load keeps running");
 
         // The load keeps running in the background and is picked up once it lands.
         gate.SetResult(new List<string> { "Admin#1" });
         await Settle();
-        Assert.IsTrue(await IsAdmin("Admin#1"));
+        ClassicAssert.IsTrue(await IsAdmin("Admin#1"));
         _identityClientMock.Verify(c => c.GetAdminBattleTags(), Times.Once);
     }
 
@@ -242,7 +243,7 @@ public class AdminRosterTests
     [TestCase("  ")]
     public void Snapshot_BlankTag_IsNeverAdmin(string tag)
     {
-        Assert.IsFalse(new AdminSnapshot(["Admin#1", "", "  "]).IsAdmin(tag));
+        ClassicAssert.IsFalse(new AdminSnapshot(["Admin#1", "", "  "]).IsAdmin(tag));
     }
 
     [Test]
@@ -264,8 +265,8 @@ public class AdminRosterTests
         var after = await _roster.GetSnapshotAsync();
 
         Assert.That(before.Tags, Is.EquivalentTo(new[] { "Admin#1" }), "an operation's snapshot never changes under it");
-        Assert.IsTrue(before.IsAdmin("Admin#1"));
-        Assert.IsFalse(before.IsAdmin("New#2"));
+        ClassicAssert.IsTrue(before.IsAdmin("Admin#1"));
+        ClassicAssert.IsFalse(before.IsAdmin("New#2"));
         Assert.That(after.Tags, Is.EquivalentTo(new[] { "New#2" }));
     }
 
@@ -277,15 +278,15 @@ public class AdminRosterTests
         // Every caller is started while the single fetch is provably still blocked on the gate.
         var calls = Enumerable.Range(0, 5).Select(_ => IsAdmin("Admin#1")).ToList();
         await GateEntered();
-        Assert.IsFalse(_roster.PendingRefresh.IsCompleted);
+        ClassicAssert.IsFalse(_roster.PendingRefresh.IsCompleted);
         _identityClientMock.Verify(c => c.GetAdminBattleTags(), Times.Once);
 
         // No time passes, so FirstLoadWait can't expire: every caller gets the loaded set.
-        Assert.IsFalse(calls.Any(c => c.IsCompleted));
+        ClassicAssert.IsFalse(calls.Any(c => c.IsCompleted));
         gate.SetResult(new List<string> { "Admin#1" });
         var results = await Task.WhenAll(calls);
 
-        Assert.IsTrue(results.All(r => r));
+        ClassicAssert.IsTrue(results.All(r => r));
         _identityClientMock.Verify(c => c.GetAdminBattleTags(), Times.Once);
     }
 

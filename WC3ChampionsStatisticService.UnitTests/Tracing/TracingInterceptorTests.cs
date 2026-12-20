@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Threading.Tasks;
 using Castle.DynamicProxy;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using W3C.Domain.Tracing;
 using W3ChampionsStatisticService.Services.Interceptors;
 
@@ -48,8 +49,8 @@ public class TracingInterceptorTests
         var result = testClass.ParentMethodWithNoTrace();
 
         // Assert
-        Assert.AreEqual("child result", result);
-        Assert.AreEqual(0, _spanStartCalls.Count, "No spans should be created when parent has [NoTrace]");
+        ClassicAssert.AreEqual("child result", result);
+        ClassicAssert.AreEqual(0, _spanStartCalls.Count, "No spans should be created when parent has [NoTrace]");
     }
 
     [Test]
@@ -62,9 +63,9 @@ public class TracingInterceptorTests
         var result = testClass.ParentMethodWithoutNoTrace();
 
         // Assert
-        Assert.AreEqual("child result", result);
-        Assert.GreaterOrEqual(_spanStartCalls.Count, 1, "Spans should be created when parent does not have [NoTrace]");
-        Assert.IsTrue(_spanStartCalls.Contains("TestClass.ChildMethodWithTrace"), "Should have span for traced child method");
+        ClassicAssert.AreEqual("child result", result);
+        ClassicAssert.GreaterOrEqual(_spanStartCalls.Count, 1, "Spans should be created when parent does not have [NoTrace]");
+        ClassicAssert.IsTrue(_spanStartCalls.Contains("TestClass.ChildMethodWithTrace"), "Should have span for traced child method");
     }
 
     [Test]
@@ -77,8 +78,8 @@ public class TracingInterceptorTests
         var result = testClass.Level1MethodWithNoTrace();
 
         // Assert
-        Assert.AreEqual("deep result", result);
-        Assert.AreEqual(0, _spanStartCalls.Count, "No spans should be created at any level when top-level has [NoTrace]");
+        ClassicAssert.AreEqual("deep result", result);
+        ClassicAssert.AreEqual(0, _spanStartCalls.Count, "No spans should be created at any level when top-level has [NoTrace]");
     }
 
     [Test]
@@ -98,10 +99,10 @@ public class TracingInterceptorTests
         var result2 = testClass.CallTracedMethodFromNoTraceContext();
 
         // Assert
-        Assert.AreEqual("traced result", result1);
-        Assert.AreEqual("traced result", result2);
-        Assert.Greater(spanCountWithoutContext, 0, "Should create spans without no-trace context");
-        Assert.AreEqual(0, _spanStartCalls.Count, "Should not create spans with manual no-trace context");
+        ClassicAssert.AreEqual("traced result", result1);
+        ClassicAssert.AreEqual("traced result", result2);
+        ClassicAssert.Greater(spanCountWithoutContext, 0, "Should create spans without no-trace context");
+        ClassicAssert.AreEqual(0, _spanStartCalls.Count, "Should not create spans with manual no-trace context");
     }
 
     [Test]
@@ -114,16 +115,16 @@ public class TracingInterceptorTests
         var result = testClass.ParentWithMixedChildren();
 
         // Assert
-        Assert.AreEqual("no-trace result, traced result", result);
+        ClassicAssert.AreEqual("no-trace result, traced result", result);
 
         // Should have spans for parentMethod and tracedChild, but not noTraceChild
         var parentSpans = _spanStartCalls.FindAll(s => s.Contains("ParentWithMixedChildren"));
         var tracedChildSpans = _spanStartCalls.FindAll(s => s.Contains("TracedChildMethod"));
         var noTraceChildSpans = _spanStartCalls.FindAll(s => s.Contains("NoTraceChildMethod"));
 
-        Assert.GreaterOrEqual(parentSpans.Count, 1, "Should have span for parent method");
-        Assert.GreaterOrEqual(tracedChildSpans.Count, 1, "Should have span for traced child method");
-        Assert.AreEqual(0, noTraceChildSpans.Count, "Should not have span for no-trace child method");
+        ClassicAssert.GreaterOrEqual(parentSpans.Count, 1, "Should have span for parent method");
+        ClassicAssert.GreaterOrEqual(tracedChildSpans.Count, 1, "Should have span for traced child method");
+        ClassicAssert.AreEqual(0, noTraceChildSpans.Count, "Should not have span for no-trace child method");
     }
 
     [Test]
@@ -136,8 +137,8 @@ public class TracingInterceptorTests
         var result = await testClass.AsyncParentMethodWithNoTrace();
 
         // Assert
-        Assert.AreEqual("async child result", result);
-        Assert.AreEqual(0, _spanStartCalls.Count, "No spans should be created for async methods with [NoTrace]");
+        ClassicAssert.AreEqual("async child result", result);
+        ClassicAssert.AreEqual(0, _spanStartCalls.Count, "No spans should be created for async methods with [NoTrace]");
     }
 
     [Test]
@@ -150,11 +151,11 @@ public class TracingInterceptorTests
         var result = testClass.MethodWithNoTraceParameter("visible", "hidden");
 
         // Assert
-        Assert.AreEqual("visible-hidden", result);
+        ClassicAssert.AreEqual("visible-hidden", result);
 
         // We can't easily test parameter exclusion from span tags in this unit test setup,
         // but we verify the method executes correctly
-        Assert.GreaterOrEqual(_spanStartCalls.Count, 0);
+        ClassicAssert.GreaterOrEqual(_spanStartCalls.Count, 0);
     }
 
     // Test classes for the interceptor tests

@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using Mongo2Go;
 using MongoDB.Driver;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using W3ChampionsStatisticService.NetworkDiagnostics.Persistence;
 using W3ChampionsStatisticService.NetworkDiagnostics.Runs;
 
@@ -44,9 +45,9 @@ public class NetworkDiagnosticsRunRepositoryMongoTests
         await _repo.InsertAsync(Run("r1"));
 
         var cancelled = await _repo.TryCancelAsync("r1", Now);
-        Assert.AreEqual(Now, cancelled.CancelledAt);
-        Assert.IsNull(await _repo.TryCancelAsync("r1", Now));
-        Assert.IsNull(await _repo.TryCancelAsync("missing", Now));
+        ClassicAssert.AreEqual(Now, cancelled.CancelledAt);
+        ClassicAssert.IsNull(await _repo.TryCancelAsync("r1", Now));
+        ClassicAssert.IsNull(await _repo.TryCancelAsync("missing", Now));
     }
 
     [Test]
@@ -56,7 +57,7 @@ public class NetworkDiagnosticsRunRepositoryMongoTests
         await Task.WhenAll(_repo.IncrementCountersAsync("r1", delivered: 1), _repo.IncrementCountersAsync("r1", delivered: 1, submitted: 1));
 
         var c = (await _repo.GetAsync("r1")).Counters;
-        Assert.AreEqual((0, 2, 1, 0), (c.Assigned, c.Delivered, c.Submitted, c.Expired));
+        ClassicAssert.AreEqual((0, 2, 1, 0), (c.Assigned, c.Delivered, c.Submitted, c.Expired));
     }
 
     [Test]
@@ -67,10 +68,10 @@ public class NetworkDiagnosticsRunRepositoryMongoTests
         await _repo.InsertAsync(Run("other", by: "Admin#2", minutesAgo: 2));
 
         var (items, total) = await _repo.ListAsync("Admin#1", null, null, 0, 1);
-        Assert.AreEqual(2, total);
-        Assert.AreEqual("new", items[0].Id);
+        ClassicAssert.AreEqual(2, total);
+        ClassicAssert.AreEqual("new", items[0].Id);
         var (window, _) = await _repo.ListAsync(null, Now.AddMinutes(-5), Now, 0, 25);
-        Assert.AreEqual(new[] { "new", "other" }, window.ConvertAll(r => r.Id));
+        ClassicAssert.AreEqual(new[] { "new", "other" }, window.ConvertAll(r => r.Id));
     }
 
     // A5: page 0 is the first page; from is inclusive, to is exclusive.
@@ -82,11 +83,11 @@ public class NetworkDiagnosticsRunRepositoryMongoTests
         await _repo.InsertAsync(Run("c", minutesAgo: 1));
 
         var (second, total) = await _repo.ListAsync(null, null, null, 1, 1);
-        Assert.AreEqual(3, total);
-        Assert.AreEqual("b", second.Single().Id, "page 1 with pageSize 1 is the second-newest run");
+        ClassicAssert.AreEqual(3, total);
+        ClassicAssert.AreEqual("b", second.Single().Id, "page 1 with pageSize 1 is the second-newest run");
 
         var (bounded, _) = await _repo.ListAsync(null, Now.AddMinutes(-3), Now.AddMinutes(-1), 0, 25);
-        Assert.AreEqual(new[] { "b", "a" }, bounded.ConvertAll(r => r.Id), "a (== from) included, c (== to) excluded");
+        ClassicAssert.AreEqual(new[] { "b", "a" }, bounded.ConvertAll(r => r.Id), "a (== from) included, c (== to) excluded");
     }
 
     [Test]
@@ -98,6 +99,6 @@ public class NetworkDiagnosticsRunRepositoryMongoTests
         await _repo.InsertAsync(Run("cancelled", windowEnd: Now.AddMinutes(10)));
         await _repo.TryCancelAsync("cancelled", Now);
 
-        Assert.AreEqual(new[] { "open" }, (await _repo.ActiveFleetRunsAsync(Now)).ConvertAll(r => r.Id));
+        ClassicAssert.AreEqual(new[] { "open" }, (await _repo.ActiveFleetRunsAsync(Now)).ConvertAll(r => r.Id));
     }
 }

@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Mongo2Go;
 using MongoDB.Driver;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using W3ChampionsStatisticService.LagReports;
 
 namespace WC3ChampionsStatisticService.Tests.LagReports;
@@ -101,7 +102,7 @@ public class LagReportTransportSwitchTests
 
     private async Task<LagReport> SubmitAndFetch(LagReportSubmissionDto dto, string battleTag)
     {
-        Assert.IsNull(LagReportController.ValidateSubmission(dto));
+        ClassicAssert.IsNull(LagReportController.ValidateSubmission(dto));
         var player = LagReportController.MapToPlayer(dto, battleTag);
         var template = new LagReport
         {
@@ -163,17 +164,17 @@ public class LagReportTransportSwitchTests
     [Test]
     public void Validate_TransportSwitches_IsValid()
     {
-        Assert.IsNull(LagReportController.ValidateSubmission(CreateDto(1001, CreateSwitch())));
+        ClassicAssert.IsNull(LagReportController.ValidateSubmission(CreateDto(1001, CreateSwitch())));
     }
 
     [Test]
     public void Validate_AtTheCap_IsValid_AndOneMore_IsNot()
     {
         var atCap = CreateDto(1001, Enumerable.Range(0, 200).Select(_ => CreateSwitch()).ToArray());
-        Assert.IsNull(LagReportController.ValidateSubmission(atCap));
+        ClassicAssert.IsNull(LagReportController.ValidateSubmission(atCap));
 
         var overCap = CreateDto(1001, Enumerable.Range(0, 201).Select(_ => CreateSwitch()).ToArray());
-        Assert.AreEqual("Too many transport_switches", LagReportController.ValidateSubmission(overCap));
+        ClassicAssert.AreEqual("Too many transport_switches", LagReportController.ValidateSubmission(overCap));
     }
 
     [TestCase("from")]
@@ -189,7 +190,7 @@ public class LagReportTransportSwitchTests
             _ => CreateSwitch(reason: tooLong),
         };
 
-        Assert.AreEqual("transport_switch field too long", LagReportController.ValidateSubmission(CreateDto(1001, s)));
+        ClassicAssert.AreEqual("transport_switch field too long", LagReportController.ValidateSubmission(CreateDto(1001, s)));
     }
 
     [Test]
@@ -198,7 +199,7 @@ public class LagReportTransportSwitchTests
         var dto = CreateDto(1001);
         dto.Diagnostics.TransportSwitches = null;
 
-        Assert.IsNull(LagReportController.ValidateSubmission(dto));
+        ClassicAssert.IsNull(LagReportController.ValidateSubmission(dto));
     }
 
     // ── Mapping ───────────────────────────────────────────────────────
@@ -227,21 +228,21 @@ public class LagReportTransportSwitchTests
 
         var player = LagReportController.MapToPlayer(dto, "P#1");
 
-        Assert.IsNotNull(player.Diagnostics.TransportSwitches);
-        Assert.IsEmpty(player.Diagnostics.TransportSwitches);
+        ClassicAssert.IsNotNull(player.Diagnostics.TransportSwitches);
+        ClassicAssert.IsEmpty(player.Diagnostics.TransportSwitches);
     }
 
     [Test]
     public void MapToSummary_SurfacesTheCount_AndZeroWithoutDiagnostics()
     {
         var player = LagReportController.MapToPlayer(CreateDto(1001, CreateSwitch(), CreateSwitch()), "P#1");
-        Assert.AreEqual(2, LagReportController.MapToSummary(player).TransportSwitchCount);
+        ClassicAssert.AreEqual(2, LagReportController.MapToSummary(player).TransportSwitchCount);
 
         player.Diagnostics.TransportSwitches = null;
-        Assert.AreEqual(0, LagReportController.MapToSummary(player).TransportSwitchCount);
+        ClassicAssert.AreEqual(0, LagReportController.MapToSummary(player).TransportSwitchCount);
 
         player.Diagnostics = null;
-        Assert.AreEqual(0, LagReportController.MapToSummary(player).TransportSwitchCount);
+        ClassicAssert.AreEqual(0, LagReportController.MapToSummary(player).TransportSwitchCount);
     }
 
     // ── Persistence ───────────────────────────────────────────────────

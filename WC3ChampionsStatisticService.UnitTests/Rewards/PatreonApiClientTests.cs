@@ -9,6 +9,7 @@ using System.Threading.Tasks;
 using Moq;
 using Moq.Protected;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using W3ChampionsStatisticService.Rewards.Providers.Patreon;
 using WC3ChampionsStatisticService.UnitTests.Rewards.Fixtures;
 
@@ -39,7 +40,7 @@ public class PatreonApiClientTests
             PatronStatus = patronStatus,
             LastChargeStatus = lastChargeStatus
         };
-        Assert.AreEqual(expected, member.IsActivePatron);
+        ClassicAssert.AreEqual(expected, member.IsActivePatron);
     }
 }
 
@@ -104,11 +105,11 @@ public class PatreonApiClientCampaignMemberTests
 
         var member = await _client.GetCampaignMemberByPatreonUserId("152572628");
 
-        Assert.IsNotNull(member);
-        Assert.AreEqual("152572628", member.PatreonUserId);
-        Assert.AreEqual(1, member.EntitledTiers.Count);
-        Assert.AreEqual("6482070", member.EntitledTiers[0].TierId);
-        Assert.AreEqual(1000, member.EntitledTiers[0].AmountCents);
+        ClassicAssert.IsNotNull(member);
+        ClassicAssert.AreEqual("152572628", member.PatreonUserId);
+        ClassicAssert.AreEqual(1, member.EntitledTiers.Count);
+        ClassicAssert.AreEqual("6482070", member.EntitledTiers[0].TierId);
+        ClassicAssert.AreEqual(1000, member.EntitledTiers[0].AmountCents);
     }
 
     [Test]
@@ -121,8 +122,8 @@ public class PatreonApiClientCampaignMemberTests
 
         var member = await _client.GetCampaignMemberByPatreonUserId("152572628");
 
-        Assert.IsNotNull(member);
-        Assert.AreEqual("152572628", member.PatreonUserId);
+        ClassicAssert.IsNotNull(member);
+        ClassicAssert.AreEqual("152572628", member.PatreonUserId);
     }
 
     [Test]
@@ -133,7 +134,7 @@ public class PatreonApiClientCampaignMemberTests
 
         var member = await _client.GetCampaignMemberByPatreonUserId("152572628");
 
-        Assert.IsNull(member);
+        ClassicAssert.IsNull(member);
     }
 
     [Test]
@@ -144,7 +145,7 @@ public class PatreonApiClientCampaignMemberTests
 
         var member = await _client.GetCampaignMemberByPatreonUserId("152572628");
 
-        Assert.IsNull(member);
+        ClassicAssert.IsNull(member);
     }
 
     [Test]
@@ -155,27 +156,27 @@ public class PatreonApiClientCampaignMemberTests
 
         var member = await _client.GetCampaignMemberByPatreonUserId("152572628");
 
-        Assert.IsNull(member);
+        ClassicAssert.IsNull(member);
         // Verify only one HTTP call made
         _handlerMock.Protected().Verify("SendAsync", Times.Once(), ItExpr.IsAny<HttpRequestMessage>(), ItExpr.IsAny<CancellationToken>());
     }
 
     [Test]
-    public void GetCampaignMemberByPatreonUserId_HttpError_Throws()
+    public async Task GetCampaignMemberByPatreonUserId_HttpError_Throws()
     {
         _handlerMock.Protected()
             .Setup<Task<HttpResponseMessage>>("SendAsync", ItExpr.IsAny<HttpRequestMessage>(), ItExpr.IsAny<CancellationToken>())
             .ReturnsAsync(new HttpResponseMessage(HttpStatusCode.InternalServerError));
 
-        Assert.ThrowsAsync<HttpRequestException>(async () =>
+        await Assert.ThrowsAsync<HttpRequestException>(async () =>
             await _client.GetCampaignMemberByPatreonUserId("152572628"));
     }
 
     [Test]
-    public void GetCampaignMemberByPatreonUserId_MalformedJson_Throws()
+    public async Task GetCampaignMemberByPatreonUserId_MalformedJson_Throws()
     {
         SetupResponseSequence("{ this is not valid json");
-        Assert.ThrowsAsync<JsonException>(async () =>
+        await Assert.ThrowsAsync<JsonException>(async () =>
             await _client.GetCampaignMemberByPatreonUserId("152572628"));
     }
 
@@ -209,10 +210,10 @@ public class PatreonApiClientCampaignMemberTests
 
         var member = await _client.GetCampaignMemberByPatreonUserId("152572628");
 
-        Assert.AreEqual(2, member.EntitledTiers.Count);
+        ClassicAssert.AreEqual(2, member.EntitledTiers.Count);
         var gold = member.EntitledTiers.Single(t => t.TierId == "6482070");
-        Assert.AreEqual(1000, gold.AmountCents);
-        Assert.AreEqual("Gold", gold.Title);
+        ClassicAssert.AreEqual(1000, gold.AmountCents);
+        ClassicAssert.AreEqual("Gold", gold.Title);
     }
 
     [Test]
@@ -238,9 +239,9 @@ public class PatreonApiClientCampaignMemberTests
 
         var member = await _client.GetCampaignMemberByPatreonUserId("152572628");
 
-        Assert.IsNotNull(member);
-        Assert.IsNull(member.PatronStatus);
-        Assert.IsFalse(member.IsActivePatron, "Free members are not active patrons.");
+        ClassicAssert.IsNotNull(member);
+        ClassicAssert.IsNull(member.PatronStatus);
+        ClassicAssert.IsFalse(member.IsActivePatron, "Free members are not active patrons.");
     }
 
     private string MakePage((string userId, string tierId)[] members, string nextLink)
@@ -322,16 +323,16 @@ public class ParseMemberDataTests
 
         var member = _client.ParseMemberData(memberData, included);
 
-        Assert.IsNotNull(member);
-        Assert.AreEqual("d29e61b6-f73b-4662-955e-dade715cef83", member.Id);
-        Assert.AreEqual("active_patron", member.PatronStatus);
-        Assert.IsNull(member.LastChargeStatus, "Fresh signup has null last_charge_status");
-        Assert.AreEqual("108692085", member.PatreonUserId);
-        Assert.IsNotNull(member.EntitledTiers);
-        Assert.AreEqual(1, member.EntitledTiers.Count);
-        Assert.AreEqual("196241737", member.EntitledTiers[0].TierId);
-        Assert.AreEqual(1337, member.EntitledTiers[0].AmountCents);
-        Assert.AreEqual("Elite Tier", member.EntitledTiers[0].Title);
+        ClassicAssert.IsNotNull(member);
+        ClassicAssert.AreEqual("d29e61b6-f73b-4662-955e-dade715cef83", member.Id);
+        ClassicAssert.AreEqual("active_patron", member.PatronStatus);
+        ClassicAssert.IsNull(member.LastChargeStatus, "Fresh signup has null last_charge_status");
+        ClassicAssert.AreEqual("108692085", member.PatreonUserId);
+        ClassicAssert.IsNotNull(member.EntitledTiers);
+        ClassicAssert.AreEqual(1, member.EntitledTiers.Count);
+        ClassicAssert.AreEqual("196241737", member.EntitledTiers[0].TierId);
+        ClassicAssert.AreEqual(1337, member.EntitledTiers[0].AmountCents);
+        ClassicAssert.AreEqual("Elite Tier", member.EntitledTiers[0].Title);
     }
 
     // ──────────────────────────────────────────────────────────────────────────
@@ -359,11 +360,11 @@ public class ParseMemberDataTests
 
         var member = _client.ParseMemberData(DeserializeMemberData(memberJson), DeserializeIncluded(includedJson));
 
-        Assert.IsNotNull(member);
-        Assert.AreEqual(1, member.EntitledTiers.Count);
-        Assert.AreEqual("tier-42", member.EntitledTiers[0].TierId);
-        Assert.AreEqual(500, member.EntitledTiers[0].AmountCents);
-        Assert.AreEqual("Silver", member.EntitledTiers[0].Title);
+        ClassicAssert.IsNotNull(member);
+        ClassicAssert.AreEqual(1, member.EntitledTiers.Count);
+        ClassicAssert.AreEqual("tier-42", member.EntitledTiers[0].TierId);
+        ClassicAssert.AreEqual(500, member.EntitledTiers[0].AmountCents);
+        ClassicAssert.AreEqual("Silver", member.EntitledTiers[0].Title);
     }
 
     // ──────────────────────────────────────────────────────────────────────────
@@ -392,11 +393,11 @@ public class ParseMemberDataTests
 
         var member = _client.ParseMemberData(DeserializeMemberData(memberJson), DeserializeIncluded(includedJson));
 
-        Assert.IsNotNull(member);
-        Assert.AreEqual(1, member.EntitledTiers.Count);
-        Assert.AreEqual("tier-missing", member.EntitledTiers[0].TierId);
-        Assert.IsNull(member.EntitledTiers[0].AmountCents, "No matching included[] resource → AmountCents must be null");
-        Assert.IsNull(member.EntitledTiers[0].Title, "No matching included[] resource → Title must be null");
+        ClassicAssert.IsNotNull(member);
+        ClassicAssert.AreEqual(1, member.EntitledTiers.Count);
+        ClassicAssert.AreEqual("tier-missing", member.EntitledTiers[0].TierId);
+        ClassicAssert.IsNull(member.EntitledTiers[0].AmountCents, "No matching included[] resource → AmountCents must be null");
+        ClassicAssert.IsNull(member.EntitledTiers[0].Title, "No matching included[] resource → Title must be null");
     }
 
     // ──────────────────────────────────────────────────────────────────────────
@@ -419,9 +420,9 @@ public class ParseMemberDataTests
 
         var member = _client.ParseMemberData(DeserializeMemberData(memberJson), new List<PatreonApiData>());
 
-        Assert.IsNotNull(member);
-        Assert.IsNull(member.PatronStatus, "Free-tier member patron_status must be null");
-        Assert.IsFalse(member.IsActivePatron, "Free-tier member is not an active patron");
+        ClassicAssert.IsNotNull(member);
+        ClassicAssert.IsNull(member.PatronStatus, "Free-tier member patron_status must be null");
+        ClassicAssert.IsFalse(member.IsActivePatron, "Free-tier member is not an active patron");
     }
 
     // ──────────────────────────────────────────────────────────────────────────
@@ -438,10 +439,10 @@ public class ParseMemberDataTests
 
         var member = _client.ParseMemberData(memberData, included);
 
-        Assert.IsNotNull(member);
-        Assert.AreEqual("active_patron", member.PatronStatus);
-        Assert.IsNull(member.LastChargeStatus, "Fresh signup: last_charge_status is null before first charge");
-        Assert.IsFalse(member.IsActivePatron, "active_patron + null last_charge_status → not IsActivePatron");
+        ClassicAssert.IsNotNull(member);
+        ClassicAssert.AreEqual("active_patron", member.PatronStatus);
+        ClassicAssert.IsNull(member.LastChargeStatus, "Fresh signup: last_charge_status is null before first charge");
+        ClassicAssert.IsFalse(member.IsActivePatron, "active_patron + null last_charge_status → not IsActivePatron");
     }
 
     // ──────────────────────────────────────────────────────────────────────────
@@ -479,19 +480,19 @@ public class ParseMemberDataTests
 
         var member = _client.ParseMemberData(DeserializeMemberData(memberJson), DeserializeIncluded(includedJson));
 
-        Assert.IsNotNull(member);
-        Assert.AreEqual(3, member.EntitledTiers.Count);
+        ClassicAssert.IsNotNull(member);
+        ClassicAssert.AreEqual(3, member.EntitledTiers.Count);
 
         var bronze = member.EntitledTiers.Single(t => t.TierId == "tier-bronze");
         var silver = member.EntitledTiers.Single(t => t.TierId == "tier-silver");
         var gold = member.EntitledTiers.Single(t => t.TierId == "tier-gold");
 
-        Assert.AreEqual(100, bronze.AmountCents);
-        Assert.AreEqual("Bronze", bronze.Title);
-        Assert.AreEqual(500, silver.AmountCents);
-        Assert.AreEqual("Silver", silver.Title);
-        Assert.AreEqual(1000, gold.AmountCents);
-        Assert.AreEqual("Gold", gold.Title);
+        ClassicAssert.AreEqual(100, bronze.AmountCents);
+        ClassicAssert.AreEqual("Bronze", bronze.Title);
+        ClassicAssert.AreEqual(500, silver.AmountCents);
+        ClassicAssert.AreEqual("Silver", silver.Title);
+        ClassicAssert.AreEqual(1000, gold.AmountCents);
+        ClassicAssert.AreEqual("Gold", gold.Title);
     }
 
     // ──────────────────────────────────────────────────────────────────────────
@@ -514,9 +515,9 @@ public class ParseMemberDataTests
 
         var member = _client.ParseMemberData(DeserializeMemberData(memberJson), new List<PatreonApiData>());
 
-        Assert.IsNotNull(member);
-        Assert.IsNotNull(member.EntitledTiers);
-        Assert.AreEqual(0, member.EntitledTiers.Count, "Empty currently_entitled_tiers.data → zero entitled tiers");
+        ClassicAssert.IsNotNull(member);
+        ClassicAssert.IsNotNull(member.EntitledTiers);
+        ClassicAssert.AreEqual(0, member.EntitledTiers.Count, "Empty currently_entitled_tiers.data → zero entitled tiers");
     }
 }
 
@@ -593,9 +594,9 @@ public class CrossCampaignDefenseTests
         var ourMember = MakeMemberResource("member-ours", OurCampaignId);
         var foreignMember = MakeMemberResource("member-foreign", "99999999");
 
-        Assert.IsTrue(_client.IsMemberForCampaign(ourMember),
+        ClassicAssert.IsTrue(_client.IsMemberForCampaign(ourMember),
             "Should match the member whose campaign.data.id == our campaign");
-        Assert.IsFalse(_client.IsMemberForCampaign(foreignMember),
+        ClassicAssert.IsFalse(_client.IsMemberForCampaign(foreignMember),
             "Should not match a member from a different campaign");
     }
 
@@ -607,7 +608,7 @@ public class CrossCampaignDefenseTests
     {
         var foreignMember = MakeMemberResource("member-foreign", "99999999");
 
-        Assert.IsFalse(_client.IsMemberForCampaign(foreignMember),
+        ClassicAssert.IsFalse(_client.IsMemberForCampaign(foreignMember),
             "A member for a foreign campaign must not match our campaign filter");
     }
 
@@ -619,7 +620,7 @@ public class CrossCampaignDefenseTests
     {
         var memberWithNoCampaign = MakeMemberResourceNoCampaign("member-no-campaign");
 
-        Assert.IsFalse(_client.IsMemberForCampaign(memberWithNoCampaign),
+        ClassicAssert.IsFalse(_client.IsMemberForCampaign(memberWithNoCampaign),
             "Member with no campaign relationship must not match our campaign filter");
     }
 }

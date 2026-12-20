@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using W3ChampionsStatisticService.NetworkDiagnostics;
 using W3ChampionsStatisticService.NetworkDiagnostics.Results;
 using W3ChampionsStatisticService.NetworkDiagnostics.Runs;
@@ -35,22 +36,22 @@ public class ResultBuilderTests
     {
         var m = BuildFull().Measurement;
 
-        Assert.AreEqual(SubmissionFixtures.MeasurementId, m.Id);
-        Assert.AreEqual("run-1", m.RunId);
-        Assert.AreEqual("Name#1234", m.BattleTag);
-        Assert.AreEqual(SubmittedAt, m.SubmittedAt);
-        Assert.AreEqual(SubmittedAt.AddDays(365), m.ExpiresAt);
-        Assert.AreEqual("81.2.69.160", m.ClientIp);
-        Assert.AreEqual("GB", m.ClientGeo.Country);
-        Assert.AreEqual("windows", m.Os);
-        Assert.AreEqual("Windows 11 Pro", m.OsInfo.Name);
-        Assert.AreEqual("ethernet", m.PrimaryAdapterType);
-        Assert.IsTrue(m.VpnSuspected);
-        Assert.AreEqual(1, m.TargetCount);
-        Assert.AreEqual(1, m.Restarts);
-        Assert.AreEqual(6000, m.Pacing.MtrRoundMs);
-        Assert.AreEqual(2000, m.Pacing.IcmpSendGapUs);
-        Assert.AreEqual(256, m.FloSnapshot.Single().Samples);
+        ClassicAssert.AreEqual(SubmissionFixtures.MeasurementId, m.Id);
+        ClassicAssert.AreEqual("run-1", m.RunId);
+        ClassicAssert.AreEqual("Name#1234", m.BattleTag);
+        ClassicAssert.AreEqual(SubmittedAt, m.SubmittedAt);
+        ClassicAssert.AreEqual(SubmittedAt.AddDays(365), m.ExpiresAt);
+        ClassicAssert.AreEqual("81.2.69.160", m.ClientIp);
+        ClassicAssert.AreEqual("GB", m.ClientGeo.Country);
+        ClassicAssert.AreEqual("windows", m.Os);
+        ClassicAssert.AreEqual("Windows 11 Pro", m.OsInfo.Name);
+        ClassicAssert.AreEqual("ethernet", m.PrimaryAdapterType);
+        ClassicAssert.IsTrue(m.VpnSuspected);
+        ClassicAssert.AreEqual(1, m.TargetCount);
+        ClassicAssert.AreEqual(1, m.Restarts);
+        ClassicAssert.AreEqual(6000, m.Pacing.MtrRoundMs);
+        ClassicAssert.AreEqual(2000, m.Pacing.IcmpSendGapUs);
+        ClassicAssert.AreEqual(256, m.FloSnapshot.Single().Samples);
     }
 
     // NodeId N and TargetKey "flo:N" are the same statement (the admin node filter relies on it): a key that only
@@ -77,8 +78,8 @@ public class ResultBuilderTests
 
         var observation = ResultBuilder.Build(dto, Assignment, SubmittedAt, null, Geo).Observations.Single();
 
-        Assert.AreEqual(expected, observation.NodeId);
-        if (expected is { } node) Assert.AreEqual(targetKey, NetDiagConstants.FloTargetKey(node));
+        ClassicAssert.AreEqual(expected, observation.NodeId);
+        if (expected is { } node) ClassicAssert.AreEqual(targetKey, NetDiagConstants.FloTargetKey(node));
     }
 
     [Test]
@@ -87,19 +88,19 @@ public class ResultBuilderTests
         var probes = BuildFull().Measurement.Targets[0].Paths[0].Probes;
         var mtr = probes[0];
 
-        Assert.AreEqual(3, mtr.Hops.Count);
-        Assert.AreEqual(50.0, mtr.Hops[0].Stats.LossPct);
-        Assert.AreEqual(15.0, mtr.Stats.P50Ms);     // hop 3 = 1.2.3.4: 15000 µs, 17000 µs
-        Assert.AreEqual(16.0, mtr.Stats.AvgMs);
+        ClassicAssert.AreEqual(3, mtr.Hops.Count);
+        ClassicAssert.AreEqual(50.0, mtr.Hops[0].Stats.LossPct);
+        ClassicAssert.AreEqual(15.0, mtr.Stats.P50Ms);     // hop 3 = 1.2.3.4: 15000 µs, 17000 µs
+        ClassicAssert.AreEqual(16.0, mtr.Stats.AvgMs);
 
         var ping = probes[1];
-        Assert.AreEqual(2, ping.Stats.Sent);
-        Assert.AreEqual(1, ping.Stats.Received);
-        Assert.AreEqual(15.234, ping.Stats.P50Ms);
+        ClassicAssert.AreEqual(2, ping.Stats.Sent);
+        ClassicAssert.AreEqual(1, ping.Stats.Received);
+        ClassicAssert.AreEqual(15.234, ping.Stats.P50Ms);
 
         var unsupported = probes[2];
-        Assert.AreEqual("unsupported", unsupported.Outcome);
-        Assert.IsNull(unsupported.Stats, "nothing was sent, so there are no statistics");
+        ClassicAssert.AreEqual("unsupported", unsupported.Outcome);
+        ClassicAssert.IsNull(unsupported.Stats, "nothing was sent, so there are no statistics");
     }
 
     [Test]
@@ -107,43 +108,43 @@ public class ResultBuilderTests
     {
         var obs = BuildFull().Observations;
 
-        Assert.AreEqual(4, obs.Count); // the fixture's FloUdpPing probe has neither hops nor samples and still yields a row
+        ClassicAssert.AreEqual(4, obs.Count); // the fixture's FloUdpPing probe has neither hops nor samples and still yields a row
         var mtr = obs.Single(o => o.Method == "IcmpMtr");
-        Assert.AreEqual(SubmissionFixtures.MeasurementId, mtr.MeasurementId);
-        Assert.AreEqual("run-1", mtr.RunId);
-        Assert.AreEqual("flo:12", mtr.TargetKey);
-        Assert.AreEqual(12, mtr.NodeId);
-        Assert.AreEqual("US East 4", mtr.TargetLabel);
-        Assert.AreEqual("1.2.3.4", mtr.TargetIp);
-        Assert.AreEqual("direct", mtr.Path);
-        Assert.AreEqual("ok", mtr.Outcome);
-        Assert.AreEqual(3, mtr.HopCount);
-        Assert.AreEqual("1.2.3.4", mtr.LastHopIp);
-        Assert.AreEqual(13335, mtr.LastHopAsn);
-        Assert.AreEqual(15.0, mtr.P50Ms);
-        Assert.AreEqual("GB", mtr.Country);
-        Assert.AreEqual(20712, mtr.Asn);
-        Assert.AreEqual(51.5142, mtr.Lat);
-        Assert.AreEqual("windows", mtr.Os);
-        Assert.AreEqual("ethernet", mtr.PrimaryAdapterType);
-        Assert.IsTrue(mtr.VpnSuspected);
-        Assert.AreEqual(SubmittedAt.AddDays(365), mtr.ExpiresAt);
+        ClassicAssert.AreEqual(SubmissionFixtures.MeasurementId, mtr.MeasurementId);
+        ClassicAssert.AreEqual("run-1", mtr.RunId);
+        ClassicAssert.AreEqual("flo:12", mtr.TargetKey);
+        ClassicAssert.AreEqual(12, mtr.NodeId);
+        ClassicAssert.AreEqual("US East 4", mtr.TargetLabel);
+        ClassicAssert.AreEqual("1.2.3.4", mtr.TargetIp);
+        ClassicAssert.AreEqual("direct", mtr.Path);
+        ClassicAssert.AreEqual("ok", mtr.Outcome);
+        ClassicAssert.AreEqual(3, mtr.HopCount);
+        ClassicAssert.AreEqual("1.2.3.4", mtr.LastHopIp);
+        ClassicAssert.AreEqual(13335, mtr.LastHopAsn);
+        ClassicAssert.AreEqual(15.0, mtr.P50Ms);
+        ClassicAssert.AreEqual("GB", mtr.Country);
+        ClassicAssert.AreEqual(20712, mtr.Asn);
+        ClassicAssert.AreEqual(51.5142, mtr.Lat);
+        ClassicAssert.AreEqual("windows", mtr.Os);
+        ClassicAssert.AreEqual("ethernet", mtr.PrimaryAdapterType);
+        ClassicAssert.IsTrue(mtr.VpnSuspected);
+        ClassicAssert.AreEqual(SubmittedAt.AddDays(365), mtr.ExpiresAt);
 
         var ping = obs.Single(o => o.Method == "TcpPing");
-        Assert.AreEqual("1.2.3.4", ping.TargetIp);   // host of endpoints.tcp
-        Assert.AreEqual(50.0, ping.LossPct);
-        Assert.AreEqual(0, ping.HopCount);
-        Assert.IsNull(ping.LastHopIp);
+        ClassicAssert.AreEqual("1.2.3.4", ping.TargetIp);   // host of endpoints.tcp
+        ClassicAssert.AreEqual(50.0, ping.LossPct);
+        ClassicAssert.AreEqual(0, ping.HopCount);
+        ClassicAssert.IsNull(ping.LastHopIp);
 
         var noData = obs.Single(o => o.Method == "FloUdpPing");
-        Assert.AreEqual("1.2.3.4", noData.TargetIp);
-        Assert.AreEqual(0, noData.Sent);
-        Assert.IsNull(noData.LossPct);
+        ClassicAssert.AreEqual("1.2.3.4", noData.TargetIp);
+        ClassicAssert.AreEqual(0, noData.Sent);
+        ClassicAssert.IsNull(noData.LossPct);
 
         var unsupported = obs.Single(o => o.Method == "TcpMtr");
-        Assert.AreEqual("os_requires_admin", unsupported.Reason);
-        Assert.AreEqual(0, unsupported.Sent);
-        Assert.IsNull(unsupported.LossPct);
+        ClassicAssert.AreEqual("os_requires_admin", unsupported.Reason);
+        ClassicAssert.AreEqual(0, unsupported.Sent);
+        ClassicAssert.IsNull(unsupported.LossPct);
     }
 
     [Test]
@@ -151,13 +152,13 @@ public class ResultBuilderTests
     {
         var raw = BuildFull().RawSeries;
 
-        Assert.AreEqual(SubmissionFixtures.MeasurementId, raw.Id);
-        Assert.AreEqual(SubmittedAt.AddDays(90), raw.ExpiresAt);
-        Assert.AreEqual(4, raw.Series.Count);
-        Assert.AreEqual(new int?[] { 0, 1, 2 }, raw.Series.Where(s => s.ProbeIndex == 0).Select(s => s.HopIndex));
+        ClassicAssert.AreEqual(SubmissionFixtures.MeasurementId, raw.Id);
+        ClassicAssert.AreEqual(SubmittedAt.AddDays(90), raw.ExpiresAt);
+        ClassicAssert.AreEqual(4, raw.Series.Count);
+        ClassicAssert.AreEqual(new int?[] { 0, 1, 2 }, raw.Series.Where(s => s.ProbeIndex == 0).Select(s => s.HopIndex));
         var ping = raw.Series.Single(s => s.ProbeIndex == 1);
-        Assert.IsNull(ping.HopIndex);
-        Assert.AreEqual(new[] { new ProbeSample(0, 15234), new ProbeSample(1000, null) }, RawSeriesCodec.Decode(ping.Data));
+        ClassicAssert.IsNull(ping.HopIndex);
+        ClassicAssert.AreEqual(new[] { new ProbeSample(0, 15234), new ProbeSample(1000, null) }, RawSeriesCodec.Decode(ping.Data));
     }
 
     // A4: per-hop series stay addressable by (target, path, probe, hop), so the detail endpoint can return hop samples.
@@ -167,11 +168,11 @@ public class ResultBuilderTests
         var submission = SubmissionFixtures.Parse(SubmissionFixtures.FullJson);
         var raw = BuildFull().RawSeries;
 
-        Assert.AreEqual(raw.Series.Count, raw.Series.Select(e => (e.TargetIndex, e.PathIndex, e.ProbeIndex, e.HopIndex)).Distinct().Count());
+        ClassicAssert.AreEqual(raw.Series.Count, raw.Series.Select(e => (e.TargetIndex, e.PathIndex, e.ProbeIndex, e.HopIndex)).Distinct().Count());
         var hops = submission.Targets[0].Paths[0].Probes[0].Hops;
         foreach (var entry in raw.Series.Where(e => e.HopIndex != null))
         {
-            Assert.AreEqual(SubmissionValidator.ToSamples(hops[entry.HopIndex!.Value].Samples), RawSeriesCodec.Decode(entry.Data), $"hop {entry.HopIndex}");
+            ClassicAssert.AreEqual(SubmissionValidator.ToSamples(hops[entry.HopIndex!.Value].Samples), RawSeriesCodec.Decode(entry.Data), $"hop {entry.HopIndex}");
         }
     }
 
@@ -191,8 +192,8 @@ public class ResultBuilderTests
         };
         var obs = BuildSingle(probe).Observations.Single();
 
-        Assert.AreEqual("10.1.1.1", obs.LastHopIp);
-        Assert.AreEqual(5.0, obs.P50Ms);
+        ClassicAssert.AreEqual("10.1.1.1", obs.LastHopIp);
+        ClassicAssert.AreEqual(5.0, obs.P50Ms);
     }
 
     [Test]
@@ -212,9 +213,9 @@ public class ResultBuilderTests
         var built = BuildSingle(probe);
         var obs = built.Observations.Single();
 
-        Assert.AreEqual((60, 0, 100.0), (obs.Sent, obs.Received, obs.LossPct));
-        Assert.IsNull(obs.LastHopIp, "the hop did not answer");
-        Assert.AreEqual((60, 0), (built.Measurement.Targets[0].Paths[0].Probes[0].Stats.Sent, built.Measurement.Targets[0].Paths[0].Probes[0].Stats.Received));
+        ClassicAssert.AreEqual((60, 0, 100.0), (obs.Sent, obs.Received, obs.LossPct));
+        ClassicAssert.IsNull(obs.LastHopIp, "the hop did not answer");
+        ClassicAssert.AreEqual((60, 0), (built.Measurement.Targets[0].Paths[0].Probes[0].Stats.Sent, built.Measurement.Targets[0].Paths[0].Probes[0].Stats.Received));
     }
 
     [Test]
@@ -232,8 +233,8 @@ public class ResultBuilderTests
         };
         var obs = BuildSingle(probe).Observations.Single();
 
-        Assert.AreEqual((60, 30), (obs.Sent, obs.Received));
-        Assert.AreEqual("9.9.9.9", obs.LastHopIp);
+        ClassicAssert.AreEqual((60, 30), (obs.Sent, obs.Received));
+        ClassicAssert.AreEqual("9.9.9.9", obs.LastHopIp);
     }
 
     [Test]
@@ -252,12 +253,12 @@ public class ResultBuilderTests
         var built = BuildSingle(probe);
         var hop = built.Measurement.Targets[0].Paths[0].Probes[0].Hops[1];
 
-        Assert.IsNull(hop.Ip);
-        Assert.AreEqual((60, 7), (hop.Stats.Sent, hop.Stats.Received));
+        ClassicAssert.IsNull(hop.Ip);
+        ClassicAssert.AreEqual((60, 7), (hop.Stats.Sent, hop.Stats.Received));
         // No hop is the target, so the last answering hop is the summary, not the unanswered target fallback.
         var obs = built.Observations.Single();
-        Assert.AreEqual((60, 7), (obs.Sent, obs.Received));
-        Assert.IsNull(obs.LastHopIp, "the summary hop has no ip");
+        ClassicAssert.AreEqual((60, 7), (obs.Sent, obs.Received));
+        ClassicAssert.IsNull(obs.LastHopIp, "the summary hop has no ip");
     }
 
     [Test]
@@ -276,9 +277,9 @@ public class ResultBuilderTests
         var built = BuildSingle(probe);
         var obs = built.Observations.Single();
 
-        Assert.AreEqual((60, 60, 0.0), (obs.Sent, obs.Received, obs.LossPct));
-        Assert.AreEqual("9.9.9.9", obs.LastHopIp);
-        Assert.AreEqual(12.0, built.Measurement.Targets[0].Paths[0].Probes[0].Stats.P50Ms);
+        ClassicAssert.AreEqual((60, 60, 0.0), (obs.Sent, obs.Received, obs.LossPct));
+        ClassicAssert.AreEqual("9.9.9.9", obs.LastHopIp);
+        ClassicAssert.AreEqual(12.0, built.Measurement.Targets[0].Paths[0].Probes[0].Stats.P50Ms);
     }
 
     // The null-ip replies are the target host's Time Exceeded, not answers of the probed service, so they do not
@@ -298,8 +299,8 @@ public class ResultBuilderTests
         };
         var obs = BuildSingle(probe).Observations.Single();
 
-        Assert.AreEqual((60, 0, 100.0), (obs.Sent, obs.Received, obs.LossPct));
-        Assert.IsNull(obs.LastHopIp);
+        ClassicAssert.AreEqual((60, 0, 100.0), (obs.Sent, obs.Received, obs.LossPct));
+        ClassicAssert.IsNull(obs.LastHopIp);
     }
 
     [Test]
@@ -317,8 +318,8 @@ public class ResultBuilderTests
         };
         var obs = BuildSingle(probe).Observations.Single();
 
-        Assert.AreEqual((60, 60), (obs.Sent, obs.Received));
-        Assert.AreEqual("10.1.1.1", obs.LastHopIp);
+        ClassicAssert.AreEqual((60, 60), (obs.Sent, obs.Received));
+        ClassicAssert.AreEqual("10.1.1.1", obs.LastHopIp);
     }
 
     [Test]
@@ -336,7 +337,7 @@ public class ResultBuilderTests
         };
         var obs = BuildSingle(probe).Observations.Single();
 
-        Assert.AreEqual((60, 0), (obs.Sent, obs.Received), "ttl 5 has the 60 samples");
+        ClassicAssert.AreEqual((60, 0), (obs.Sent, obs.Received), "ttl 5 has the 60 samples");
     }
 
     // n samples, the first `answered` of them with the given rtt (µs), the rest lost.
@@ -354,8 +355,8 @@ public class ResultBuilderTests
         };
         var built = BuildSingle(probe);
 
-        Assert.IsNull(built.Measurement.Targets[0].Paths[0].Probes[0].Stats);
-        Assert.AreEqual(8.0, built.Observations.Single().P50Ms);
+        ClassicAssert.IsNull(built.Measurement.Targets[0].Paths[0].Probes[0].Stats);
+        ClassicAssert.AreEqual(8.0, built.Observations.Single().P50Ms);
     }
 
     [Test]
@@ -369,22 +370,22 @@ public class ResultBuilderTests
         };
         var obs = BuildSingle(probe).Observations.Single();
 
-        Assert.AreEqual(2, obs.Sent);
-        Assert.AreEqual(100.0, obs.LossPct);
-        Assert.IsNull(obs.P50Ms);
-        Assert.IsNull(obs.LastHopIp);
+        ClassicAssert.AreEqual(2, obs.Sent);
+        ClassicAssert.AreEqual(100.0, obs.LossPct);
+        ClassicAssert.IsNull(obs.P50Ms);
+        ClassicAssert.IsNull(obs.LastHopIp);
     }
 
     [Test]
     public void LookupIps_ClientAndEveryValidHopIp_Distinct() =>
-        Assert.AreEqual(new[] { "81.2.69.160", "192.168.1.1", "1.128.0.1", "1.2.3.4" },
+        ClassicAssert.AreEqual(new[] { "81.2.69.160", "192.168.1.1", "1.128.0.1", "1.2.3.4" },
             ResultBuilder.LookupIps(SubmissionFixtures.Parse(SubmissionFixtures.FullJson), "81.2.69.160"));
 
     [TestCase("203.0.113.7", "198.51.100.1", "203.0.113.7")]
     [TestCase(null, "198.51.100.1", "198.51.100.1")]
     [TestCase("not-an-ip", "198.51.100.1", "198.51.100.1")]
     public void ChooseClientIp_PrefersReportedPublicIpv4(string reported, string remote, string expected) =>
-        Assert.AreEqual(expected, ResultBuilder.ChooseClientIp(SubmissionFixtures.Minimal("m") with { PublicIpv4 = reported }, remote));
+        ClassicAssert.AreEqual(expected, ResultBuilder.ChooseClientIp(SubmissionFixtures.Minimal("m") with { PublicIpv4 = reported }, remote));
 
     [Test]
     public void IpInfoRows_OnlyForIpsWithGeo_WithRunScopedRetention()
@@ -393,9 +394,9 @@ public class ResultBuilderTests
         var rows = ResultBuilder.IpInfoRows("run-1", new Dictionary<string, ClientGeo> { ["1.2.3.4"] = Geo["1.2.3.4"], ["10.0.0.1"] = null }, now);
 
         var row = rows.Single();
-        Assert.AreEqual(("run-1", "1.2.3.4", 13335L), (row.RunId, row.Ip, row.Asn.Value));
-        Assert.AreEqual(now, row.FirstSeenAt);
-        Assert.AreEqual(now.AddDays(365 + 14), row.ExpiresAt);
+        ClassicAssert.AreEqual(("run-1", "1.2.3.4", 13335L), (row.RunId, row.Ip, row.Asn.Value));
+        ClassicAssert.AreEqual(now, row.FirstSeenAt);
+        ClassicAssert.AreEqual(now.AddDays(365 + 14), row.ExpiresAt);
     }
 
     // A12 / P9: absent optionals never throw and map to empty stats / null dimensions.
@@ -407,12 +408,12 @@ public class ResultBuilderTests
         var built = BuildSingle(probe);
         var obs = built.Observations.Single();
 
-        Assert.AreEqual(0, obs.Sent);
-        Assert.IsNull(obs.LossPct);
-        Assert.AreEqual(0, obs.HopCount);
-        Assert.IsNull(obs.LastHopIp);
-        Assert.IsNull(built.Measurement.Targets[0].Paths[0].Probes[0].Stats);
-        Assert.IsEmpty(built.RawSeries.Series);
+        ClassicAssert.AreEqual(0, obs.Sent);
+        ClassicAssert.IsNull(obs.LossPct);
+        ClassicAssert.AreEqual(0, obs.HopCount);
+        ClassicAssert.IsNull(obs.LastHopIp);
+        ClassicAssert.IsNull(built.Measurement.Targets[0].Paths[0].Probes[0].Stats);
+        ClassicAssert.IsEmpty(built.RawSeries.Series);
     }
 
     [TestCase(null)]
@@ -423,10 +424,10 @@ public class ResultBuilderTests
         var built = BuildSingle(probe);
         var obs = built.Observations.Single();
 
-        Assert.AreEqual(0, obs.Sent);
-        Assert.IsNull(obs.LossPct);
-        Assert.AreEqual(0, obs.HopCount);
-        Assert.IsEmpty(built.RawSeries.Series);
+        ClassicAssert.AreEqual(0, obs.Sent);
+        ClassicAssert.IsNull(obs.LossPct);
+        ClassicAssert.AreEqual(0, obs.HopCount);
+        ClassicAssert.IsEmpty(built.RawSeries.Series);
     }
 
     [Test]
@@ -438,8 +439,8 @@ public class ResultBuilderTests
         };
         var obs = ResultBuilder.Build(dto, Assignment, SubmittedAt, null, Geo).Observations.Single();
 
-        Assert.IsNull(obs.TargetIp);
-        Assert.AreEqual(1, obs.Sent);
+        ClassicAssert.IsNull(obs.TargetIp);
+        ClassicAssert.AreEqual(1, obs.Sent);
     }
 
     [Test]
@@ -450,8 +451,8 @@ public class ResultBuilderTests
 
         var built = ResultBuilder.Build(dto, Assignment, SubmittedAt, null, Geo);
 
-        Assert.IsNull(built.Measurement.VpnSuspected);
-        Assert.IsTrue(built.Observations.All(o => o.VpnSuspected == null));
+        ClassicAssert.IsNull(built.Measurement.VpnSuspected);
+        ClassicAssert.IsTrue(built.Observations.All(o => o.VpnSuspected == null));
     }
 
     [Test]
@@ -460,7 +461,7 @@ public class ResultBuilderTests
         var dto = SubmissionFixtures.Parse(SubmissionFixtures.FullJson);
         dto = dto with { System = dto.System with { Vpn = new NetDiagVpn { Evidence = ["x"] } } };
 
-        Assert.IsNull(ResultBuilder.Build(dto, Assignment, SubmittedAt, null, Geo).Measurement.VpnSuspected);
+        ClassicAssert.IsNull(ResultBuilder.Build(dto, Assignment, SubmittedAt, null, Geo).Measurement.VpnSuspected);
     }
 
     [Test]
@@ -471,8 +472,8 @@ public class ResultBuilderTests
         foreach (var flag in new[] { true, false })
         {
             var built = ResultBuilder.Build(dto with { System = dto.System with { Vpn = new NetDiagVpn { Suspected = flag } } }, Assignment, SubmittedAt, null, Geo);
-            Assert.AreEqual(flag, built.Measurement.VpnSuspected);
-            Assert.IsTrue(built.Observations.All(o => o.VpnSuspected == flag));
+            ClassicAssert.AreEqual(flag, built.Measurement.VpnSuspected);
+            ClassicAssert.IsTrue(built.Observations.All(o => o.VpnSuspected == flag));
         }
     }
 
@@ -486,18 +487,18 @@ public class ResultBuilderTests
                 var built = BuildSingle(new NetDiagProbeDto { Method = method, Outcome = "unsupported", Samples = samples });
                 var obs = built.Observations.Single();
 
-                Assert.IsNull(built.Measurement.Targets[0].Paths[0].Probes[0].Stats, method);
-                Assert.AreEqual((0, 0), (obs.Sent, obs.Received));
-                Assert.IsNull(obs.LossPct);
-                Assert.IsNull(obs.MinMs);
-                Assert.IsNull(obs.AvgMs);
-                Assert.IsNull(obs.MaxMs);
-                Assert.IsNull(obs.StddevMs);
-                Assert.IsNull(obs.P50Ms);
-                Assert.IsNull(obs.P90Ms);
-                Assert.IsNull(obs.P95Ms);
-                Assert.IsNull(obs.P99Ms);
-                Assert.IsNull(obs.JitterMs);
+                ClassicAssert.IsNull(built.Measurement.Targets[0].Paths[0].Probes[0].Stats, method);
+                ClassicAssert.AreEqual((0, 0), (obs.Sent, obs.Received));
+                ClassicAssert.IsNull(obs.LossPct);
+                ClassicAssert.IsNull(obs.MinMs);
+                ClassicAssert.IsNull(obs.AvgMs);
+                ClassicAssert.IsNull(obs.MaxMs);
+                ClassicAssert.IsNull(obs.StddevMs);
+                ClassicAssert.IsNull(obs.P50Ms);
+                ClassicAssert.IsNull(obs.P90Ms);
+                ClassicAssert.IsNull(obs.P95Ms);
+                ClassicAssert.IsNull(obs.P99Ms);
+                ClassicAssert.IsNull(obs.JitterMs);
             }
         }
     }
@@ -508,8 +509,8 @@ public class ResultBuilderTests
         var built = BuildSingle(new NetDiagProbeDto { Method = "TcpPing", Outcome = "unreachable", Samples = [new long?[] { 0, null }, new long?[] { 1, null }] });
 
         var stats = built.Measurement.Targets[0].Paths[0].Probes[0].Stats;
-        Assert.AreEqual((2, 0, 100.0), (stats.Sent, stats.Received, stats.LossPct));
-        Assert.AreEqual(100.0, built.Observations.Single().LossPct);
+        ClassicAssert.AreEqual((2, 0, 100.0), (stats.Sent, stats.Received, stats.LossPct));
+        ClassicAssert.AreEqual(100.0, built.Observations.Single().LossPct);
     }
 
     [Test]
@@ -524,11 +525,11 @@ public class ResultBuilderTests
 
         var probe = built.Measurement.Targets[0].Paths[0].Probes[0];
         var obs = built.Observations.Single();
-        Assert.IsNull(probe.Stats);
-        Assert.IsTrue(probe.Hops.All(h => h.Stats == null));
-        Assert.AreEqual((0, 0, 2), (obs.Sent, obs.Received, obs.HopCount));
-        Assert.IsNull(obs.LossPct);
-        Assert.IsNull(obs.P50Ms);
+        ClassicAssert.IsNull(probe.Stats);
+        ClassicAssert.IsTrue(probe.Hops.All(h => h.Stats == null));
+        ClassicAssert.AreEqual((0, 0, 2), (obs.Sent, obs.Received, obs.HopCount));
+        ClassicAssert.IsNull(obs.LossPct);
+        ClassicAssert.IsNull(obs.P50Ms);
     }
 
     [Test]
@@ -542,10 +543,10 @@ public class ResultBuilderTests
         });
 
         var probe = built.Measurement.Targets[0].Paths[0].Probes[0];
-        Assert.IsNull(probe.Hops[0].Stats);
-        Assert.IsNull(probe.Hops[1].Stats);
-        Assert.AreEqual(5.0, probe.Hops[2].Stats.P50Ms);
-        Assert.AreEqual(5.0, probe.Stats.P50Ms);
+        ClassicAssert.IsNull(probe.Hops[0].Stats);
+        ClassicAssert.IsNull(probe.Hops[1].Stats);
+        ClassicAssert.AreEqual(5.0, probe.Hops[2].Stats.P50Ms);
+        ClassicAssert.AreEqual(5.0, probe.Stats.P50Ms);
     }
 
     [Test]
@@ -554,14 +555,14 @@ public class ResultBuilderTests
         var dto = SubmissionFixtures.Minimal(SubmissionFixtures.MeasurementId) with { Os = null, System = null, FloSnapshot = null, Targets = null };
         var m = ResultBuilder.Build(dto, Assignment, SubmittedAt, null, Geo).Measurement;
 
-        Assert.IsNull(m.Os);
-        Assert.IsNull(m.OsInfo);
-        Assert.IsNull(m.System);
-        Assert.IsNull(m.PrimaryAdapterType);
-        Assert.IsNull(m.VpnSuspected, "no system object: VPN state is unknown, not false");
-        Assert.IsNull(m.ClientGeo);
-        Assert.AreEqual(0, m.TargetCount);
-        Assert.IsEmpty(m.FloSnapshot);
+        ClassicAssert.IsNull(m.Os);
+        ClassicAssert.IsNull(m.OsInfo);
+        ClassicAssert.IsNull(m.System);
+        ClassicAssert.IsNull(m.PrimaryAdapterType);
+        ClassicAssert.IsNull(m.VpnSuspected, "no system object: VPN state is unknown, not false");
+        ClassicAssert.IsNull(m.ClientGeo);
+        ClassicAssert.AreEqual(0, m.TargetCount);
+        ClassicAssert.IsEmpty(m.FloSnapshot);
     }
 
     // P11
@@ -580,11 +581,11 @@ public class ResultBuilderTests
         };
         var system = ResultBuilder.Build(dto, Assignment, SubmittedAt, null, Geo).Measurement.System;
 
-        Assert.AreEqual(64, system.Adapters.Single().Dns.Count);
-        Assert.AreEqual("d63", system.Adapters.Single().Dns[^1]);
-        Assert.AreEqual(64, system.Vpn.Evidence.Count);
-        Assert.AreEqual(64, system.Antivirus.ThirdParty.Count);
-        Assert.AreEqual(100, dto.System.Vpn.Evidence.Count, "the input is not mutated");
+        ClassicAssert.AreEqual(64, system.Adapters.Single().Dns.Count);
+        ClassicAssert.AreEqual("d63", system.Adapters.Single().Dns[^1]);
+        ClassicAssert.AreEqual(64, system.Vpn.Evidence.Count);
+        ClassicAssert.AreEqual(64, system.Antivirus.ThirdParty.Count);
+        ClassicAssert.AreEqual(100, dto.System.Vpn.Evidence.Count, "the input is not mutated");
     }
 
     [Test]
@@ -597,9 +598,9 @@ public class ResultBuilderTests
         };
         var m = ResultBuilder.Build(dto, Assignment, SubmittedAt, null, Geo).Measurement;
 
-        Assert.AreEqual(3, m.FloSnapshot.Single().NodeId);
-        Assert.AreEqual("wifi", m.System.Adapters.Single().Kind);
-        Assert.AreEqual("wifi", m.PrimaryAdapterType);
+        ClassicAssert.AreEqual(3, m.FloSnapshot.Single().NodeId);
+        ClassicAssert.AreEqual("wifi", m.System.Adapters.Single().Kind);
+        ClassicAssert.AreEqual("wifi", m.PrimaryAdapterType);
     }
 
     [Test]
@@ -607,8 +608,8 @@ public class ResultBuilderTests
     {
         var built = ResultBuilder.Build(SubmissionFixtures.Parse(SubmissionFixtures.LauncherProducedJson), Assignment, SubmittedAt, "203.0.113.7", Geo);
 
-        Assert.AreEqual(4294967295L, built.Measurement.Restarts);
-        Assert.AreEqual(4, built.Observations.Count);
+        ClassicAssert.AreEqual(4294967295L, built.Measurement.Restarts);
+        ClassicAssert.AreEqual(4, built.Observations.Count);
     }
 
     private static BuiltResult BuildSingle(NetDiagProbeDto probe)

@@ -1,5 +1,6 @@
 using System;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using W3ChampionsStatisticService;
 
 namespace WC3ChampionsStatisticService.Tests;
@@ -20,6 +21,6 @@ public class MongoConnectionStringResolverTests
     [Test]
     public void Resolve_ReturnsValue_AndStripsSingleQuotes()
     {
-        Assert.AreEqual("mongodb://user:pw@host:27017", MongoConnectionStringResolver.Resolve("'mongodb://user:pw@host:27017'"));
+        ClassicAssert.AreEqual("mongodb://user:pw@host:27017", MongoConnectionStringResolver.Resolve("'mongodb://user:pw@host:27017'"));
     }
 }

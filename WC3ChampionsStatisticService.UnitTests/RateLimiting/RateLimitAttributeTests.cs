@@ -236,7 +236,7 @@ public class RateLimitAttributeTests
     }
 
     [Test]
-    public void OnActionExecutionAsync_WithException_PropagatesException()
+    public async Task OnActionExecutionAsync_WithException_PropagatesException()
     {
         var rateLimitContext = new RateLimitContext
         {
@@ -259,7 +259,7 @@ public class RateLimitAttributeTests
         var next = new ActionExecutionDelegate(() => throw new InvalidOperationException("Test exception"));
 
         // Verify exception is propagated
-        var ex = Assert.ThrowsAsync<InvalidOperationException>(async () =>
+        var ex = await Assert.ThrowsAsync<InvalidOperationException>(async () =>
             await _attribute.OnActionExecutionAsync(_context, next));
 
         Assert.That(ex.Message, Is.EqualTo("Test exception"));

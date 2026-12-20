@@ -16,13 +16,13 @@ public class FriendRequestDuplicateTests : IntegrationTestBase
     }
 
     [Test]
-    public void SimulateDuplicateFriendRequests()
+    public async Task SimulateDuplicateFriendRequests()
     {
         var duplicateRequests = new FriendRequest("TestPlayer#1234", "TestFriend#5678");
 
         _friendRequestCache.Insert(duplicateRequests);
         _friendRequestCache.Insert(duplicateRequests);
-        Assert.DoesNotThrowAsync(async () => await _friendRequestCache.LoadFriendRequest(duplicateRequests));
+        await Assert.DoesNotThrowAsync(async () => await _friendRequestCache.LoadFriendRequest(duplicateRequests));
     }
 
     [Test]

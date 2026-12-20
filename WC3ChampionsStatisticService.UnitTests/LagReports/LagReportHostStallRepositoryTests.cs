@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using Mongo2Go;
 using MongoDB.Driver;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using W3ChampionsStatisticService.LagReports;
 
 namespace WC3ChampionsStatisticService.Tests.LagReports;
@@ -97,7 +98,7 @@ public class LagReportHostStallRepositoryTests
     /// </summary>
     private async Task<LagReport> SubmitAndFetch(LagReportSubmissionDto dto, string battleTag)
     {
-        Assert.IsNull(LagReportController.ValidateSubmission(dto));
+        ClassicAssert.IsNull(LagReportController.ValidateSubmission(dto));
         var player = LagReportController.MapToPlayer(dto, battleTag);
         var template = TemplateFor(dto);
 

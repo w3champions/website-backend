@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using Moq;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using W3C.Domain.Rewards.Events;
 using W3C.Domain.Rewards.Repositories;
 using W3ChampionsStatisticService.Rewards.Providers.Patreon;
@@ -89,15 +90,15 @@ public class PatreonProviderTests
 
         var evt = await _provider.ParseWebhookEvent(payload, headers);
 
-        Assert.IsNotNull(evt);
-        Assert.AreEqual(RewardEventType.SubscriptionCreated, evt.EventType);
-        Assert.AreEqual("TestUser#1234", evt.UserId);
-        Assert.IsNotNull(evt.Metadata);
+        ClassicAssert.IsNotNull(evt);
+        ClassicAssert.AreEqual(RewardEventType.SubscriptionCreated, evt.EventType);
+        ClassicAssert.AreEqual("TestUser#1234", evt.UserId);
+        ClassicAssert.IsNotNull(evt.Metadata);
         // patreon_user_id in metadata holds webhookData.Data.Id (the member resource ID),
         // since PatreonProvider stores that value directly before identity resolution.
-        Assert.AreEqual(MemberResourceId, evt.Metadata["patreon_user_id"]?.ToString());
-        Assert.AreEqual(1, evt.EntitledTiers.Count);
-        Assert.AreEqual(ExpectedTierId, evt.EntitledTiers[0].TierId);
+        ClassicAssert.AreEqual(MemberResourceId, evt.Metadata["patreon_user_id"]?.ToString());
+        ClassicAssert.AreEqual(1, evt.EntitledTiers.Count);
+        ClassicAssert.AreEqual(ExpectedTierId, evt.EntitledTiers[0].TierId);
     }
 
     // ──────────────────────────────────────────────────────────────────────────
@@ -112,11 +113,11 @@ public class PatreonProviderTests
 
         var evt = await _provider.ParseWebhookEvent(payload, headers);
 
-        Assert.IsNotNull(evt);
-        Assert.AreEqual(RewardEventType.SubscriptionRenewed, evt.EventType);
-        Assert.AreEqual("TestUser#1234", evt.UserId);
-        Assert.AreEqual(1, evt.EntitledTiers.Count);
-        Assert.AreEqual(ExpectedTierId, evt.EntitledTiers[0].TierId);
+        ClassicAssert.IsNotNull(evt);
+        ClassicAssert.AreEqual(RewardEventType.SubscriptionRenewed, evt.EventType);
+        ClassicAssert.AreEqual("TestUser#1234", evt.UserId);
+        ClassicAssert.AreEqual(1, evt.EntitledTiers.Count);
+        ClassicAssert.AreEqual(ExpectedTierId, evt.EntitledTiers[0].TierId);
     }
 
     // ──────────────────────────────────────────────────────────────────────────
@@ -131,9 +132,9 @@ public class PatreonProviderTests
 
         var evt = await _provider.ParseWebhookEvent(payload, headers);
 
-        Assert.IsNotNull(evt);
-        Assert.AreEqual(RewardEventType.SubscriptionCancelled, evt.EventType);
-        Assert.AreEqual("TestUser#1234", evt.UserId);
+        ClassicAssert.IsNotNull(evt);
+        ClassicAssert.AreEqual(RewardEventType.SubscriptionCancelled, evt.EventType);
+        ClassicAssert.AreEqual("TestUser#1234", evt.UserId);
     }
 
     // ──────────────────────────────────────────────────────────────────────────
@@ -148,7 +149,7 @@ public class PatreonProviderTests
 
         var isValid = await _provider.ValidateWebhookSignature(payload, signature, headers);
 
-        Assert.IsTrue(isValid, "A correctly-signed payload must pass HMAC validation");
+        ClassicAssert.IsTrue(isValid, "A correctly-signed payload must pass HMAC validation");
     }
 
     // ──────────────────────────────────────────────────────────────────────────
@@ -166,6 +167,6 @@ public class PatreonProviderTests
 
         var isValid = await _provider.ValidateWebhookSignature(tamperedPayload, signature, headers);
 
-        Assert.IsFalse(isValid, "A tampered payload must fail HMAC validation");
+        ClassicAssert.IsFalse(isValid, "A tampered payload must fail HMAC validation");
     }
 }

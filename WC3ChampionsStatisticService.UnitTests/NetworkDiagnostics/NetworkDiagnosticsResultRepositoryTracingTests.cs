@@ -1,6 +1,7 @@
 using System.Linq;
 using System.Reflection;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using W3C.Domain.Tracing;
 using W3ChampionsStatisticService.NetworkDiagnostics.Persistence;
 
@@ -18,7 +19,7 @@ public class NetworkDiagnosticsResultRepositoryTracingTests
             .GetMethod(nameof(INetworkDiagnosticsResultRepository.InsertResultAsync))!
             .GetParameters().Single();
 
-        Assert.IsNotNull(parameter.GetCustomAttribute<NoTraceAttribute>());
+        ClassicAssert.IsNotNull(parameter.GetCustomAttribute<NoTraceAttribute>());
     }
 
     // The admin filters carry the BattleTag and IPs asked for; they stay out of trace tags as well.
@@ -28,6 +29,6 @@ public class NetworkDiagnosticsResultRepositoryTracingTests
     {
         var parameter = typeof(INetworkDiagnosticsResultRepository).GetMethod(method)!.GetParameters().Single(p => p.Name == "filter");
 
-        Assert.IsNotNull(parameter.GetCustomAttribute<NoTraceAttribute>());
+        ClassicAssert.IsNotNull(parameter.GetCustomAttribute<NoTraceAttribute>());
     }
 }

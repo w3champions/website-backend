@@ -129,6 +129,6 @@ public class PlayerMatchTelemetryRepositoryTests : IntegrationTestBase
     {
         await _repo.EnsureIndexesAsync();
         // Identical key + options must be a no-op on the second call.
-        Assert.DoesNotThrowAsync(async () => await _repo.EnsureIndexesAsync());
+        await Assert.DoesNotThrowAsync(async () => await _repo.EnsureIndexesAsync());
     }
 }

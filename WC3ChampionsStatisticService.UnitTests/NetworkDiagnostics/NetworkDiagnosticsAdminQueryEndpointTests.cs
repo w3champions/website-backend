@@ -16,6 +16,7 @@ using MongoDB.Bson;
 using MongoDB.Driver;
 using Moq;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using W3ChampionsStatisticService.NetworkDiagnostics.Api;
 using W3ChampionsStatisticService.NetworkDiagnostics.Results;
 using W3ChampionsStatisticService.NetworkDiagnostics.Runs;
@@ -100,19 +101,19 @@ public class NetworkDiagnosticsAdminQueryEndpointTests
             + "&targetKey=flo%3A12&nodeId=12&targetIp=1.2.3.4&path=direct&method=IcmpMtr&country=DE&city=Berlin&asn=3320"
             + "&os=windows&adapterType=wifi&vpn=false&from=2026-10-01T00%3A00%3A00.000Z&to=2026-10-02T00%3A00%3A00.000Z&page=2&pageSize=50");
 
-        Assert.AreEqual((200, """{"items":[],"total":0}"""), (status, body));
+        ClassicAssert.AreEqual((200, """{"items":[],"total":0}"""), (status, body));
         // The filtered player is the one in the query string, not the acting admin the permission filter injects.
-        Assert.AreEqual("Name#1234", _seenQuery.BattleTag);
-        Assert.AreEqual(new[] { "r1", "r2" }, _seenQuery.RunId);
-        Assert.AreEqual(new[] { "m1", "m2" }, _seenQuery.MeasurementId);
-        Assert.AreEqual(("flo:12", 12, "1.2.3.4", "direct", "IcmpMtr"), (_seenQuery.TargetKey, _seenQuery.NodeId!.Value, _seenQuery.TargetIp, _seenQuery.Path, _seenQuery.Method));
-        Assert.AreEqual(("DE", "Berlin", 3320L, "windows", "wifi", false), (_seenQuery.Country, _seenQuery.City, _seenQuery.Asn!.Value, _seenQuery.Os, _seenQuery.AdapterType, _seenQuery.Vpn!.Value));
-        Assert.AreEqual((2, 50), _seenPaging);
+        ClassicAssert.AreEqual("Name#1234", _seenQuery.BattleTag);
+        ClassicAssert.AreEqual(new[] { "r1", "r2" }, _seenQuery.RunId);
+        ClassicAssert.AreEqual(new[] { "m1", "m2" }, _seenQuery.MeasurementId);
+        ClassicAssert.AreEqual(("flo:12", 12, "1.2.3.4", "direct", "IcmpMtr"), (_seenQuery.TargetKey, _seenQuery.NodeId!.Value, _seenQuery.TargetIp, _seenQuery.Path, _seenQuery.Method));
+        ClassicAssert.AreEqual(("DE", "Berlin", 3320L, "windows", "wifi", false), (_seenQuery.Country, _seenQuery.City, _seenQuery.Asn!.Value, _seenQuery.Os, _seenQuery.AdapterType, _seenQuery.Vpn!.Value));
+        ClassicAssert.AreEqual((2, 50), _seenPaging);
 
         // A5: the instants are the UTC ones that were sent, whatever the server's time zone.
         var window = FilterRender.Render(NetDiagFilters.Measurements(_seenQuery, []))["SubmittedAt"];
-        Assert.AreEqual(new DateTime(2026, 10, 1, 0, 0, 0, DateTimeKind.Utc), window["$gte"].ToUniversalTime());
-        Assert.AreEqual(new DateTime(2026, 10, 2, 0, 0, 0, DateTimeKind.Utc), window["$lt"].ToUniversalTime());
+        ClassicAssert.AreEqual(new DateTime(2026, 10, 1, 0, 0, 0, DateTimeKind.Utc), window["$gte"].ToUniversalTime());
+        ClassicAssert.AreEqual(new DateTime(2026, 10, 2, 0, 0, 0, DateTimeKind.Utc), window["$lt"].ToUniversalTime());
     }
 
     // The body of POST runs is read by the action, whatever the content type says (api.md: "content type is not
@@ -135,11 +136,11 @@ public class NetworkDiagnosticsAdminQueryEndpointTests
 
         using var response = await _http.PostAsync("/api/network-diagnostics/runs", content);
 
-        Assert.AreEqual((201, """{"id":"r1"}"""), ((int)response.StatusCode, await response.Content.ReadAsStringAsync()));
-        Assert.IsNotNull(seen, "the action saw an empty body");
-        Assert.AreEqual((AudienceKind.SampleCount, 5, 90), (seen.Audience.Kind, seen.Audience.Count!.Value, seen.WindowSeconds!.Value));
-        Assert.AreEqual(new[] { 12 }, seen.Targets.FloNodeIds);
-        Assert.AreEqual(ActingAdmin, seenAdmin);
+        ClassicAssert.AreEqual((201, """{"id":"r1"}"""), ((int)response.StatusCode, await response.Content.ReadAsStringAsync()));
+        ClassicAssert.IsNotNull(seen, "the action saw an empty body");
+        ClassicAssert.AreEqual((AudienceKind.SampleCount, 5, 90), (seen.Audience.Kind, seen.Audience.Count!.Value, seen.WindowSeconds!.Value));
+        ClassicAssert.AreEqual(new[] { 12 }, seen.Targets.FloNodeIds);
+        ClassicAssert.AreEqual(ActingAdmin, seenAdmin);
     }
 
     [Test]
@@ -151,7 +152,7 @@ public class NetworkDiagnosticsAdminQueryEndpointTests
 
         var (status, body, _) = await Get("/api/network-diagnostics/measurements");
 
-        Assert.AreEqual(200, status);
+        ClassicAssert.AreEqual(200, status);
         StringAssert.Contains("\"vpnSuspected\":null", body);
     }
 
@@ -160,12 +161,12 @@ public class NetworkDiagnosticsAdminQueryEndpointTests
     {
         var (status, _, response) = await Get("/api/network-diagnostics/measurements");
 
-        Assert.AreEqual(200, status);
-        Assert.AreEqual(new NetDiagQuery(), _seenQuery with { RunId = null, MeasurementId = null });
+        ClassicAssert.AreEqual(200, status);
+        ClassicAssert.AreEqual(new NetDiagQuery(), _seenQuery with { RunId = null, MeasurementId = null });
         Assert.That(_seenQuery.RunId, Is.Null.Or.Empty);
         Assert.That(_seenQuery.MeasurementId, Is.Null.Or.Empty);
-        Assert.AreEqual((0, 25), _seenPaging);
-        Assert.IsFalse(response.Headers.Contains("X-NetDiag-Truncated"));
+        ClassicAssert.AreEqual((0, 25), _seenPaging);
+        ClassicAssert.IsFalse(response.Headers.Contains("X-NetDiag-Truncated"));
     }
 
     // An offset-less instant is UTC (A5), and vpn=true binds.
@@ -174,8 +175,8 @@ public class NetworkDiagnosticsAdminQueryEndpointTests
     {
         await Get("/api/network-diagnostics/measurements?from=2026-10-01T00:00:00&vpn=true");
 
-        Assert.AreEqual(true, _seenQuery.Vpn);
-        Assert.AreEqual(new DateTime(2026, 10, 1, 0, 0, 0, DateTimeKind.Utc),
+        ClassicAssert.AreEqual(true, _seenQuery.Vpn);
+        ClassicAssert.AreEqual(new DateTime(2026, 10, 1, 0, 0, 0, DateTimeKind.Utc),
             FilterRender.Render(NetDiagFilters.Observations(_seenQuery))["SubmittedAt"]["$gte"].ToUniversalTime());
     }
 
@@ -185,8 +186,8 @@ public class NetworkDiagnosticsAdminQueryEndpointTests
     {
         var (status, _, _) = await Get("/api/network-diagnostics/measurements?battleTag=&nodeId=&asn=&vpn=&from=&to=&targetKey=");
 
-        Assert.AreEqual(200, status);
-        Assert.AreEqual(new NetDiagQuery(), _seenQuery with { RunId = null, MeasurementId = null });
+        ClassicAssert.AreEqual(200, status);
+        ClassicAssert.AreEqual(new NetDiagQuery(), _seenQuery with { RunId = null, MeasurementId = null });
     }
 
     // P8: a value that does not parse answers 400 naming the query parameter; the service is not asked.
@@ -204,7 +205,7 @@ public class NetworkDiagnosticsAdminQueryEndpointTests
     {
         var (status, body, _) = await Get($"/api/network-diagnostics/measurements?{query}");
 
-        Assert.AreEqual((400, $$"""{"error":"invalid query parameter: {{key}}"}"""), (status, body));
+        ClassicAssert.AreEqual((400, $$"""{"error":"invalid query parameter: {{key}}"}"""), (status, body));
         _queries.Verify(q => q.ListMeasurementsAsync(It.IsAny<NetDiagQuery>(), It.IsAny<int>(), It.IsAny<int>()), Times.Never);
     }
 
@@ -216,8 +217,8 @@ public class NetworkDiagnosticsAdminQueryEndpointTests
 
         var (status, body, response) = await Get("/api/network-diagnostics/measurements?method=TcpPing");
 
-        Assert.AreEqual((200, """{"items":[],"total":0}"""), (status, body));
-        Assert.AreEqual("true", response.Headers.GetValues("X-NetDiag-Truncated").Single());
+        ClassicAssert.AreEqual((200, """{"items":[],"total":0}"""), (status, body));
+        ClassicAssert.AreEqual("true", response.Headers.GetValues("X-NetDiag-Truncated").Single());
     }
 
     [TestCase("", false)]
@@ -229,7 +230,7 @@ public class NetworkDiagnosticsAdminQueryEndpointTests
 
         var (status, body, _) = await Get($"/api/network-diagnostics/measurements/6f1d0c9e-4c1b-4a8e-9d55-0b6b8f0f7a11{query}");
 
-        Assert.AreEqual((200, """{"measurementId":"x"}"""), (status, body));
+        ClassicAssert.AreEqual((200, """{"measurementId":"x"}"""), (status, body));
     }
 
     [Test]
@@ -237,7 +238,7 @@ public class NetworkDiagnosticsAdminQueryEndpointTests
     {
         var (status, body, _) = await Get("/api/network-diagnostics/measurements/m1?raw=maybe");
 
-        Assert.AreEqual((400, """{"error":"invalid query parameter: raw"}"""), (status, body));
+        ClassicAssert.AreEqual((400, """{"error":"invalid query parameter: raw"}"""), (status, body));
         _queries.Verify(q => q.GetMeasurementAsync(It.IsAny<string>(), It.IsAny<bool>()), Times.Never);
     }
 
@@ -248,7 +249,7 @@ public class NetworkDiagnosticsAdminQueryEndpointTests
 
         var (status, body, _) = await Get("/api/network-diagnostics/measurements/nope");
 
-        Assert.AreEqual((404, """{"error":"not_found"}"""), (status, body));
+        ClassicAssert.AreEqual((404, """{"error":"not_found"}"""), (status, body));
     }
 
     private static NetworkDiagnosticObservation Obs(string measurementId) => new()
@@ -280,14 +281,14 @@ public class NetworkDiagnosticsAdminQueryEndpointTests
 
         var (status, body, response) = await Get($"{ObservationsUrl}?battleTag=Name%231234&runId=r1&nodeId=12&format=json&cursor=507f1f77bcf86cd799439011&limit=5000");
 
-        Assert.AreEqual(200, status);
+        ClassicAssert.AreEqual(200, status);
         StringAssert.StartsWith("""{"items":[{"measurementId":"m1","runId":"r1","battleTag":"Name#1234","submittedAt":"2026-10-12T10:02:00Z",""", body);
         StringAssert.EndsWith("""],"nextCursor":"507f1f77bcf86cd799439012"}""", body);
-        Assert.AreEqual("application/json", response.Content.Headers.ContentType!.MediaType);
+        ClassicAssert.AreEqual("application/json", response.Content.Headers.ContentType!.MediaType);
         // The player filtered for, not the acting admin.
-        Assert.AreEqual(("Name#1234", 12), (seen.BattleTag, seen.NodeId));
-        Assert.AreEqual(new[] { "r1" }, seen.RunId);
-        Assert.IsFalse(response.Headers.Contains("X-Next-Cursor"), "the JSON form carries the cursor in the body");
+        ClassicAssert.AreEqual(("Name#1234", 12), (seen.BattleTag, seen.NodeId));
+        ClassicAssert.AreEqual(new[] { "r1" }, seen.RunId);
+        ClassicAssert.IsFalse(response.Headers.Contains("X-Next-Cursor"), "the JSON form carries the cursor in the body");
     }
 
     [TestCase("")]
@@ -299,7 +300,7 @@ public class NetworkDiagnosticsAdminQueryEndpointTests
 
         var (status, body, _) = await Get(ObservationsUrl + query);
 
-        Assert.AreEqual((200, """{"items":[],"nextCursor":null}"""), (status, body));
+        ClassicAssert.AreEqual((200, """{"items":[],"nextCursor":null}"""), (status, body));
     }
 
     private void StreamAnswers(IAsyncCursor<NetworkDiagnosticObservation> rows, string nextCursor, string cursor = null, int limit = 1000) =>
@@ -315,15 +316,15 @@ public class NetworkDiagnosticsAdminQueryEndpointTests
         var (status, body, response) = await Get($"{ObservationsUrl}?format=csv&limit=3&cursor=507f1f77bcf86cd799439011");
 
         var lines = body.Split("\r\n");
-        Assert.AreEqual(200, status);
-        Assert.AreEqual("text/csv; charset=utf-8", response.Content.Headers.ContentType!.ToString());
-        Assert.AreEqual("507f1f77bcf86cd799439012", response.Headers.GetValues("X-Next-Cursor").Single());
-        Assert.AreEqual(string.Join(",", ObservationFormats.CsvColumns), lines[0]);
-        Assert.AreEqual(new[] { "m1", "m2", "m3" }, lines.Skip(1).Take(3).Select(l => l.Split(',')[0]));
+        ClassicAssert.AreEqual(200, status);
+        ClassicAssert.AreEqual("text/csv; charset=utf-8", response.Content.Headers.ContentType!.ToString());
+        ClassicAssert.AreEqual("507f1f77bcf86cd799439012", response.Headers.GetValues("X-Next-Cursor").Single());
+        ClassicAssert.AreEqual(string.Join(",", ObservationFormats.CsvColumns), lines[0]);
+        ClassicAssert.AreEqual(new[] { "m1", "m2", "m3" }, lines.Skip(1).Take(3).Select(l => l.Split(',')[0]));
         // Review Focus 6, on the wire.
         StringAssert.Contains(",ok,'=cmd,10,10,", lines[1]);
-        Assert.AreEqual(5, lines.Length);
-        Assert.AreEqual("", lines[4]);
+        ClassicAssert.AreEqual(5, lines.Length);
+        ClassicAssert.AreEqual("", lines[4]);
         // The server releases the cursor after it ended the response, which the client may see first.
         await rows.WhenDisposed.WaitAsync(ServerSideTimeout);
         _queries.Verify(q => q.GetObservationsAsync(It.IsAny<NetDiagQuery>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<CancellationToken>()), Times.Never);
@@ -337,12 +338,12 @@ public class NetworkDiagnosticsAdminQueryEndpointTests
         var (status, body, response) = await Get($"{ObservationsUrl}?format=ndjson");
 
         var lines = body.Split('\n');
-        Assert.AreEqual(200, status);
-        Assert.AreEqual("application/x-ndjson; charset=utf-8", response.Content.Headers.ContentType!.ToString());
-        Assert.IsFalse(response.Headers.Contains("X-Next-Cursor"));
-        Assert.AreEqual(3, lines.Length);
-        Assert.AreEqual("m2", System.Text.Json.JsonDocument.Parse(lines[1]).RootElement.GetProperty("measurementId").GetString());
-        Assert.AreEqual("", lines[2]);
+        ClassicAssert.AreEqual(200, status);
+        ClassicAssert.AreEqual("application/x-ndjson; charset=utf-8", response.Content.Headers.ContentType!.ToString());
+        ClassicAssert.IsFalse(response.Headers.Contains("X-Next-Cursor"));
+        ClassicAssert.AreEqual(3, lines.Length);
+        ClassicAssert.AreEqual("m2", System.Text.Json.JsonDocument.Parse(lines[1]).RootElement.GetProperty("measurementId").GetString());
+        ClassicAssert.AreEqual("", lines[2]);
     }
 
     [Test]
@@ -352,7 +353,7 @@ public class NetworkDiagnosticsAdminQueryEndpointTests
 
         var (status, body, _) = await Get($"{ObservationsUrl}?format=ndjson");
 
-        Assert.AreEqual((200, ""), (status, body));
+        ClassicAssert.AreEqual((200, ""), (status, body));
     }
 
     private static readonly TimeSpan ServerSideTimeout = TimeSpan.FromSeconds(10);
@@ -386,11 +387,11 @@ public class NetworkDiagnosticsAdminQueryEndpointTests
         }
 
         Assert.That(WholeBody, Throws.InstanceOf<HttpRequestException>().Or.InstanceOf<IOException>());
-        Assert.IsNotEmpty(cursors);
+        ClassicAssert.IsNotEmpty(cursors);
         foreach (var rows in cursors)
         {
             await rows.WhenDisposed.WaitAsync(ServerSideTimeout);
-            Assert.AreEqual(2, rows.BatchesRead, "the failing batch was reached");
+            ClassicAssert.AreEqual(2, rows.BatchesRead, "the failing batch was reached");
         }
     }
 
@@ -406,9 +407,9 @@ public class NetworkDiagnosticsAdminQueryEndpointTests
         var invalid = await Get($"{ObservationsUrl}?format=csv&cursor=x");
         var timeout = await Get($"{ObservationsUrl}?format=ndjson");
 
-        Assert.AreEqual((400, """{"error":"invalid query parameter: cursor"}"""), (invalid.Status, invalid.Body));
-        Assert.IsFalse(invalid.Response.Headers.Contains("X-Next-Cursor"));
-        Assert.AreEqual((503, """{"error":"query_timeout"}"""), (timeout.Status, timeout.Body));
+        ClassicAssert.AreEqual((400, """{"error":"invalid query parameter: cursor"}"""), (invalid.Status, invalid.Body));
+        ClassicAssert.IsFalse(invalid.Response.Headers.Contains("X-Next-Cursor"));
+        ClassicAssert.AreEqual((503, """{"error":"query_timeout"}"""), (timeout.Status, timeout.Body));
     }
 
     private static readonly MongoDB.Driver.Core.Connections.ConnectionId Connection =
@@ -427,8 +428,8 @@ public class NetworkDiagnosticsAdminQueryEndpointTests
     {
         var (status, body, _) = await Get($"{ObservationsUrl}?{query}");
 
-        Assert.AreEqual((400, $$"""{"error":"invalid query parameter: {{key}}"}"""), (status, body));
-        Assert.IsEmpty(_queries.Invocations);
+        ClassicAssert.AreEqual((400, $$"""{"error":"invalid query parameter: {{key}}"}"""), (status, body));
+        ClassicAssert.IsEmpty(_queries.Invocations);
     }
 
     [Test]
@@ -439,7 +440,7 @@ public class NetworkDiagnosticsAdminQueryEndpointTests
 
         var (status, body, _) = await Get($"{ObservationsUrl}?limit=0");
 
-        Assert.AreEqual((400, """{"error":"limit must be in 1-5000"}"""), (status, body));
+        ClassicAssert.AreEqual((400, """{"error":"limit must be in 1-5000"}"""), (status, body));
     }
 
     [Test]
@@ -451,7 +452,7 @@ public class NetworkDiagnosticsAdminQueryEndpointTests
 
         var (status, body, _) = await Get("/api/network-diagnostics/aggregate?groupBy=vpn");
 
-        Assert.AreEqual(200, status);
+        ClassicAssert.AreEqual(200, status);
         StringAssert.Contains("""{"key":{"vpn":null},"count":3""", body);
     }
 
@@ -467,13 +468,13 @@ public class NetworkDiagnosticsAdminQueryEndpointTests
 
         var (status, body, response) = await Get("/api/network-diagnostics/aggregate?runId=r1&battleTag=Name%231234&groupBy=asn%2Cvpn%2Ccity");
 
-        Assert.AreEqual(200, status);
-        Assert.AreEqual(
+        ClassicAssert.AreEqual(200, status);
+        ClassicAssert.AreEqual(
             """{"groupBy":["asn","vpn","city"],"rows":[{"key":{"asn":3320,"vpn":false,"city":null},"count":42,"p50MsMedian":22.1,"p50MsP90":41,"lossPctMedian":0,"shareLossOver1Pct":0.05,"shareUnreachable":0,"asnOrg":"Deutsche Telekom AG","lat":52.1,"lon":13}]}""",
             body);
-        Assert.AreEqual("Name#1234", seen.BattleTag);
-        Assert.AreEqual(new[] { "r1" }, seen.RunId);
-        Assert.IsFalse(response.Headers.Contains("X-NetDiag-Truncated"));
+        ClassicAssert.AreEqual("Name#1234", seen.BattleTag);
+        ClassicAssert.AreEqual(new[] { "r1" }, seen.RunId);
+        ClassicAssert.IsFalse(response.Headers.Contains("X-NetDiag-Truncated"));
     }
 
     [Test]
@@ -491,11 +492,11 @@ public class NetworkDiagnosticsAdminQueryEndpointTests
         var unparsable = await Get("/api/network-diagnostics/aggregate?groupBy=path&nodeId=abc");
         var timeout = await Get("/api/network-diagnostics/aggregate?groupBy=os");
 
-        Assert.AreEqual((200, """{"groupBy":["path"],"rows":[]}"""), (truncated.Status, truncated.Body));
-        Assert.AreEqual("true", truncated.Response.Headers.GetValues("X-NetDiag-Truncated").Single());
-        Assert.AreEqual((400, """{"error":"invalid query parameter: groupBy"}"""), (missing.Status, missing.Body));
-        Assert.AreEqual((400, """{"error":"invalid query parameter: nodeId"}"""), (unparsable.Status, unparsable.Body));
-        Assert.AreEqual((503, """{"error":"query_timeout"}"""), (timeout.Status, timeout.Body));
+        ClassicAssert.AreEqual((200, """{"groupBy":["path"],"rows":[]}"""), (truncated.Status, truncated.Body));
+        ClassicAssert.AreEqual("true", truncated.Response.Headers.GetValues("X-NetDiag-Truncated").Single());
+        ClassicAssert.AreEqual((400, """{"error":"invalid query parameter: groupBy"}"""), (missing.Status, missing.Body));
+        ClassicAssert.AreEqual((400, """{"error":"invalid query parameter: nodeId"}"""), (unparsable.Status, unparsable.Body));
+        ClassicAssert.AreEqual((503, """{"error":"query_timeout"}"""), (timeout.Status, timeout.Body));
     }
 
     // The request's cancellation token reaches the service: a caller that hangs up stops the query.
@@ -533,7 +534,7 @@ public class NetworkDiagnosticsAdminQueryEndpointTests
         public void Apply(ActionModel action)
         {
             var permissionFilters = action.Filters.OfType<BearerHasPermissionFilter>().ToList();
-            Assert.AreEqual(1, permissionFilters.Count, action.ActionName);
+            ClassicAssert.AreEqual(1, permissionFilters.Count, action.ActionName);
             action.Filters.Remove(permissionFilters[0]);
             action.Filters.Add(new InjectActingAdmin());
         }

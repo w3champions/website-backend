@@ -5,6 +5,7 @@ using Mongo2Go;
 using MongoDB.Bson;
 using MongoDB.Driver;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using W3C.Contracts.Matchmaking;
 using W3C.Domain.CommonValueObjects;
 using W3ChampionsStatisticService.Admin.ReplayExport;
@@ -56,17 +57,17 @@ public class ReplayExportSearchGuardTests
 
         var preview = await _repository.Preview(new ReplayExportFilter { GameMode = GameMode.GM_1v1, Quantity = 10 }, []);
 
-        Assert.AreEqual(10, preview.Matches.Count);
-        Assert.AreEqual(10, preview.TotalMatching);
-        Assert.IsTrue(preview.TotalIsCapped);
+        ClassicAssert.AreEqual(10, preview.Matches.Count);
+        ClassicAssert.AreEqual(10, preview.TotalMatching);
+        ClassicAssert.IsTrue(preview.TotalIsCapped);
     }
 
     [Test]
-    public void SearchTimeLimit_StopsTheSearch()
+    public async Task SearchTimeLimit_StopsTheSearch()
     {
         FailPoint("alwaysOn", "find").GetAwaiter().GetResult();
 
-        Assert.ThrowsAsync<MongoExecutionTimeoutException>(() =>
+        await Assert.ThrowsAsync<MongoExecutionTimeoutException>(() =>
             _repository.Preview(new ReplayExportFilter { GameMode = GameMode.GM_1v1, Quantity = 10 }, []));
     }
 
@@ -75,12 +76,12 @@ public class ReplayExportSearchGuardTests
     {
         var preview = await _repository.Preview(new ReplayExportFilter { GameMode = GameMode.GM_1v1, Quantity = 12, Order = ReplayExportOrder.Random }, []);
 
-        Assert.AreEqual(12, preview.MatchIds.Count);
-        Assert.AreEqual(12, preview.MatchIds.Distinct().Count());
+        ClassicAssert.AreEqual(12, preview.MatchIds.Count);
+        ClassicAssert.AreEqual(12, preview.MatchIds.Distinct().Count());
         CollectionAssert.AreEqual(preview.MatchIds.OrderByDescending(id => id), preview.MatchIds);
         CollectionAssert.AreEqual(preview.MatchIds, preview.Matches.Select(m => m.Id));
-        Assert.AreEqual(30, preview.TotalMatching);
-        Assert.IsFalse(preview.TotalIsCapped);
+        ClassicAssert.AreEqual(30, preview.TotalMatching);
+        ClassicAssert.IsFalse(preview.TotalIsCapped);
     }
 
     [TestCase(ReplayExportOrder.Newest)]
@@ -96,7 +97,7 @@ public class ReplayExportSearchGuardTests
 
         CollectionAssert.AreEqual(expected.Select(id => id.ToString()), preview.MatchIds);
         CollectionAssert.AreEqual(preview.MatchIds.Take(ReplayExportRepository.FirstPageSize), preview.Matches.Select(m => m.Id));
-        Assert.AreEqual(30, preview.TotalMatching);
+        ClassicAssert.AreEqual(30, preview.TotalMatching);
     }
 
     [Test]
@@ -128,9 +129,9 @@ public class ReplayExportSearchGuardTests
 
         var match = (await _repository.LoadByIds([game.Id])).Single();
 
-        Assert.AreEqual(1800, match.Teams[0].Players[0].OldMmr);
-        Assert.IsNull(match.Teams[1].Players[0].OldMmr);
-        Assert.AreEqual(1800, match.AverageMmr);
+        ClassicAssert.AreEqual(1800, match.Teams[0].Players[0].OldMmr);
+        ClassicAssert.IsNull(match.Teams[1].Players[0].OldMmr);
+        ClassicAssert.AreEqual(1800, match.AverageMmr);
     }
 
     /// <summary>Makes the commands fail with MaxTimeMSExpired (code 50), as a query that hit its time limit.</summary>

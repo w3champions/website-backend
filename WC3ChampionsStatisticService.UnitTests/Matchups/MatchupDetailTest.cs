@@ -1,6 +1,7 @@
 using System.Threading.Tasks;
 using MongoDB.Bson;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using W3ChampionsStatisticService.Matches;
 using W3C.Contracts.GameObjects;
 using Moq;
@@ -30,7 +31,7 @@ public class MatchupDetailTests : IntegrationTestBase
         await matchRepository.Insert(Matchup.Create(matchFinishedEvent));
 
         var result = await matchRepository.LoadFinishedMatchDetails(matchFinishedEvent.Id);
-        Assert.AreEqual("nmhcCLaRc7", result.Match.MatchId);
+        ClassicAssert.AreEqual("nmhcCLaRc7", result.Match.MatchId);
     }
 
     [Test]
@@ -48,9 +49,9 @@ public class MatchupDetailTests : IntegrationTestBase
 
         var result = await matchRepository.LoadFinishedMatchDetails(matchFinishedEvent.Id);
 
-        Assert.AreEqual("nmhcCLaRc7", result.Match.MatchId);
-        Assert.AreEqual("archmage", result.PlayerScores[0].Heroes[0].Icon);
-        Assert.AreEqual("warden", result.PlayerScores[1].Heroes[0].Icon);
+        ClassicAssert.AreEqual("nmhcCLaRc7", result.Match.MatchId);
+        ClassicAssert.AreEqual("archmage", result.PlayerScores[0].Heroes[0].Icon);
+        ClassicAssert.AreEqual("warden", result.PlayerScores[1].Heroes[0].Icon);
     }
 
     [Test]
@@ -70,9 +71,9 @@ public class MatchupDetailTests : IntegrationTestBase
 
         var result = await matchRepository.LoadFinishedMatchDetails(matchFinishedEvent.Id);
 
-        Assert.AreEqual("nmhcCLaRc7", result.Match.MatchId);
-        Assert.AreEqual(Race.RnD, result.Match.Teams[0].Players[0].Race);
-        Assert.AreEqual(Race.HU, result.Match.Teams[0].Players[0].RndRace);
+        ClassicAssert.AreEqual("nmhcCLaRc7", result.Match.MatchId);
+        ClassicAssert.AreEqual(Race.RnD, result.Match.Teams[0].Players[0].Race);
+        ClassicAssert.AreEqual(Race.HU, result.Match.Teams[0].Players[0].RndRace);
     }
 
     [Test]
@@ -94,9 +95,9 @@ public class MatchupDetailTests : IntegrationTestBase
 
         var result = await matchRepository.LoadFinishedMatchDetails(matchFinishedEvent.Id);
 
-        Assert.AreEqual("nmhcCLaRc7", result.Match.MatchId);
-        Assert.AreEqual(Race.HU, result.Match.Teams[0].Players[0].Race);
-        Assert.AreEqual(null, result.Match.Teams[0].Players[0].RndRace);
+        ClassicAssert.AreEqual("nmhcCLaRc7", result.Match.MatchId);
+        ClassicAssert.AreEqual(Race.HU, result.Match.Teams[0].Players[0].Race);
+        ClassicAssert.AreEqual(null, result.Match.Teams[0].Players[0].RndRace);
     }
 
     [Test]
@@ -118,8 +119,8 @@ public class MatchupDetailTests : IntegrationTestBase
 
         var result = await matchRepository.LoadFinishedMatchDetails(matchFinishedEvent.Id);
 
-        Assert.AreEqual("nmhcCLaRc7", result.Match.MatchId);
-        Assert.AreEqual(Race.RnD, result.Match.Teams[0].Players.Find(p => p.BattleTag == player.battleTag).Race);
-        Assert.AreEqual(Race.RnD, result.Match.Teams[0].Players.Find(p => p.BattleTag == player.battleTag).RndRace);
+        ClassicAssert.AreEqual("nmhcCLaRc7", result.Match.MatchId);
+        ClassicAssert.AreEqual(Race.RnD, result.Match.Teams[0].Players.Find(p => p.BattleTag == player.battleTag).Race);
+        ClassicAssert.AreEqual(Race.RnD, result.Match.Teams[0].Players.Find(p => p.BattleTag == player.battleTag).RndRace);
     }
 }

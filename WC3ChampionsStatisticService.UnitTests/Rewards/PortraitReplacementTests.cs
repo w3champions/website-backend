@@ -134,7 +134,7 @@ public class PortraitReplacementTests
     {
         await SavePlayers(Player("Selected#1", true, AvatarCategory.Special, 120));
         _storage.Setup(s => s.DownloadFile("SPECIAL_121.jpg")).ThrowsAsync(new FileNotFoundException());
-        Assert.ThrowsAsync<FileNotFoundException>(() => _service.Replace(120, 121));
+        await Assert.ThrowsAsync<FileNotFoundException>(() => _service.Replace(120, 121));
         Assert.That((await Load("Selected#1")).ProfilePicture.PictureId, Is.EqualTo(120));
         Assert.That((await _service.Preview(120)).ReplacementPortraitId, Is.Null);
     }
@@ -145,7 +145,7 @@ public class PortraitReplacementTests
         var definitions = _database.GetCollection<PortraitDefinition>(nameof(PortraitDefinition));
         await definitions.UpdateOneAsync(p => p.Id == "120", Builders<PortraitDefinition>.Update.Set(p => p.ReplacementPortraitId, 121));
         await SavePlayers(Player("Selected#1", true, AvatarCategory.Special, 120));
-        Assert.ThrowsAsync<System.ComponentModel.DataAnnotations.ValidationException>(() => _service.Replace(120, 122));
+        await Assert.ThrowsAsync<System.ComponentModel.DataAnnotations.ValidationException>(() => _service.Replace(120, 122));
         await _service.Replace(120, 121);
         Assert.That((await Load("Selected#1")).ProfilePicture.PictureId, Is.EqualTo(121));
         // Group edits must not erase the retry target.
@@ -166,10 +166,10 @@ public class PortraitReplacementTests
     }
 
     [Test]
-    public void RejectsSameOrUnknownIds()
+    public async Task RejectsSameOrUnknownIds()
     {
-        Assert.ThrowsAsync<System.ComponentModel.DataAnnotations.ValidationException>(() => _service.Replace(120, 120));
-        Assert.ThrowsAsync<System.ComponentModel.DataAnnotations.ValidationException>(() => _service.Replace(120, 999));
+        await Assert.ThrowsAsync<System.ComponentModel.DataAnnotations.ValidationException>(() => _service.Replace(120, 120));
+        await Assert.ThrowsAsync<System.ComponentModel.DataAnnotations.ValidationException>(() => _service.Replace(120, 999));
         _storage.Verify(s => s.DownloadFile(It.IsAny<string>()), Times.Never);
     }
 
@@ -287,8 +287,8 @@ public class PortraitReplacementTests
         var result = await cleanup.Cleanup(120, new PortraitCleanupRequest(false, false, true, true));
         Assert.That(result.Warnings.Count, Is.EqualTo(2));
         Assert.That((await _service.AssetStatuses(new List<int> { 120 })).Single(), Is.EqualTo(new PortraitAssetStatus(120, true, 1, 1, 0)));
-        Assert.ThrowsAsync<System.ComponentModel.DataAnnotations.ValidationException>(() => cleanup.Cleanup(120, new PortraitCleanupRequest(false, false, false, false)));
-        Assert.ThrowsAsync<System.ComponentModel.DataAnnotations.ValidationException>(() => cleanup.Cleanup(0, new PortraitCleanupRequest(true, true, true, true)));
+        await Assert.ThrowsAsync<System.ComponentModel.DataAnnotations.ValidationException>(() => cleanup.Cleanup(120, new PortraitCleanupRequest(false, false, false, false)));
+        await Assert.ThrowsAsync<System.ComponentModel.DataAnnotations.ValidationException>(() => cleanup.Cleanup(0, new PortraitCleanupRequest(true, true, true, true)));
     }
 
     [Test]
@@ -306,8 +306,8 @@ public class PortraitReplacementTests
         Assert.That(filtered.Players.Single().BattleTag, Is.EqualTo("Owner[1]#1"));
         Assert.That(filtered.Players.Single().IsSelected, Is.True);
         Assert.That(filtered.Players.Single().Tooltip, Is.EqualTo("Personal tooltip"));
-        Assert.ThrowsAsync<System.ComponentModel.DataAnnotations.ValidationException>(() => _service.Owners(120, 1, 101, null));
-        Assert.ThrowsAsync<System.ComponentModel.DataAnnotations.ValidationException>(() => _service.Owners(120, 0, 25, null));
+        await Assert.ThrowsAsync<System.ComponentModel.DataAnnotations.ValidationException>(() => _service.Owners(120, 1, 101, null));
+        await Assert.ThrowsAsync<System.ComponentModel.DataAnnotations.ValidationException>(() => _service.Owners(120, 0, 25, null));
     }
 
     [Test]
@@ -320,7 +320,7 @@ public class PortraitReplacementTests
         Assert.That(result.Players.Single().BattleTag, Is.EqualTo("Detached#1"));
         Assert.That(result.Players.Single().IsSelected, Is.True);
         Assert.That(result.Players.Single().Tooltip, Is.EqualTo("Personal tooltip"));
-        Assert.ThrowsAsync<System.ComponentModel.DataAnnotations.ValidationException>(() => _service.Owners(0, 1, 25, null));
+        await Assert.ThrowsAsync<System.ComponentModel.DataAnnotations.ValidationException>(() => _service.Owners(0, 1, 25, null));
     }
 
     [Test]
@@ -347,9 +347,9 @@ public class PortraitReplacementTests
         Assert.That(result.Single(s => s.PortraitId == 122), Is.EqualTo(new PortraitAssetStatus(122, true, 0, 0, 0)));
         Assert.That(result.Single(s => s.PortraitId == 123), Is.EqualTo(new PortraitAssetStatus(123, false, 0, 0, 1)));
         Assert.That(result.Single(s => s.PortraitId == 124), Is.EqualTo(new PortraitAssetStatus(124, false, 0, 0, 0)));
-        Assert.ThrowsAsync<System.ComponentModel.DataAnnotations.ValidationException>(() => _service.AssetStatuses(new List<int>()));
-        Assert.ThrowsAsync<System.ComponentModel.DataAnnotations.ValidationException>(() => _service.AssetStatuses(Enumerable.Range(1, 101).ToList()));
-        Assert.ThrowsAsync<System.ComponentModel.DataAnnotations.ValidationException>(() => _service.AssetStatuses(new List<int> { 0 }));
+        await Assert.ThrowsAsync<System.ComponentModel.DataAnnotations.ValidationException>(() => _service.AssetStatuses(new List<int>()));
+        await Assert.ThrowsAsync<System.ComponentModel.DataAnnotations.ValidationException>(() => _service.AssetStatuses(Enumerable.Range(1, 101).ToList()));
+        await Assert.ThrowsAsync<System.ComponentModel.DataAnnotations.ValidationException>(() => _service.AssetStatuses(new List<int> { 0 }));
     }
 
     [TestCase("prod/integration/icons/specialAvatars/SPECIAL_121.jpg", "icons/specialAvatars/SPECIAL_121.jpg")]

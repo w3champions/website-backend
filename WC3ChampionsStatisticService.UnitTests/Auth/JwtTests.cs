@@ -7,6 +7,7 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using Microsoft.IdentityModel.Tokens;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using W3C.Contracts.Admin.Permission;
 using W3ChampionsStatisticService.WebApi.ActionFilters;
 
@@ -23,7 +24,7 @@ public class JwtTests
         var w3CAuthenticationService = new W3CAuthenticationService();
         var userByToken1 = w3CAuthenticationService.GetUserByToken(_jwt, false);
 
-        Assert.AreEqual("modmoto#2809", userByToken1.BattleTag);
+        ClassicAssert.AreEqual("modmoto#2809", userByToken1.BattleTag);
     }
 
     // ── Permission-vocabulary drift between identification-service and this service ────────
@@ -76,7 +77,7 @@ public class JwtTests
 
         var result = W3CUserAuthenticationDto.FromJWT(jwt, publicKeyPem, validateLifetime: false);
 
-        Assert.AreEqual("peter#123", result.BattleTag);
+        ClassicAssert.AreEqual("peter#123", result.BattleTag);
         Assert.Throws<SecurityTokenExpiredException>(() =>
             W3CUserAuthenticationDto.FromJWT(jwt, publicKeyPem, validateLifetime: true));
     }
@@ -90,11 +91,11 @@ public class JwtTests
 
         var result = W3CUserAuthenticationDto.FromJWT(jwt, publicKeyPem, validateLifetime: false);
 
-        Assert.IsNotNull(result, "A user holding a permission unknown to this service must still authenticate");
-        Assert.AreEqual("moderator#123", result.BattleTag);
-        Assert.IsTrue(result.IsAdmin);
-        Assert.IsTrue(result.Permissions.Contains(EPermission.Moderation), "Known permissions must be retained");
-        Assert.AreEqual(1, result.Permissions.Count, "The unrecognized permission must be dropped, not throw");
+        ClassicAssert.IsNotNull(result, "A user holding a permission unknown to this service must still authenticate");
+        ClassicAssert.AreEqual("moderator#123", result.BattleTag);
+        ClassicAssert.IsTrue(result.IsAdmin);
+        ClassicAssert.IsTrue(result.Permissions.Contains(EPermission.Moderation), "Known permissions must be retained");
+        ClassicAssert.AreEqual(1, result.Permissions.Count, "The unrecognized permission must be dropped, not throw");
     }
 
     [Test]
@@ -103,7 +104,7 @@ public class JwtTests
         var (jwt, key) = CreateSignedJwt("admin#1", isAdmin: true, new[] { "Moderation", "AdminModeration" });
         var result = W3CUserAuthenticationDto.FromJWT(jwt, key, validateLifetime: false);
         CollectionAssert.AreEquivalent(new[] { EPermission.Moderation, EPermission.AdminModeration }, result.Permissions);
-        Assert.AreEqual(15, (int)EPermission.AdminModeration);
+        ClassicAssert.AreEqual(15, (int)EPermission.AdminModeration);
     }
 
     [Test]
@@ -116,7 +117,7 @@ public class JwtTests
 
         var result = W3CUserAuthenticationDto.FromJWT(jwt, publicKeyPem, validateLifetime: false);
 
-        Assert.IsNotNull(result);
+        ClassicAssert.IsNotNull(result);
         CollectionAssert.AreEquivalent(new[] { EPermission.Moderation, EPermission.Warnings }, result.Permissions);
     }
 }

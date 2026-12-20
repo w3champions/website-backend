@@ -1,6 +1,7 @@
 using System;
 using System.Threading.Tasks;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using W3C.Contracts.Matchmaking;
 using W3ChampionsStatisticService.W3ChampionsStats;
 using W3ChampionsStatisticService.W3ChampionsStats.PopularHours;
@@ -22,8 +23,8 @@ public class PopularHoursStatTests : IntegrationTestBase
 
         popularHoursStats.Apply(todayMidnight);
 
-        Assert.AreEqual(1, popularHoursStats.PopularHoursTwoWeeks.Last().Timeslots[0].Games);
-        Assert.AreEqual(1, popularHoursStats.PopularHoursTotal.Timeslots[0].Games);
+        ClassicAssert.AreEqual(1, popularHoursStats.PopularHoursTwoWeeks.Last().Timeslots[0].Games);
+        ClassicAssert.AreEqual(1, popularHoursStats.PopularHoursTotal.Timeslots[0].Games);
     }
 
     [Test]
@@ -36,8 +37,8 @@ public class PopularHoursStatTests : IntegrationTestBase
 
         popularHoursStats.Apply(todayMidnight.AddHours(-1));
 
-        Assert.AreEqual(1, popularHoursStats.PopularHoursTwoWeeks[12].Timeslots[92].Games);
-        Assert.AreEqual(1, popularHoursStats.PopularHoursTotal.Timeslots[92].Games);
+        ClassicAssert.AreEqual(1, popularHoursStats.PopularHoursTwoWeeks[12].Timeslots[92].Games);
+        ClassicAssert.AreEqual(1, popularHoursStats.PopularHoursTotal.Timeslots[92].Games);
     }
 
     [Test]
@@ -51,11 +52,11 @@ public class PopularHoursStatTests : IntegrationTestBase
         popularHoursStats.Apply(todayMidnight.AddDays(-1));
         popularHoursStats.Apply(todayMidnight.AddDays(-2));
 
-        Assert.AreEqual(1, popularHoursStats.PopularHoursTwoWeeks[12].Timeslots[0].Games);
-        Assert.AreEqual(1, popularHoursStats.PopularHoursTwoWeeks[11].Timeslots[0].Games);
-        Assert.AreEqual(2, popularHoursStats.PopularHoursTotal.Timeslots[0].Games);
-        Assert.AreEqual(15, popularHoursStats.PopularHoursTotal.Timeslots[1].Minutes);
-        Assert.AreEqual(1, popularHoursStats.PopularHoursTotal.Timeslots[4].Hours);
+        ClassicAssert.AreEqual(1, popularHoursStats.PopularHoursTwoWeeks[12].Timeslots[0].Games);
+        ClassicAssert.AreEqual(1, popularHoursStats.PopularHoursTwoWeeks[11].Timeslots[0].Games);
+        ClassicAssert.AreEqual(2, popularHoursStats.PopularHoursTotal.Timeslots[0].Games);
+        ClassicAssert.AreEqual(15, popularHoursStats.PopularHoursTotal.Timeslots[1].Minutes);
+        ClassicAssert.AreEqual(1, popularHoursStats.PopularHoursTotal.Timeslots[4].Hours);
     }
 
     [Test]
@@ -74,7 +75,7 @@ public class PopularHoursStatTests : IntegrationTestBase
             games += timeslot.Games;
         }
 
-        Assert.AreEqual(0, games);
+        ClassicAssert.AreEqual(0, games);
     }
 
     [Test]
@@ -93,7 +94,7 @@ public class PopularHoursStatTests : IntegrationTestBase
             games += timeslot.Games;
         }
 
-        Assert.AreEqual(0, games);
+        ClassicAssert.AreEqual(0, games);
     }
 
     [Test]
@@ -106,13 +107,13 @@ public class PopularHoursStatTests : IntegrationTestBase
 
         var popularHoursStatsLoaded = await w3StatsRepo.LoadPopularHoursStat(GameMode.GM_1v1);
 
-        Assert.AreEqual(0, popularHoursStatsLoaded.PopularHoursTotal.Timeslots[0].Minutes);
-        Assert.AreEqual(0, popularHoursStatsLoaded.PopularHoursTotal.Timeslots[0].Hours);
+        ClassicAssert.AreEqual(0, popularHoursStatsLoaded.PopularHoursTotal.Timeslots[0].Minutes);
+        ClassicAssert.AreEqual(0, popularHoursStatsLoaded.PopularHoursTotal.Timeslots[0].Hours);
 
-        Assert.AreEqual(15, popularHoursStatsLoaded.PopularHoursTotal.Timeslots[1].Minutes);
-        Assert.AreEqual(0, popularHoursStatsLoaded.PopularHoursTotal.Timeslots[1].Hours);
+        ClassicAssert.AreEqual(15, popularHoursStatsLoaded.PopularHoursTotal.Timeslots[1].Minutes);
+        ClassicAssert.AreEqual(0, popularHoursStatsLoaded.PopularHoursTotal.Timeslots[1].Hours);
 
-        Assert.AreEqual(0, popularHoursStatsLoaded.PopularHoursTotal.Timeslots[4].Minutes);
-        Assert.AreEqual(1, popularHoursStatsLoaded.PopularHoursTotal.Timeslots[4].Hours);
+        ClassicAssert.AreEqual(0, popularHoursStatsLoaded.PopularHoursTotal.Timeslots[4].Minutes);
+        ClassicAssert.AreEqual(1, popularHoursStatsLoaded.PopularHoursTotal.Timeslots[4].Hours);
     }
 }

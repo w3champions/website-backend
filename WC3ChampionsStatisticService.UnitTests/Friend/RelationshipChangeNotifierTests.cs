@@ -125,12 +125,12 @@ public class RelationshipChangeNotifierTests
     }
 
     [Test]
-    public void SendWithRetryAsync_NonSuccess_RetriesExactlyOnce_ThenGivesUp()
+    public async Task SendWithRetryAsync_NonSuccess_RetriesExactlyOnce_ThenGivesUp()
     {
         var (factory, requests) = CreateFactory(_ => new HttpResponseMessage(HttpStatusCode.InternalServerError));
         var notifier = new RelationshipChangeNotifier(factory.Object, EnabledSettings());
 
-        Assert.DoesNotThrowAsync(async () =>
+        await Assert.DoesNotThrowAsync(async () =>
             await notifier.SendWithRetryAsync(RelationshipChangeType.Block, "Foo#1234", "Bar#5678"));
 
         Assert.That(requests, Has.Count.EqualTo(2));
@@ -159,12 +159,12 @@ public class RelationshipChangeNotifierTests
     }
 
     [Test]
-    public void SendWithRetryAsync_HandlerThrows_NeverPropagates()
+    public async Task SendWithRetryAsync_HandlerThrows_NeverPropagates()
     {
         var (factory, requests) = CreateAlwaysThrowingFactory();
         var notifier = new RelationshipChangeNotifier(factory.Object, EnabledSettings());
 
-        Assert.DoesNotThrowAsync(async () =>
+        await Assert.DoesNotThrowAsync(async () =>
             await notifier.SendWithRetryAsync(RelationshipChangeType.Block, "Foo#1234", "Bar#5678"));
 
         Assert.That(requests, Has.Count.EqualTo(2));
@@ -179,13 +179,13 @@ public class RelationshipChangeNotifierTests
     /// EVERY attempt: attempt 1 is swallowed by the `attempt &lt; MaxAttempts` retry filter, attempt
     /// 2 falls to the unconditional catch (logs once, returns) -- so no HTTP request is ever sent.</summary>
     [Test]
-    public void SendWithRetryAsync_BodyConstructionThrowsForOutOfRangeEnum_NeverPropagates_AndSendsNoRequests()
+    public async Task SendWithRetryAsync_BodyConstructionThrowsForOutOfRangeEnum_NeverPropagates_AndSendsNoRequests()
     {
         var (factory, requests) = CreateFactory(_ => new HttpResponseMessage(HttpStatusCode.OK));
         var notifier = new RelationshipChangeNotifier(factory.Object, EnabledSettings());
         var outOfRangeType = (RelationshipChangeType)999;
 
-        Assert.DoesNotThrowAsync(async () =>
+        await Assert.DoesNotThrowAsync(async () =>
             await notifier.SendWithRetryAsync(outOfRangeType, "Foo#1234", "Bar#5678"));
 
         Assert.That(requests, Is.Empty);

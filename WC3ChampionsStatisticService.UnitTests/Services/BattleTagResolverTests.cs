@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.Caching.Memory;
 using Moq;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using W3ChampionsStatisticService.Services;
 
 namespace WC3ChampionsStatisticService.Tests.Services;
@@ -31,7 +32,7 @@ public class BattleTagResolverTests
 
         var result = await _resolver.ResolveCanonical("torren#11438");
 
-        Assert.AreEqual("TORREN#11438", result);
+        ClassicAssert.AreEqual("TORREN#11438", result);
         _identityClientMock.Verify(c => c.ResolveCanonicalBattleTag("torren#11438"), Times.Once);
     }
 
@@ -58,7 +59,7 @@ public class BattleTagResolverTests
 
         var result = await _resolver.ResolveCanonical("nonexistent#9999");
 
-        Assert.IsNull(result);
+        ClassicAssert.IsNull(result);
     }
 
     [Test]
@@ -90,9 +91,9 @@ public class BattleTagResolverTests
         var inputs = new[] { "torren#11438", "faro#2494", "ghost#0000" };
         var result = await _resolver.ResolveCanonicalBatch(inputs);
 
-        Assert.AreEqual("TORREN#11438", result["torren#11438"]);
-        Assert.AreEqual("Faro#2494", result["faro#2494"]);
-        Assert.IsNull(result["ghost#0000"]);
+        ClassicAssert.AreEqual("TORREN#11438", result["torren#11438"]);
+        ClassicAssert.AreEqual("Faro#2494", result["faro#2494"]);
+        ClassicAssert.IsNull(result["ghost#0000"]);
     }
 
     [Test]
@@ -107,8 +108,8 @@ public class BattleTagResolverTests
 
         var result = await _resolver.ResolveCanonicalBatch(new[] { "torren#11438", "TORREN#11438" });
 
-        Assert.AreEqual("TORREN#11438", result["torren#11438"]);
-        Assert.AreEqual("TORREN#11438", result["TORREN#11438"]);
+        ClassicAssert.AreEqual("TORREN#11438", result["torren#11438"]);
+        ClassicAssert.AreEqual("TORREN#11438", result["TORREN#11438"]);
         _identityClientMock.Verify(c => c.ResolveCanonicalBattleTag(It.IsAny<string>()), Times.Never);
     }
 
@@ -129,7 +130,7 @@ public class BattleTagResolverTests
         var result = await _resolver.ResolveCanonicalBatch(new[] { "torren#11438", "torren#11438", "TORREN#11438" });
 
         // Dictionary must not throw and all values must be the canonical form
-        Assert.IsTrue(result.Values.All(v => v == "TORREN#11438"));
+        ClassicAssert.IsTrue(result.Values.All(v => v == "TORREN#11438"));
         // Exact duplicate "torren#11438" should only hit identity service once (deduped)
         _identityClientMock.Verify(c => c.ResolveCanonicalBattleTag("torren#11438"), Times.Once);
     }
